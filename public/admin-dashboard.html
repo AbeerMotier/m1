@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المشرف · نظام إدارة البلاغات وأوامر العمل</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="لوحة المشرف">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="content">
+      <!-- Page head -->
+      <div class="page-head fx">
+        <div>
+          <h1>لوحة التحكم</h1>
+          <p>نظرة شاملة على البلاغات وأوامر العمل · آخر تحديث قبل ٣ دقائق</p>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" id="exportBtn"><span id="dl"></span> تصدير</button>
+          <a class="btn btn-primary" href="admin-create.html"><span id="pl"></span> رصد حالة جديدة</a>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <section class="stat-grid sg6 fx" style="margin-bottom:22px">
+        <div class="stat" style="--accent-bar:var(--teal);--ico-bg:var(--teal-soft);--ico-fg:var(--teal)">
+          <div class="ico" id="s1"></div>
+          <div class="label">إجمالي الطلبات</div>
+          <div class="value num">٤٢٨</div>
+        </div>
+        <div class="stat" style="--accent-bar:var(--st-new);--ico-bg:var(--st-new-bg);--ico-fg:var(--st-new)">
+          <div class="ico" id="s2"></div>
+          <div class="label">الطلبات الجديدة</div>
+          <div class="value num">٨٦</div>
+        </div>
+        <div class="stat" style="--accent-bar:var(--st-progress);--ico-bg:var(--st-progress-bg);--ico-fg:var(--st-progress)">
+          <div class="ico" id="s3"></div>
+          <div class="label">قيد التنفيذ</div>
+          <div class="value num">٥٢</div>
+        </div>
+        <div class="stat" style="--accent-bar:var(--st-pending);--ico-bg:var(--st-pending-bg);--ico-fg:var(--st-pending)">
+          <div class="ico" id="s4"></div>
+          <div class="label">بانتظار الاعتماد</div>
+          <div class="value num">١٣</div>
+        </div>
+        <div class="stat" style="--accent-bar:var(--green-400);--ico-bg:var(--green-50);--ico-fg:var(--green-500)">
+          <div class="ico" id="s5"></div>
+          <div class="label">الطلبات المنتهية</div>
+          <div class="value num">٢٤</div>
+        </div>
+        <div class="stat" style="--accent-bar:var(--green-700);--ico-bg:var(--green-50);--ico-fg:var(--green-700)">
+          <div class="ico" id="s6"></div>
+          <div class="label">الطلبات المغلقة</div>
+          <div class="value num">٣٢٤</div>
+        </div>
+      </section>
+
+      <!-- Reports table -->
+      <section class="card fx">
+        <div class="card-head" style="flex-wrap:wrap">
+          <div>
+            <h3>سجل الطلبات</h3>
+            <span class="sub" id="resCount">يُعرض ٨ من ٨</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div class="search-box" style="max-width:240px"><span id="se"></span><input id="tableSearch" placeholder="بحث في البلاغات…"></div>
+            <button class="btn btn-ghost btn-sm" id="filterBtn"><span id="fl"></span> فلترة</button>
+          </div>
+        </div>
+
+        <!-- inline filter bar (hidden until “فلترة” is clicked) -->
+        <div class="fbar" id="fbar" style="display:none">
+          <label class="fb">رقم أمر العمل<select class="select" id="fNum"></select></label>
+          <label class="fb">النوع<select class="select" id="fType"><option value="all">الكل</option><option value="report">بلاغ</option><option value="service">أمر عمل خدمة</option><option value="sup">رصد من مشرف</option><option value="obs">رصد من مراقب</option></select></label>
+          <label class="fb">الحالة<select class="select" id="fSt"><option value="all">الكل</option><option value="new">جديد</option><option value="received">تم الاستلام</option><option value="progress">قيد التنفيذ</option><option value="pending">بانتظار الاعتماد</option><option value="done">منتهي</option><option value="closed">مغلق</option></select></label>
+          <label class="fb">الأولوية<select class="select" id="fPr"><option value="all">الكل</option><option value="urgent">عاجلة</option><option value="high">عالية</option><option value="med">متوسطة</option><option value="low">منخفضة</option></select></label>
+          <label class="fb">الفترة الزمنية<select class="select" id="fTime"><option value="all">كل الفترات</option><option>اليوم</option><option>آخر ٧ أيام</option><option>آخر ٣٠ يوماً</option><option>هذا الربع</option></select></label>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th data-sort="id">رقم أمر العمل</th>
+                <th data-sort="n">رقم الطلب</th>
+                <th data-sort="type">النوع</th>
+                <th data-sort="bld">المبنى</th>
+                <th data-sort="flr">الدور</th>
+                <th data-sort="cat">التصنيف الرئيسي</th>
+                <th data-sort="pr">الأولوية</th>
+                <th data-sort="st">الحالة</th>
+                <th data-sort="created">تاريخ الإنشاء</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-top:1px solid var(--border);flex-wrap:wrap;gap:12px">
+          <span class="sub" style="color:var(--text-3);font-size:13px">عرض ١–٨ من ٤٢٨ طلباً</span>
+          <div style="display:flex;gap:6px">
+            <button class="pg" disabled><span id="pgr"></span></button>
+            <button class="pg on">١</button>
+            <button class="pg">٢</button>
+            <button class="pg">٣</button>
+            <button class="pg">…</button>
+            <button class="pg">٧٢</button>
+            <button class="pg"><span id="pgl"></span></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm PM assignment modal -->
+<div class="modal-overlay" id="pmModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="cancelPM(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">تعيين مدير المشروع</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:20px" id="pmModalSub">اختر مدير المشروع للطلب — سيبدأ التنفيذ بعد التأكيد.</p>
+      <div class="field"><label>مدير المشروع <span class="req">*</span></label>
+        <select class="select" id="pmModalSelect"></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" id="confirmPM">تأكيد وبدء التنفيذ</button>
+      <button class="btn btn-ghost" onclick="cancelPM(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+
+
+<style>
+  .chip { border:1px solid var(--border); background:var(--surface); color:var(--text-2); font-family:inherit; font-size:13px; font-weight:700; padding:7px 14px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:all .16s var(--ease); }
+  .chip b { color:var(--text-3); font-weight:800; }
+  .chip:hover { border-color:var(--green-300); color:var(--text); }
+  .chip.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .chip.on b { color:#fff; opacity:.85; }
+  .pg { min-width:36px; height:36px; padding:0 10px; border:1px solid var(--border); background:var(--surface); color:var(--text-2); border-radius:9px; font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; transition:all .15s var(--ease); display:inline-grid; place-items:center; }
+  .pg svg { width:17px; height:17px; }
+  .pg:hover:not(:disabled){ background:var(--bg-soft); border-color:var(--border-2); }
+  .pg.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .pg:disabled { opacity:.4; cursor:not-allowed; }
+  .row-menu { width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text-3);cursor:pointer;display:grid;place-items:center }
+  .row-menu:hover{ background:var(--bg-soft); border-color:var(--border); color:var(--text) }
+
+  /* 6-up stat grid — single horizontal row */
+  .sg6 { grid-template-columns:repeat(6,1fr); }
+  .sg6 .stat { padding:15px 16px; }
+  .sg6 .ico { width:40px; height:40px; margin-bottom:10px; }
+  .sg6 .ico svg { width:20px; height:20px; }
+  .sg6 .value { font-size:25px; }
+  .sg6 .label { font-size:12px; }
+  @media (max-width:1080px){ .sg6 { display:flex; overflow-x:auto; padding-bottom:4px; } .sg6 .stat { min-width:158px; flex:none; } }
+
+  /* inline filter bar */
+  .fbar { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; padding:16px 22px 4px; }
+  .fb { display:flex; flex-direction:column; gap:5px; font-size:11.5px; font-weight:700; color:var(--text-3); }
+  .fbar .select { width:auto; min-width:120px; padding:8px 32px 8px 12px; font-size:13px; font-weight:700; }
+  .fixed-pill { display:inline-flex; align-items:center; gap:7px; align-self:center; margin-top:14px; font-size:12.5px; font-weight:700;
+    color:var(--text-2); background:var(--bg-soft); border:1px solid var(--border); padding:8px 14px; border-radius:99px; }
+
+  /* inline editable cell selects */
+  .csel { appearance:none; font-family:inherit; font-size:12.5px; font-weight:800; border:1px solid var(--border-2); border-radius:8px;
+    padding:5px 10px 5px 26px; cursor:pointer; outline:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%236B7280' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 6l3 3 3-3'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left 7px center; }
+  .csel:focus { box-shadow:0 0 0 3px var(--ring); }
+  .st-cell { display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  .mini { display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+    padding:6px 11px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text-2); transition:all .15s var(--ease); }
+  .mini:hover { border-color:var(--green-300); background:var(--primary-soft); color:var(--primary); }
+  .mini svg { width:14px; height:14px; }
+
+  /* edit pencil for inline badge cells */
+  .edit-ico { width:24px; height:24px; border-radius:7px; border:1px solid var(--border); background:var(--surface); color:var(--text-3);
+    cursor:pointer; display:inline-grid; place-items:center; margin-inline-start:6px; vertical-align:middle; transition:all .15s var(--ease); }
+  .edit-ico:hover { color:var(--primary); border-color:var(--green-300); background:var(--primary-soft); }
+  .edit-ico svg { width:13px; height:13px; }
+  /* assign PM button (contextual) */
+  .assign-btn { display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+    padding:6px 11px; border-radius:9px; border:1px solid var(--primary); background:var(--primary-soft); color:var(--primary); transition:all .15s var(--ease); white-space:nowrap; }
+  .assign-btn:hover { background:var(--primary); color:#fff; }
+  .assign-btn svg { width:14px; height:14px; }
+
+  /* inline badge + pencil row */
+  .cell-flex { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  /* inline PM-name dropdown (shown when status = تم الاستلام) */
+  .pmsel { appearance:none; font-family:inherit; font-size:12.5px; font-weight:700; color:var(--primary); cursor:pointer; outline:none;
+    background-color:var(--primary-soft); border:1px solid var(--primary); border-radius:9px; padding:6px 28px 6px 11px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23006C35' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 6l3 3 3-3'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left 8px center; }
+  .pmsel:focus { box-shadow:0 0 0 3px var(--ring); }
+
+  /* extra status badges */
+  .b-received { color:var(--teal); background:var(--teal-soft); }
+  .b-done { color:var(--green-600); background:var(--green-50); }
+
+  /* type badge */
+  .tb { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; padding:3px 10px; border-radius:8px; white-space:nowrap; }
+  .tb::before { content:""; width:6px; height:6px; border-radius:2px; background:currentColor; }
+  .tb-report { color:var(--green-600); background:var(--green-50); }
+  .tb-service { color:var(--teal); background:var(--teal-soft); }
+  .tb-sup { color:var(--gold-600); background:var(--gold-50); }
+  .tb-obs { color:var(--st-pending); background:var(--st-pending-bg); }
+
+  /* request number cell */
+  .reqno { font-weight:800; color:var(--text); font-feature-settings:"tnum"; }
+
+  /* action cell */
+  .act-cell { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  .take-btn { display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+    padding:6px 12px; border-radius:9px; border:1px solid var(--primary); background:var(--primary-soft); color:var(--primary); transition:all .15s var(--ease); }
+  .take-btn:hover { background:var(--primary); color:#fff; }
+  .take-btn svg { width:14px; height:14px; }
+  .det-link { display:inline-grid; place-items:center; width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-3); }
+  .det-link:hover { background:var(--bg-soft); color:var(--primary); border-color:var(--border-2); }
+  .det-link svg { width:16px; height:16px; }
+  .row-link { cursor:pointer; }
+  .approve-btn { display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+    padding:6px 12px; border-radius:9px; border:1px solid var(--gold-400); background:var(--gold-50); color:var(--gold-600); transition:all .15s var(--ease); white-space:nowrap; }
+  .approve-btn:hover { background:var(--gold-400); color:#fff; }
+  .approve-btn svg { width:14px; height:14px; }
+
+  /* filter grid */
+  .filter-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+  @media (max-width:600px){ .filter-grid { grid-template-columns:1fr 1fr; } }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  // icons
+  document.getElementById('s1').innerHTML = icon('layers');
+  document.getElementById('s2').innerHTML = icon('ticket');
+  document.getElementById('s3').innerHTML = icon('wrench');
+  document.getElementById('s4').innerHTML = icon('box');
+  document.getElementById('s5').innerHTML = icon('check2');
+  document.getElementById('s6').innerHTML = icon('clipboard');
+  document.getElementById('dl').innerHTML = icon('download');
+  document.getElementById('pl').innerHTML = icon('plus');
+  document.getElementById('se').innerHTML = icon('search');
+  document.getElementById('fl').innerHTML = icon('filter');
+  document.getElementById('pgr').innerHTML = icon('arrow');
+  document.getElementById('pgl').innerHTML = icon('arrowL');
+
+  // خرائط الألوان للتعديل المباشر
+  const ST = STATUS, PR = PRIORITY;
+  const PR_C = { urgent:['--pr-urgent','--pr-urgent-bg'], high:['--pr-high','--pr-high-bg'], med:['--pr-med','--pr-med-bg'], low:['--pr-low','--pr-low-bg'] };
+  const ST_C = { new:['--st-new','--st-new-bg'], received:['--teal','--teal-soft'], progress:['--st-progress','--st-progress-bg'], pending:['--st-pending','--st-pending-bg'], done:['--green-600','--green-50'], closed:['--st-closed','--st-closed-bg'], rejected:['--st-rejected','--st-rejected-bg'] };
+
+  const tbody = document.getElementById('tbody');
+  let ROWS = [];
+  const editing = new Set();
+  function cselStyle(c,bg){ return `color:var(${c});background-color:var(${bg});border-color:color-mix(in srgb,var(${c}) 32%,transparent)`; }
+
+  function prCell(r){
+    const key = r.id+':pr';
+    if(editing.has(key)){
+      const [c,bg]=PR_C[r.priority];
+      return `<select class="csel" data-ek="${key}" style="${cselStyle(c,bg)}" onclick="event.stopPropagation()" onchange="changePr(${r.id},this.value)" onblur="cancelEdit('${key}')">`
+        + Object.entries(PR).map(([k,v])=>`<option value="${k}" ${k===r.priority?'selected':''}>${v[1]}</option>`).join('') + `</select>`;
+    }
+    return `<div class="cell-flex"><span class="badge ${PR[r.priority][0]}"><span class="d"></span>${PR[r.priority][1]}</span><button class="edit-ico" title="تعديل" onclick="event.stopPropagation();editCell(${r.id},'pr')"><span class="ei"></span></button></div>`;
+  }
+  function stCell(r){
+    const key = r.id+':st';
+    let inner;
+    if(editing.has(key)){
+      const [c,bg]=ST_C[r.status];
+      inner = `<select class="csel" data-ek="${key}" style="${cselStyle(c,bg)}" onclick="event.stopPropagation()" onchange="changeSt(${r.id},this.value)" onblur="cancelEdit('${key}')">`
+        + Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===r.status?'selected':''}>${v[1]}</option>`).join('') + `</select>`;
+    } else {
+      inner = `<span class="badge ${ST[r.status][0]}"><span class="d"></span>${ST[r.status][1]}</span><button class="edit-ico" title="تعديل" onclick="event.stopPropagation();editCell(${r.id},'st')"><span class="ei"></span></button>`;
+    }
+    let extra = '';
+    if(r.status==='new') extra = `<button class="take-btn" onclick="event.stopPropagation();takeReport(${r.id})"><span class="ti"></span> استلام</button>`;
+    else if(r.status==='received' && !r.pm_id) extra = `<button class="assign-btn" onclick="event.stopPropagation();openPM(${r.id})"><span class="ai"></span> تعيين مدير مشروع</button>`;
+    else if(r.status==='pending' && r.current_approver==='admin') extra = `<a class="approve-btn" href="material-approval.html?id=${r.id}" onclick="event.stopPropagation()" title="اعتماد"><span class="pi"></span> اعتماد</a>`;
+    return `<div class="st-cell">${inner}${extra}</div>`;
+  }
+  function render(list){
+    tbody.innerHTML = list.map(r=>`
+      <tr class="row-link" onclick="window.location.href='report-details.html?id=${r.id}'">
+        <td class="reqno num"><a class="wo-link" href="report-details.html?id=${r.id}" onclick="event.stopPropagation()" style="color:var(--primary)">${toAr(r.id)}</a></td>
+        <td class="num" style="color:var(--text-2);font-weight:700">${toAr(r.type_seq)}</td>
+        <td>${typeBadge(r.type)}</td>
+        <td class="cell-strong">${r.building||'—'}</td>
+        <td>${r.floor||'—'}</td>
+        <td>${r.category||'—'}</td>
+        <td>${prCell(r)}</td>
+        <td>${stCell(r)}</td>
+        <td><div style="font-weight:600">${fmtDate(r.created_at)}</div></td>
+      </tr>`).join('') || `<tr><td colspan="9" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد طلبات مطابقة</td></tr>`;
+    document.querySelectorAll('.edit-ico .ei').forEach(s=> s.innerHTML = icon('wrench'));
+    document.querySelectorAll('.take-btn .ti').forEach(s=> s.innerHTML = icon('clipboard'));
+    document.querySelectorAll('.assign-btn .ai').forEach(s=> s.innerHTML = icon('building'));
+    document.querySelectorAll('.approve-btn .pi').forEach(s=> s.innerHTML = icon('check2'));
+  }
+
+  // ===== الفلاتر =====
+  const F = { num:'all', type:'all', status:'all', priority:'all', q:'' };
+  async function load(){
+    const params = new URLSearchParams();
+    if(F.type!=='all') params.set('type', F.type);
+    if(F.status!=='all') params.set('status', F.status);
+    if(F.priority!=='all') params.set('priority', F.priority);
+    if(F.q) params.set('q', F.q);
+    ROWS = await api('/reports?' + params.toString());
+    let list = ROWS;
+    if(F.num!=='all') list = list.filter(r=>String(r.id)===F.num);
+    render(list);
+    document.getElementById('resCount').textContent = 'يُعرض ' + toAr(list.length) + ' من ' + toAr(ROWS.length);
+    document.getElementById('fNum').innerHTML = '<option value="all">الكل</option>' + ROWS.map(r=>`<option value="${r.id}" ${F.num==String(r.id)?'selected':''}>${toAr(r.id)}</option>`).join('');
+  }
+
+  async function loadStats(){
+    try {
+      const s = await api('/stats/dashboard');
+      const vals = document.querySelectorAll('.stat .value');
+      const map = [s.total, s.by_status.new, s.by_status.progress, s.by_status.pending, s.by_status.done, s.by_status.closed];
+      vals.forEach((el,i)=> el.textContent = toAr(map[i] ?? 0));
+    } catch(e){}
+  }
+
+  document.getElementById('fNum').addEventListener('change', e=>{ F.num=e.target.value; load(); });
+  document.getElementById('fType').addEventListener('change', e=>{ F.type=e.target.value; load(); });
+  document.getElementById('fSt').addEventListener('change', e=>{ F.status=e.target.value; load(); });
+  document.getElementById('fPr').addEventListener('change', e=>{ F.priority=e.target.value; load(); });
+  let st;
+  document.getElementById('tableSearch').addEventListener('input', e=>{ F.q=e.target.value.trim(); clearTimeout(st); st=setTimeout(load,250); });
+
+  // ===== التعديل المباشر للحالة/الأولوية =====
+  window.editCell = (id,field)=>{ editing.add(id+':'+field); render(ROWS); const el=document.querySelector(`[data-ek="${id+':'+field}"]`); if(el) el.focus(); };
+  window.cancelEdit = (key)=>{ if(editing.has(key)){ editing.delete(key); render(ROWS); } };
+  window.changePr = async (id,v)=>{ editing.delete(id+':pr'); try{ await api(`/reports/${id}/priority`,{method:'POST',body:{priority:v}}); toast('تم تحديث الأولوية'); }catch(e){ toast(e.message);} load(); };
+  window.changeSt = async (id,v)=>{ editing.delete(id+':st'); try{ await api(`/reports/${id}/status`,{method:'POST',body:{status:v}}); toast('تم تحديث الحالة'); }catch(e){ toast(e.message);} load(); };
+  window.takeReport = async (id)=>{ try{ await api(`/reports/${id}/receive`,{method:'POST'}); toast('تم استلام الطلب'); }catch(e){ toast(e.message);} load(); refreshBadges(); };
+
+  // ===== تعيين مدير المشروع =====
+  const pmModalSel = document.getElementById('pmModalSelect');
+  let pmId = null, PMS = [];
+  async function loadPMs(){ PMS = await api('/users/by-role/pm'); pmModalSel.innerHTML = '<option value="" disabled selected>اختر مدير المشروع</option>' + PMS.map(p=>`<option value="${p.id}">${p.name}</option>`).join(''); }
+  window.openPM = (id)=>{ pmId = id; pmModalSel.value=''; document.getElementById('pmModalSub').textContent = 'الطلب رقم ' + toAr(id) + ' — اختر مدير المشروع ثم أكّد لبدء التنفيذ.'; openModal('pmModal'); };
+  window.cancelPM = (el)=>{ closeModal(el); };
+  document.getElementById('confirmPM').addEventListener('click', async function(){
+    if(!pmModalSel.value){ toast('يجب اختيار مدير المشروع'); return; }
+    try{ await api(`/reports/${pmId}/assign-pm`,{method:'POST',body:{pm_id:Number(pmModalSel.value)}}); closeModal(this); toast('تم تعيين مدير المشروع'); load(); }
+    catch(e){ toast(e.message); }
+  });
+
+  // sort (client-side على النتائج المحمّلة)
+  let asc = {};
+  document.querySelectorAll('th[data-sort]').forEach(th=>{ th.style.cursor='pointer'; th.addEventListener('click', ()=>{
+    const map={id:'id',n:'type_seq',type:'type',bld:'building',flr:'floor',cat:'category',pr:'priority',st:'status',created:'created_at'};
+    const k = map[th.dataset.sort]||th.dataset.sort; asc[k]=!asc[k];
+    ROWS = [...ROWS].sort((a,b)=> String(a[k]??'').localeCompare(String(b[k]??''),'ar',{numeric:true}) * (asc[k]?1:-1));
+    render(ROWS);
+  }); });
+
+  const fbar = document.getElementById('fbar');
+  document.getElementById('filterBtn').addEventListener('click', ()=>{ fbar.style.display = (fbar.style.display==='none') ? 'flex' : 'none'; });
+  document.getElementById('exportBtn').addEventListener('click', ()=> { window.print(); });
+
+  boot({ role:'admin', active:'admin', breadcrumb:['لوحة التحكم'] }, async ()=>{
+    await Promise.all([loadStats(), loadPMs(), load()]);
+  });
+</script>
+</body>
+</html>

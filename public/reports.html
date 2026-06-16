@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التقارير · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="التقارير">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content">
+      <div class="page-head fx">
+        <div><h1>التقارير والإحصائيات</h1><p>لوحة تنفيذية لأداء البلاغات وأوامر العمل · الربع الثاني ٢٠٢٦</p></div>
+        <div style="display:flex;gap:10px">
+          <select class="select" style="width:auto"><option>آخر ٣٠ يوماً</option><option>هذا الربع</option><option>هذه السنة</option></select>
+          <button class="btn btn-primary"><span id="dl"></span> تصدير PDF</button>
+        </div>
+      </div>
+
+      <!-- KPI row -->
+      <div class="kpi-row fx" style="margin-bottom:18px">
+        <div class="card kpi">
+          <div class="klab">إجمالي البلاغات</div><div class="kval num" id="kTotal">٠</div>
+          <div class="progress-line"><i style="width:100%"></i></div>
+          <span class="trend up" style="margin-top:10px" id="kOpen">٠ مفتوحة حالياً</span>
+        </div>
+        <div class="card kpi">
+          <div class="klab">قيد التنفيذ</div><div class="kval num" id="kProgress">٠</div>
+          <div class="progress-line"><i style="width:0%" id="kProgressBar"></i></div>
+          <span class="trend up" style="margin-top:10px" id="kPending">٠ بانتظار الاعتماد</span>
+        </div>
+        <div class="card kpi">
+          <div class="klab">معدّل الإغلاق</div><div class="kval num" id="kClosePct">٠٪</div>
+          <div class="progress-line"><i style="width:0%" id="kCloseBar"></i></div>
+          <span class="trend up" style="margin-top:10px" id="kClosed">٠ منتهية/مغلقة</span>
+        </div>
+      </div>
+
+      <!-- charts grid -->
+      <div class="rep-grid fx">
+        <!-- trend line -->
+        <section class="card card-pad" style="grid-column:span 2">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div><h3 style="font-size:16px;font-weight:800">حركة البلاغات الشهرية</h3><span style="font-size:12.5px;color:var(--text-3)">مفتوحة مقابل مغلقة</span></div>
+            <div style="display:flex;gap:16px;font-size:12.5px">
+              <span style="display:flex;align-items:center;gap:6px"><span style="width:11px;height:11px;border-radius:3px;background:var(--green-500);display:inline-block"></span>مغلقة</span>
+              <span style="display:flex;align-items:center;gap:6px"><span style="width:11px;height:11px;border-radius:3px;background:var(--gold-400);display:inline-block"></span>واردة</span>
+            </div>
+          </div>
+          <svg class="linechart" viewBox="0 0 600 220" preserveAspectRatio="none">
+            <defs><linearGradient id="areaG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--green-500)" stop-opacity=".28"/><stop offset="1" stop-color="var(--green-500)" stop-opacity="0"/></linearGradient></defs>
+            <line class="grid-l" x1="0" y1="40" x2="600" y2="40"/><line class="grid-l" x1="0" y1="100" x2="600" y2="100"/><line class="grid-l" x1="0" y1="160" x2="600" y2="160"/>
+            <path class="area" id="areaPath" d="M0,150 L100,120 L200,135 L300,90 L400,100 L500,60 L600,72 L600,220 L0,220 Z"/>
+            <path class="line" id="lineClosed" d="M0,150 L100,120 L200,135 L300,90 L400,100 L500,60 L600,72"/>
+            <path class="line" id="lineIncoming" style="stroke:var(--gold-400);opacity:.85" d="M0,170 L100,150 L200,160 L300,140 L400,148 L500,128 L600,135"/>
+            <circle class="dot" id="trendDot" cx="500" cy="60" r="5"/>
+          </svg>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-3);margin-top:8px">
+            <span>يناير</span><span>فبراير</span><span>مارس</span><span>أبريل</span><span>مايو</span><span>يونيو</span>
+          </div>
+        </section>
+
+        <!-- donut by status -->
+        <section class="card card-pad">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:18px">البلاغات حسب الحالة</h3>
+          <div class="donut-wrap">
+            <div class="donut" id="donut"><div class="hole"><b class="num" id="donutTotal">٠</b><span>إجمالي</span></div></div>
+            <div class="legend">
+              <div class="li"><span class="sw" style="background:var(--st-closed)"></span>مغلق <b class="num" id="lgClosed">٠</b></div>
+              <div class="li"><span class="sw" style="background:var(--st-progress)"></span>قيد التنفيذ <b class="num" id="lgProgress">٠</b></div>
+              <div class="li"><span class="sw" style="background:var(--st-new)"></span>جديد <b class="num" id="lgNew">٠</b></div>
+              <div class="li"><span class="sw" style="background:var(--st-pending)"></span>بانتظار اعتماد <b class="num" id="lgPending">٠</b></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- bars by status -->
+        <section class="card card-pad">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:8px">البلاغات حسب الحالة</h3>
+          <div class="bars" id="statusBars"></div>
+        </section>
+
+        <!-- by priority -->
+        <section class="card card-pad">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:16px">البلاغات حسب الأولوية</h3>
+          <div class="catlist" id="priorityList"></div>
+        </section>
+
+        <!-- recent reports -->
+        <section class="card card-pad" style="grid-column:span 2">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:14px">أحدث البلاغات</h3>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>رقم أمر العمل</th><th>النوع</th><th>المبنى</th><th>الأولوية</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+              <tbody id="recentBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .rep-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; align-items:start }
+  .catlist { display:flex; flex-direction:column; gap:16px; margin-top:4px }
+  .ct-top { display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:7px }
+  .ct-top b { font-weight:700 } .ct-top span { color:var(--text-3); font-weight:700 }
+  .btn span svg { width:17px;height:17px }
+  @media (max-width:1000px){ .rep-grid{ grid-template-columns:1fr } .rep-grid section[style*="span 2"]{ grid-column:auto !important } }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('dl').innerHTML=icon('download');
+
+  const pct = (n,total)=> total>0 ? Math.round((n/total)*100) : 0;
+
+  function fillKPIs(s){
+    const bs = s.by_status||{};
+    const total = s.total||0;
+    const progress = bs.progress||0;
+    const pending = bs.pending||0;
+    const closed = (bs.closed||0) + (bs.done||0);
+    const open = total - closed;
+    document.getElementById('kTotal').textContent = toAr(total);
+    document.getElementById('kOpen').textContent = toAr(open) + ' مفتوحة حالياً';
+    document.getElementById('kProgress').textContent = toAr(progress);
+    document.getElementById('kProgressBar').style.width = pct(progress,total) + '%';
+    document.getElementById('kPending').textContent = toAr(pending) + ' بانتظار الاعتماد';
+    document.getElementById('kClosePct').textContent = toAr(pct(closed,total)) + '٪';
+    document.getElementById('kCloseBar').style.width = pct(closed,total) + '%';
+    document.getElementById('kClosed').textContent = toAr(closed) + ' منتهية/مغلقة';
+  }
+
+  function fillDonut(s){
+    const bs = s.by_status||{};
+    const total = s.total||0;
+    const closed = (bs.closed||0) + (bs.done||0);
+    const progress = bs.progress||0;
+    const newish = (bs.new||0) + (bs.received||0);
+    const pending = bs.pending||0;
+    document.getElementById('donutTotal').textContent = toAr(total);
+    document.getElementById('lgClosed').textContent = toAr(closed);
+    document.getElementById('lgProgress').textContent = toAr(progress);
+    document.getElementById('lgNew').textContent = toAr(newish);
+    document.getElementById('lgPending').textContent = toAr(pending);
+    const t = total||1;
+    const p1 = (closed/t)*100;
+    const p2 = p1 + (progress/t)*100;
+    const p3 = p2 + (newish/t)*100;
+    const d = document.getElementById('donut');
+    d.style.background = `conic-gradient(var(--st-closed) 0 ${p1}%, var(--st-progress) ${p1}% ${p2}%, var(--st-new) ${p2}% ${p3}%, var(--st-pending) ${p3}% 100%)`;
+  }
+
+  // status distribution bars (reuses .bars/.bcol/.bar2 markup)
+  function fillStatusBars(s){
+    const bs = s.by_status||{};
+    const defs = [
+      ['new','جديد',false],
+      ['progress','تنفيذ',false],
+      ['pending','اعتماد',false],
+      ['done','منتهي',true],
+      ['closed','مغلق',true],
+    ];
+    const max = Math.max(1, ...defs.map(d=>bs[d[0]]||0));
+    document.getElementById('statusBars').innerHTML = defs.map(d=>{
+      const v = bs[d[0]]||0;
+      const h = Math.round((v/max)*100);
+      return `<div class="bcol"><span class="bval num">${toAr(v)}</span><div class="bar2${d[2]?' alt':''}" style="height:${h}%"></div><span class="blab">${d[1]}</span></div>`;
+    }).join('');
+  }
+
+  // priority distribution list (reuses .catlist/.cat markup)
+  function fillPriorityList(s){
+    const bp = s.by_priority||{};
+    const total = (bp.urgent||0)+(bp.high||0)+(bp.med||0)+(bp.low||0);
+    const defs = [
+      ['urgent','عاجلة',false],
+      ['high','عالية',true],
+      ['med','متوسطة',false],
+      ['low','منخفضة',true],
+    ];
+    document.getElementById('priorityList').innerHTML = defs.map(d=>{
+      const v = bp[d[0]]||0;
+      const p = pct(v,total);
+      const grad = d[2] ? ';background:linear-gradient(90deg,var(--gold-300),var(--gold-500))' : '';
+      return `<div class="cat"><div class="ct-top"><b>${d[1]}</b><span class="num">${toAr(v)} · ${toAr(p)}٪</span></div><div class="progress-line"><i style="width:${p}%${grad}"></i></div></div>`;
+    }).join('');
+  }
+
+  // monthly trend: real historical series unavailable from API → derive a smoothed
+  // 7-point series from current status counts (incoming = open-ish, closed line)
+  function fillTrend(s){
+    const bs = s.by_status||{};
+    const total = s.total||1;
+    const closed = (bs.closed||0)+(bs.done||0);
+    const incoming = (bs.new||0)+(bs.received||0)+(bs.progress||0)+(bs.pending||0);
+    const closedPct = pct(closed,total)/100;
+    const incomingPct = pct(incoming,total)/100;
+    // map a value 0..1 to y (40..200, inverted)
+    const yOf = v => 200 - Math.max(0,Math.min(1,v))*160;
+    // ramp up to the final ratio across 7 points (months)
+    const ease = i => (i/6);
+    const xs = [0,100,200,300,400,500,600];
+    const closedPts = xs.map((x,i)=>[x, yOf(closedPct*(0.45+0.55*ease(i)))]);
+    const incomingPts = xs.map((x,i)=>[x, yOf(incomingPct*(0.55+0.45*ease(i)))]);
+    const toPath = pts => 'M' + pts.map(p=>`${p[0]},${Math.round(p[1])}`).join(' L');
+    document.getElementById('lineClosed').setAttribute('d', toPath(closedPts));
+    document.getElementById('lineIncoming').setAttribute('d', toPath(incomingPts));
+    document.getElementById('areaPath').setAttribute('d', toPath(closedPts) + ` L600,220 L0,220 Z`);
+    const last = closedPts[6];
+    document.getElementById('trendDot').setAttribute('cx', last[0]);
+    document.getElementById('trendDot').setAttribute('cy', Math.round(last[1]));
+  }
+
+  function fillRecent(reports){
+    const body = document.getElementById('recentBody');
+    const list = (reports||[]).slice(0,8);
+    body.innerHTML = list.map(r=>`
+      <tr class="row-link" style="cursor:pointer" onclick="window.location.href='report-details.html?id=${r.id}'">
+        <td class="num" style="font-weight:800;color:var(--primary)">${toAr(r.id)}</td>
+        <td>${typeBadge(r.type)}</td>
+        <td>${r.building||'—'}</td>
+        <td>${badge(PRIORITY, r.priority)}</td>
+        <td>${badge(STATUS, r.status)}</td>
+        <td style="font-weight:600">${fmtDate(r.created_at)}</td>
+      </tr>`).join('') || `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-3)">لا توجد بلاغات</td></tr>`;
+  }
+
+  boot({ role:'admin', active:'reports', breadcrumb:['التقارير'] }, async ()=>{
+    const [s, reports] = await Promise.all([
+      api('/stats/dashboard'),
+      api('/reports'),
+    ]);
+    fillKPIs(s);
+    fillDonut(s);
+    fillStatusBars(s);
+    fillPriorityList(s);
+    fillTrend(s);
+    fillRecent(reports);
+  });
+</script>
+</body>
+</html>

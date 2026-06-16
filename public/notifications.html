@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الإشعارات · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="الإشعارات">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content" style="max-width:780px;margin-inline:auto;width:100%">
+      <div class="page-head fx">
+        <div><h1>مركز الإشعارات</h1><p>لديك <b style="color:var(--primary)" id="unreadHead">٠ إشعارات</b> غير مقروءة</p></div>
+        <button class="btn btn-ghost btn-sm" id="readAllBtn"><span id="readAll"></span> تعليم الكل كمقروء</button>
+      </div>
+
+      <div class="tag-toggle fx" style="margin-bottom:16px" id="tagToggle">
+        <button class="on" data-filter="all">الكل</button><button data-filter="unread">غير المقروءة ٠</button><button data-filter="read">المقروءة</button>
+      </div>
+
+      <section class="card fx" id="notifCard"></section>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ngroup { font-size:12px; font-weight:800; color:var(--text-3); padding:14px 20px 8px; letter-spacing:.3px; background:var(--surface-2); border-bottom:1px solid var(--border) }
+  .btn span svg { width:16px;height:16px }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('readAll').innerHTML=icon('check2');
+
+  const card = document.getElementById('notifCard');
+  let ITEMS = [];
+  let filter = 'all';
+
+  // tone → [color var, bg var]
+  const TONE = {
+    new:      ['--st-new','--st-new-bg'],
+    pending:  ['--st-pending','--st-pending-bg'],
+    progress: ['--st-progress','--st-progress-bg'],
+    closed:   ['--st-closed','--st-closed-bg'],
+    rejected: ['--st-rejected','--st-rejected-bg'],
+  };
+  function toneStyle(tone){
+    const t = TONE[tone];
+    if(t) return `background:var(${t[1]});color:var(${t[0]})`;
+    return 'background:var(--gold-50);color:var(--gold-500)';
+  }
+
+  // group label from created_at: اليوم / أمس / fmtDate
+  function dayKey(iso){ const d=new Date(iso); return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(); }
+  function groupLabel(iso){
+    const now = new Date();
+    const today = dayKey(now.toISOString());
+    const y = new Date(now); y.setDate(now.getDate()-1);
+    const yest = dayKey(y.toISOString());
+    const k = dayKey(iso);
+    if(k===today) return 'اليوم';
+    if(k===yest) return 'أمس';
+    return fmtDate(iso);
+  }
+
+  // one .notif-item template (kept as the structural template in JS)
+  function itemHTML(n){
+    return `<div class="notif-item${n.is_read?'':' unread'}" data-id="${n.id}" data-read="${n.is_read?1:0}" data-link="${n.link||''}" style="cursor:pointer">
+      <div class="notif-ico" style="${toneStyle(n.tone)}">${icon(n.icon||'ticket')}</div>
+      <div><div class="n-title">${n.title||''}</div><div class="n-desc">${n.body||''}</div></div>
+      <div class="n-time">${timeAgo(n.created_at)}</div>
+    </div>`;
+  }
+
+  function render(){
+    let list = ITEMS;
+    if(filter==='unread') list = ITEMS.filter(n=>!n.is_read);
+    else if(filter==='read') list = ITEMS.filter(n=>n.is_read);
+
+    if(!list.length){
+      card.innerHTML = `<div style="text-align:center;padding:48px 20px;color:var(--text-3)">لا توجد إشعارات</div>`;
+      return;
+    }
+    // group by day label preserving order (API returns newest first)
+    let html = '', lastLabel = null;
+    for(const n of list){
+      const lbl = groupLabel(n.created_at);
+      if(lbl!==lastLabel){ html += `<div class="ngroup">${lbl}</div>`; lastLabel = lbl; }
+      html += itemHTML(n);
+    }
+    card.innerHTML = html;
+  }
+
+  function updateCounts(unread){
+    document.getElementById('unreadHead').textContent = toAr(unread) + ' إشعارات';
+    const btn = document.querySelector('#tagToggle button[data-filter="unread"]');
+    if(btn) btn.textContent = 'غير المقروءة ' + toAr(unread);
+  }
+
+  async function load(){
+    const res = await api('/notifications');
+    ITEMS = res.notifications || [];
+    updateCounts(res.unread ?? ITEMS.filter(n=>!n.is_read).length);
+    render();
+  }
+
+  // filter toggle
+  document.getElementById('tagToggle').addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    document.querySelectorAll('#tagToggle button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    filter = b.dataset.filter;
+    render();
+  });
+
+  // item click → mark read + navigate
+  card.addEventListener('click', async e=>{
+    const el = e.target.closest('.notif-item'); if(!el) return;
+    const id = el.dataset.id;
+    const link = el.dataset.link;
+    if(el.dataset.read!=='1'){
+      try{ await api(`/notifications/${id}/read`,{method:'POST'}); }catch(err){}
+      const n = ITEMS.find(x=>String(x.id)===String(id));
+      if(n) n.is_read = 1;
+      updateCounts(ITEMS.filter(x=>!x.is_read).length);
+      refreshBadges();
+      if(!link) render();
+    }
+    if(link){ window.location.href = link; }
+  });
+
+  // mark all read
+  document.getElementById('readAllBtn').addEventListener('click', async ()=>{
+    try{ await api('/notifications/read-all',{method:'POST'}); toast('تم تعليم الكل كمقروء'); }
+    catch(e){ toast(e.message); }
+    await load();
+    refreshBadges();
+  });
+
+  boot({ role:'auto', active:'notif', breadcrumb:['الإشعارات'], search:false }, async ()=>{
+    await load();
+  });
+</script>
+</body>
+</html>

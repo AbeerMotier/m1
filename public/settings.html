@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المدن والتصنيفات · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="الإعدادات والبيانات الأساسية">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content">
+      <div class="page-head fx">
+        <div><h1>المدن والفروع والتصنيفات</h1><p>إدارة البيانات الأساسية للنظام — المواقع والتصنيفات والوكالات والمقاولين</p></div>
+      </div>
+
+      <div class="tag-toggle fx" id="tabs" style="margin-bottom:18px">
+        <button class="on" data-tab="geo">المدن والفروع والمباني</button>
+        <button data-tab="cat">التصنيفات</button>
+        <button data-tab="agency">الوكالات والإدارات</button>
+        <button data-tab="contractor">المقاولون</button>
+      </div>
+
+      <!-- ===== Geo ===== -->
+      <div class="tabpane" data-pane="geo">
+        <div class="three-col fx">
+          <section class="card list-card">
+            <div class="lc-head"><b>المدن</b><button class="add-mini" id="addCity"><span></span></button></div>
+            <div class="lc-body" id="cityList"></div>
+          </section>
+          <section class="card list-card">
+            <div class="lc-head"><b>الفروع</b><button class="add-mini" id="addBranch"><span></span></button></div>
+            <div class="lc-body" id="branchList"></div>
+          </section>
+          <section class="card list-card">
+            <div class="lc-head"><b>المباني</b><button class="add-mini" id="addBuilding"><span></span></button></div>
+            <div class="lc-body" id="buildingList"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== Categories ===== -->
+      <div class="tabpane" data-pane="cat" style="display:none">
+        <div class="tag-toggle" id="catKind" style="margin-bottom:16px">
+          <button class="on" data-kind="report">تصنيفات البلاغات</button>
+          <button data-kind="service">تصنيفات أوامر الخدمة</button>
+        </div>
+        <div class="two-col fx">
+          <section class="card list-card">
+            <div class="lc-head"><b>التصنيف الرئيسي</b><button class="add-mini" id="addCat"><span></span></button></div>
+            <div class="lc-body" id="catList"></div>
+          </section>
+          <section class="card list-card">
+            <div class="lc-head"><b>التصنيف الفرعي</b><button class="add-mini" id="addSub"><span></span></button></div>
+            <div class="lc-body" id="subList"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== Agencies ===== -->
+      <div class="tabpane" data-pane="agency" style="display:none">
+        <div class="two-col fx">
+          <section class="card list-card">
+            <div class="lc-head"><b>الوكالات</b><button class="add-mini" id="addAgency"><span></span></button></div>
+            <div class="lc-body" id="agencyList"></div>
+          </section>
+          <section class="card list-card">
+            <div class="lc-head"><b>الإدارات</b><button class="add-mini" id="addDept"><span></span></button></div>
+            <div class="lc-body" id="deptList"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== Contractors ===== -->
+      <div class="tabpane" data-pane="contractor" style="display:none">
+        <section class="card list-card fx" style="max-width:520px">
+          <div class="lc-head"><b>المقاولون</b><button class="add-mini" id="addContractor"><span></span></button></div>
+          <div class="lc-body" id="contractorList"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .three-col { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; align-items:start }
+  .two-col { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; align-items:start }
+  @media (max-width:900px){ .three-col,.two-col { grid-template-columns:1fr } }
+  .list-card { overflow:hidden }
+  .lc-head { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--border); font-size:14.5px; font-weight:800 }
+  .add-mini { width:30px;height:30px;border-radius:9px;border:1px solid var(--primary);background:var(--primary-soft);color:var(--primary);cursor:pointer;display:grid;place-items:center }
+  .add-mini:hover { background:var(--primary);color:#fff } .add-mini svg{ width:16px;height:16px }
+  .lc-body { max-height:460px; overflow-y:auto }
+  .li { display:flex; align-items:center; gap:10px; padding:11px 18px; border-bottom:1px solid var(--border); cursor:pointer; font-size:13.5px; font-weight:600; transition:background .15s var(--ease) }
+  .li:last-child { border-bottom:none }
+  .li:hover { background:var(--bg-soft) }
+  .li.sel { background:var(--primary-soft); color:var(--primary); font-weight:800 }
+  .li .li-name { flex:1 }
+  .li .li-del { width:26px;height:26px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--text-3);cursor:pointer;display:grid;place-items:center;opacity:0 }
+  .li:hover .li-del { opacity:1 } .li .li-del:hover { background:var(--st-rejected-bg);color:var(--st-rejected) } .li .li-del svg{ width:14px;height:14px }
+  .li-empty { padding:22px;text-align:center;color:var(--text-3);font-size:13px }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  // ===== Tabs =====
+  document.querySelectorAll('#tabs button').forEach(b=> b.addEventListener('click', ()=>{
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    document.querySelectorAll('.tabpane').forEach(p=> p.style.display = p.dataset.pane===b.dataset.tab ? '' : 'none');
+  }));
+  const addIcon = (id)=> document.querySelector('#'+id+' span').innerHTML = icon('plus');
+  ['addCity','addBranch','addBuilding','addCat','addSub','addAgency','addDept','addContractor'].forEach(addIcon);
+
+  function liHTML(item, selId, onDel){
+    return `<div class="li ${item.id===selId?'sel':''}" data-id="${item.id}">
+      <span class="li-name">${item.name}</span>
+      ${onDel?`<button class="li-del" data-del="${item.id}">${icon('trash')}</button>`:''}
+    </div>`;
+  }
+  async function ask(label){ const v = prompt(label); return v && v.trim() ? v.trim() : null; }
+
+  /* ============ GEO ============ */
+  let cities=[], branches=[], buildings=[], selCity=null, selBranch=null;
+  async function loadCities(){
+    cities = await api('/catalog/cities');
+    const box = document.getElementById('cityList');
+    box.innerHTML = cities.map(c=> liHTML(c, selCity, true)).join('') || '<div class="li-empty">لا توجد مدن</div>';
+    bindList(box, 'cities', (id)=>{ selCity=id; selBranch=null; loadBranches(); }, loadCities);
+    if(selCity===null && cities.length){ selCity=cities[0].id; }
+    box.querySelectorAll('.li').forEach(el=> el.classList.toggle('sel', +el.dataset.id===selCity));
+    await loadBranches();
+  }
+  async function loadBranches(){
+    const box = document.getElementById('branchList');
+    if(!selCity){ box.innerHTML='<div class="li-empty">اختر مدينة</div>'; document.getElementById('buildingList').innerHTML='<div class="li-empty">اختر فرعاً</div>'; return; }
+    branches = await api('/catalog/branches?city_id='+selCity);
+    box.innerHTML = branches.map(b=> liHTML(b, selBranch, true)).join('') || '<div class="li-empty">لا توجد فروع</div>';
+    bindList(box, 'branches', (id)=>{ selBranch=id; loadBuildings(); }, loadBranches);
+    if(selBranch===null && branches.length) selBranch=branches[0].id;
+    box.querySelectorAll('.li').forEach(el=> el.classList.toggle('sel', +el.dataset.id===selBranch));
+    await loadBuildings();
+  }
+  async function loadBuildings(){
+    const box = document.getElementById('buildingList');
+    if(!selBranch){ box.innerHTML='<div class="li-empty">اختر فرعاً</div>'; return; }
+    buildings = await api('/catalog/buildings?branch_id='+selBranch);
+    box.innerHTML = buildings.map(b=> liHTML(b, null, true)).join('') || '<div class="li-empty">لا توجد مبانٍ</div>';
+    bindList(box, 'buildings', null, loadBuildings);
+  }
+  function bindList(box, resource, onSel, reload){
+    box.querySelectorAll('.li').forEach(el=>{
+      el.addEventListener('click', (e)=>{ if(e.target.closest('.li-del')) return; if(onSel) onSel(+el.dataset.id); box.querySelectorAll('.li').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); });
+    });
+    box.querySelectorAll('.li-del').forEach(b=> b.addEventListener('click', async (e)=>{
+      e.stopPropagation();
+      if(!confirm('تأكيد الحذف؟')) return;
+      try { await api(`/catalog/${resource}/${b.dataset.del}`, { method:'DELETE' }); toast('تم الحذف'); reload(); }
+      catch(err){ toast(err.message); }
+    }));
+  }
+  document.getElementById('addCity').addEventListener('click', async ()=>{ const n=await ask('اسم المدينة'); if(!n)return; await api('/catalog/cities',{method:'POST',body:{name:n}}).then(()=>{toast('تمت الإضافة');loadCities();}).catch(e=>toast(e.message)); });
+  document.getElementById('addBranch').addEventListener('click', async ()=>{ if(!selCity){toast('اختر مدينة أولاً');return;} const n=await ask('اسم الفرع'); if(!n)return; await api('/catalog/branches',{method:'POST',body:{city_id:selCity,name:n}}).then(()=>{toast('تمت الإضافة');loadBranches();}).catch(e=>toast(e.message)); });
+  document.getElementById('addBuilding').addEventListener('click', async ()=>{ if(!selBranch){toast('اختر فرعاً أولاً');return;} const n=await ask('اسم المبنى'); if(!n)return; await api('/catalog/buildings',{method:'POST',body:{branch_id:selBranch,name:n}}).then(()=>{toast('تمت الإضافة');loadBuildings();}).catch(e=>toast(e.message)); });
+
+  /* ============ CATEGORIES ============ */
+  let cats=[], selCat=null, catKind='report';
+  document.querySelectorAll('#catKind button').forEach(b=> b.addEventListener('click', ()=>{
+    document.querySelectorAll('#catKind button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    catKind=b.dataset.kind; selCat=null; loadCats();
+  }));
+  async function loadCats(){
+    cats = await api('/catalog/categories?kind='+catKind);
+    const box = document.getElementById('catList');
+    box.innerHTML = cats.map(c=> liHTML(c, selCat, true)).join('') || '<div class="li-empty">لا توجد تصنيفات</div>';
+    box.querySelectorAll('.li').forEach(el=>{
+      el.addEventListener('click', (e)=>{ if(e.target.closest('.li-del')) return; selCat=+el.dataset.id; box.querySelectorAll('.li').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); renderSubs(); });
+    });
+    box.querySelectorAll('.li-del').forEach(b=> b.addEventListener('click', async (e)=>{ e.stopPropagation(); if(!confirm('حذف التصنيف وكل فروعه؟'))return; await api('/catalog/categories/'+b.dataset.del,{method:'DELETE'}).then(()=>{toast('تم الحذف');selCat=null;loadCats();}).catch(er=>toast(er.message)); }));
+    if(selCat===null && cats.length) selCat=cats[0].id;
+    box.querySelectorAll('.li').forEach(el=> el.classList.toggle('sel', +el.dataset.id===selCat));
+    renderSubs();
+  }
+  function renderSubs(){
+    const box = document.getElementById('subList');
+    const cat = cats.find(c=>c.id===selCat);
+    if(!cat){ box.innerHTML='<div class="li-empty">اختر تصنيفاً</div>'; return; }
+    box.innerHTML = (cat.subcategories||[]).map(s=> liHTML(s, null, true)).join('') || '<div class="li-empty">لا توجد تصنيفات فرعية</div>';
+    box.querySelectorAll('.li-del').forEach(b=> b.addEventListener('click', async (e)=>{ e.stopPropagation(); if(!confirm('حذف؟'))return; await api('/catalog/subcategories/'+b.dataset.del,{method:'DELETE'}).then(()=>{toast('تم الحذف');loadCats();}).catch(er=>toast(er.message)); }));
+  }
+  document.getElementById('addCat').addEventListener('click', async ()=>{ const n=await ask('اسم التصنيف الرئيسي'); if(!n)return; await api('/catalog/categories',{method:'POST',body:{name:n,kind:catKind}}).then(()=>{toast('تمت الإضافة');loadCats();}).catch(e=>toast(e.message)); });
+  document.getElementById('addSub').addEventListener('click', async ()=>{ if(!selCat){toast('اختر تصنيفاً أولاً');return;} const n=await ask('اسم التصنيف الفرعي'); if(!n)return; await api('/catalog/subcategories',{method:'POST',body:{category_id:selCat,name:n}}).then(()=>{toast('تمت الإضافة');loadCats();}).catch(e=>toast(e.message)); });
+
+  /* ============ AGENCIES ============ */
+  let agencies=[], selAgency=null;
+  async function loadAgencies(){
+    agencies = await api('/catalog/agencies');
+    const box = document.getElementById('agencyList');
+    box.innerHTML = agencies.map(a=> liHTML(a, selAgency, true)).join('') || '<div class="li-empty">لا توجد وكالات</div>';
+    box.querySelectorAll('.li').forEach(el=>{
+      el.addEventListener('click', (e)=>{ if(e.target.closest('.li-del')) return; selAgency=+el.dataset.id; box.querySelectorAll('.li').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); renderDepts(); });
+    });
+    box.querySelectorAll('.li-del').forEach(b=> b.addEventListener('click', async (e)=>{ e.stopPropagation(); if(!confirm('حذف الوكالة وإداراتها؟'))return; await api('/catalog/agencies/'+b.dataset.del,{method:'DELETE'}).then(()=>{toast('تم الحذف');selAgency=null;loadAgencies();}).catch(er=>toast(er.message)); }));
+    if(selAgency===null && agencies.length) selAgency=agencies[0].id;
+    box.querySelectorAll('.li').forEach(el=> el.classList.toggle('sel', +el.dataset.id===selAgency));
+    renderDepts();
+  }
+  function renderDepts(){
+    const box = document.getElementById('deptList');
+    const a = agencies.find(x=>x.id===selAgency);
+    if(!a){ box.innerHTML='<div class="li-empty">اختر وكالة</div>'; return; }
+    box.innerHTML = (a.departments||[]).map(d=> liHTML(d, null, true)).join('') || '<div class="li-empty">لا توجد إدارات</div>';
+    box.querySelectorAll('.li-del').forEach(b=> b.addEventListener('click', async (e)=>{ e.stopPropagation(); if(!confirm('حذف؟'))return; await api('/catalog/departments/'+b.dataset.del,{method:'DELETE'}).then(()=>{toast('تم الحذف');loadAgencies();}).catch(er=>toast(er.message)); }));
+  }
+  document.getElementById('addAgency').addEventListener('click', async ()=>{ const n=await ask('اسم الوكالة'); if(!n)return; await api('/catalog/agencies',{method:'POST',body:{name:n}}).then(()=>{toast('تمت الإضافة');loadAgencies();}).catch(e=>toast(e.message)); });
+  document.getElementById('addDept').addEventListener('click', async ()=>{ if(!selAgency){toast('اختر وكالة أولاً');return;} const n=await ask('اسم الإدارة'); if(!n)return; await api('/catalog/departments',{method:'POST',body:{agency_id:selAgency,name:n}}).then(()=>{toast('تمت الإضافة');loadAgencies();}).catch(e=>toast(e.message)); });
+
+  /* ============ CONTRACTORS ============ */
+  async function loadContractors(){
+    const list = await api('/catalog/contractors');
+    const box = document.getElementById('contractorList');
+    box.innerHTML = list.map(c=> liHTML(c, null, true)).join('') || '<div class="li-empty">لا يوجد مقاولون</div>';
+    box.querySelectorAll('.li-del').forEach(b=> b.addEventListener('click', async (e)=>{ e.stopPropagation(); if(!confirm('حذف؟'))return; await api('/catalog/contractors/'+b.dataset.del,{method:'DELETE'}).then(()=>{toast('تم الحذف');loadContractors();}).catch(er=>toast(er.message)); }));
+  }
+  document.getElementById('addContractor').addEventListener('click', async ()=>{ const n=await ask('اسم المقاول'); if(!n)return; await api('/catalog/contractors',{method:'POST',body:{name:n}}).then(()=>{toast('تمت الإضافة');loadContractors();}).catch(e=>toast(e.message)); });
+
+  boot({ role:'admin', active:'settings', breadcrumb:['المدن والتصنيفات'] }, async ()=>{
+    await Promise.all([loadCities(), loadCats(), loadAgencies(), loadContractors()]);
+  });
+</script>
+</body>
+</html>

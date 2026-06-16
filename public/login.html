@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بوابة الصيانة والنظافة</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<style>
+  .auth {
+    min-height: 100vh; display: grid; place-items: center; padding: 28px;
+    background:
+      radial-gradient(900px 480px at 50% -8%, var(--green-50), transparent 60%),
+      var(--bg);
+  }
+  .login-card {
+    width: 100%; max-width: 408px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--r-xl);
+    box-shadow: var(--sh-lg); padding: 40px 38px 34px; position: relative; overflow: hidden;
+  }
+  .login-card::before { content:""; position:absolute; inset:0 0 auto 0; height:4px; background: linear-gradient(90deg, var(--green-600), var(--green-400), var(--gold-400)); }
+
+  .lc-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 30px; }
+  .lc-brand .logo-mark {
+    width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; margin-bottom: 16px;
+    background: linear-gradient(150deg, var(--green-500), var(--green-700));
+    box-shadow: 0 10px 24px rgba(0,108,53,.30), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .lc-brand .logo-mark svg { width: 32px; height: 32px; color: #fff; }
+  .lc-brand h1 { font-size: 23px; font-weight: 800; letter-spacing: -.4px; }
+  .lc-brand p { color: var(--text-2); font-size: 14px; margin-top: 6px; }
+
+  .form-fields { display: flex; flex-direction: column; gap: 18px; }
+  .login-card .btn-lg { margin-top: 4px; }
+  .lc-foot { text-align: center; font-size: 12px; color: var(--text-3); margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="auth">
+  <form class="login-card fx" id="loginForm" novalidate>
+    <div class="lc-brand">
+      <span class="logo-mark" id="logoMark"></span>
+      <h1>بوابة الصيانة والنظافة</h1>
+      <p>أدخل بياناتك للدخول إلى النظام</p>
+    </div>
+
+    <div class="form-fields">
+      <div class="field">
+        <label>اسم المستخدم <span class="req">*</span></label>
+        <div class="input-wrap has-lead">
+          <span class="lead" id="userIco"></span>
+          <input class="input" id="username" type="text" placeholder="اسم المستخدم" value="a.almalki" autocomplete="username">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>الرمز <span class="req">*</span></label>
+        <div class="input-wrap has-lead has-trail">
+          <span class="lead" id="lockIco"></span>
+          <input class="input" type="password" id="pwd" placeholder="••••••••" value="123456" autocomplete="current-password">
+          <span class="trail" id="pwdToggle" title="إظهار الرمز"></span>
+        </div>
+      </div>
+
+      <div class="err" id="loginErr" style="display:none;color:var(--st-rejected);font-size:13px;font-weight:700;text-align:center"></div>
+
+      <button class="btn btn-primary btn-lg btn-block" type="submit" id="submitBtn">
+        <span>تسجيل الدخول</span>
+        <span id="arrowIco"></span>
+      </button>
+    </div>
+
+    <div class="lc-foot">© ٢٠٢٦ بوابة الصيانة والنظافة</div>
+  </form>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('logoMark').innerHTML = icon('logo');
+  document.getElementById('userIco').innerHTML = icon('user');
+  document.getElementById('lockIco').innerHTML = icon('lock');
+  document.getElementById('arrowIco').innerHTML = icon('arrow');
+
+  // password show/hide
+  const pwd = document.getElementById('pwd'), tgl = document.getElementById('pwdToggle');
+  function syncEye(){ tgl.innerHTML = icon(pwd.type==='password'?'eye':'eyeOff'); }
+  syncEye();
+  tgl.addEventListener('click', ()=>{ pwd.type = pwd.type==='password'?'text':'password'; syncEye(); });
+
+  const HOME = { admin:'admin-dashboard.html', pm:'pm-dashboard.html', observer:'observer-dashboard.html', tech:'technician-dashboard.html', procure:'procurement.html' };
+
+  // إن كان مسجّلاً مسبقاً، انتقل للوحته
+  Auth.me().then(u=>{ if(u) location.href = HOME[u.role] || 'admin-dashboard.html'; });
+
+  // submit → API login
+  document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const err = document.getElementById('loginErr'); err.style.display='none';
+    const b = document.getElementById('submitBtn');
+    const arrow = b.querySelector('#arrowIco');
+    b.disabled = true; b.querySelector('span').textContent = 'جارٍ التحقق…';
+    arrow.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" style="animation:spin 1s linear infinite"><circle cx="12" cy="12" r="8" stroke-opacity=".3"/><path d="M12 4a8 8 0 0 1 8 8" stroke-linecap="round"/></svg>';
+    try {
+      const r = await api('/auth/login', { method:'POST', body:{ username: document.getElementById('username').value.trim(), password: document.getElementById('pwd').value } });
+      location.href = HOME[r.user.role] || 'admin-dashboard.html';
+    } catch(ex) {
+      err.textContent = ex.message || 'تعذّر تسجيل الدخول'; err.style.display='';
+      b.disabled = false; b.querySelector('span').textContent = 'تسجيل الدخول'; arrow.innerHTML = icon('arrow');
+    }
+  });
+</script>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+</body>
+</html>

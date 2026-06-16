@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اعتماد المواد · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="اعتماد المواد">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content" style="max-width:940px;margin-inline:auto;width:100%">
+      <div class="page-head fx">
+        <div>
+          <h1>اعتماد المواد</h1>
+          <p>طلب مواد للبلاغ رقم <b class="num" id="headRef" style="color:var(--primary)">—</b> · <span id="headTitle">—</span></p>
+        </div>
+        <span id="headStatus"></span>
+      </div>
+
+      <!-- معلومات البلاغ (مع الوصف) -->
+      <section class="card fx" style="margin-bottom:18px">
+        <div class="sec-h"><span id="iInfo"></span> معلومات البلاغ</div>
+        <div class="ig">
+          <div class="cell"><span class="k">رقم الطلب</span><span class="v num" id="cId">—</span></div>
+          <div class="cell"><span class="k">نوع الطلب</span><span class="v" id="cType">—</span></div>
+          <div class="cell"><span class="k">الموقع</span><span class="v" id="cLoc">—</span></div>
+          <div class="cell"><span class="k">التصنيف</span><span class="v" id="cCat">—</span></div>
+          <div class="cell"><span class="k">المقاول</span><span class="v" id="cContractor">—</span></div>
+          <div class="cell"><span class="k">مدير المشروع</span><span class="v" id="cPm">—</span></div>
+          <div class="cell full"><span class="k">وصف البلاغ</span><span class="v" id="cDesc">—</span></div>
+        </div>
+      </section>
+
+      <!-- المواد المطلوبة -->
+      <section class="card fx" style="margin-bottom:18px">
+        <div class="sec-h"><span id="iBox"></span> المواد المطلوبة <span class="num" id="matCount" style="color:var(--text-3);font-weight:700;font-size:13px;margin-inline-start:6px">—</span></div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>المادة</th><th>الكمية</th><th>الوحدة</th><th>الملاحظات</th></tr></thead>
+            <tbody id="matBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- قرار الاعتماد -->
+      <section class="card fx" style="border-color:var(--gold-300);box-shadow:0 10px 28px rgba(201,162,39,.16);overflow:hidden;margin-bottom:18px">
+        <div style="background:var(--gold-50);padding:16px 22px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--gold-200)">
+          <span style="width:42px;height:42px;border-radius:12px;background:var(--surface);display:grid;place-items:center;color:var(--gold-600)" id="decIco"></span>
+          <div><b style="font-size:16px;font-weight:800;display:block" id="decTitle">قرار الاعتماد</b><span style="font-size:12.5px;color:var(--text-2)" id="decSub">—</span></div>
+        </div>
+        <div class="card-pad" id="decBody">
+          <div class="field" id="noteWrap" style="margin-bottom:8px;display:none">
+            <label>ملاحظة الرفض <span class="req">*</span></label>
+            <textarea class="textarea" id="decNote" style="min-height:76px" placeholder="أضف سبب الرفض…"></textarea>
+            <span class="err" id="noteErr">يجب إدخال سبب الرفض قبل المتابعة.</span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn btn-primary btn-lg" style="flex:1" id="approveBtn"><span id="ap"></span> موافقة</button>
+            <button class="btn btn-danger btn-lg" id="rejectBtn"><span id="rj"></span> رفض</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- سجل الاعتمادات (مخفي افتراضياً) -->
+      <section class="card card-pad fx">
+        <button class="log-toggle" id="logToggle">
+          <span class="lt-l"><span id="logIco"></span> عرض سجل الاعتمادات</span>
+          <span id="chev"></span>
+        </button>
+        <div class="flow" id="logBody" style="display:none;margin-top:20px"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sec-h { display:flex; align-items:center; gap:9px; font-size:15px; font-weight:800; padding:16px 22px; border-bottom:1px solid var(--border) }
+  .sec-h svg { width:19px; height:19px; color:var(--primary) }
+  .meta-grid { display:grid; grid-template-columns:repeat(3,1fr); }
+  .m-cell { padding:15px 22px; border-bottom:1px solid var(--border); border-inline-start:1px solid var(--border) }
+  .m-cell:nth-child(3n+1) { border-inline-start:none }
+  .m-cell:nth-last-child(-n+3) { border-bottom:none }
+  .m-cell .mk { font-size:12px; color:var(--text-3); font-weight:600; display:block }
+  .m-cell .mv { font-size:14.5px; font-weight:700; margin-top:4px; display:block }
+  .desc-strong { font-size:16px; font-weight:700; line-height:1.85; color:var(--text); text-wrap:pretty }
+  .ig { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border) }
+  .ig .cell { background:var(--surface); padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:54px }
+  .ig .cell.full { grid-column:1/-1; flex-direction:column; align-items:flex-start; gap:7px }
+  .ig .cell .k { font-size:12.5px; color:var(--text-3); font-weight:600; white-space:nowrap }
+  .ig .cell .v { font-size:14.5px; font-weight:700; color:var(--text); text-align:end; line-height:1.7 }
+  .ig .cell.full .v { text-align:start; font-weight:600; line-height:1.9; text-wrap:pretty }
+  @media (max-width:680px){ .ig{ grid-template-columns:1fr } }
+  .tbl tbody td.num { font-weight:800; color:var(--primary) }
+  .err { display:none; font-size:12.5px; color:var(--st-rejected); font-weight:700; margin-top:6px }
+  .err.show { display:block }
+  .btn span svg { width:18px;height:18px }
+  #decIco svg { width:22px;height:22px }
+  .log-toggle { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; background:none; border:none;
+    font-family:inherit; font-size:14.5px; font-weight:800; color:var(--text); cursor:pointer; padding:0 }
+  .log-toggle .lt-l { display:flex; align-items:center; gap:9px }
+  .log-toggle svg { width:18px; height:18px; color:var(--text-3); transition:transform .2s var(--ease) }
+  .log-toggle.open #chev svg { transform:rotate(-180deg) }
+  @media (max-width:640px){ .meta-grid{ grid-template-columns:1fr 1fr } .m-cell:nth-child(3n+1){ border-inline-start:1px solid var(--border) } .m-cell:nth-child(odd){ border-inline-start:none } }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('iInfo').innerHTML=icon('ticket');
+  document.getElementById('iBox').innerHTML=icon('box');
+  document.getElementById('decIco').innerHTML=icon('check2');
+  document.getElementById('logIco').innerHTML=icon('layers');
+  document.getElementById('chev').innerHTML=icon('arrow');
+  document.getElementById('chev').querySelector('svg').style.transform='rotate(-90deg)';
+  document.getElementById('ap').innerHTML=icon('check2');
+  document.getElementById('rj').innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+  const ROLE_LABELS = { tech:'الفني', observer:'المراقب', pm:'مدير المشروع', admin:'المشرف' };
+  const DECISION = { submitted:['b-new','أرسل الطلب'], approved:['b-closed','موافق'], rejected:['b-rejected','مرفوض'] };
+  const FLOW_ICONS = { tech:'wrench', observer:'users', pm:'clipboard', admin:'check2' };
+
+  // approvals log toggle (hidden by default)
+  const lt = document.getElementById('logToggle'), body = document.getElementById('logBody');
+  lt.addEventListener('click', ()=>{
+    const open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : '';
+    lt.classList.toggle('open', !open);
+    lt.querySelector('.lt-l').lastChild.textContent = open ? ' عرض سجل الاعتمادات' : ' إخفاء سجل الاعتمادات';
+  });
+
+  let REPORT_ID = null;
+
+  function render(r, user){
+    REPORT_ID = r.id;
+
+    document.getElementById('headRef').textContent=toAr(r.id);
+    document.getElementById('headTitle').textContent=`${r.type_label||''} — ${r.title||''}`;
+    document.getElementById('headStatus').innerHTML=badge(STATUS,r.status);
+
+    document.getElementById('cId').textContent=toAr(r.id);
+    document.getElementById('cType').textContent=r.type_label||'—';
+    document.getElementById('cLoc').textContent=`${r.city||''} · ${r.building||''} · ${r.floor||''}`;
+    document.getElementById('cCat').textContent=`${r.category||''} · ${r.subcategory||''}`;
+    document.getElementById('cContractor').textContent=r.contractor||'—';
+    document.getElementById('cPm').textContent=r.pm_name||'—';
+    document.getElementById('cDesc').textContent=r.description||'—';
+
+    // materials table
+    const mats = r.materials||[];
+    let totalQty=0;
+    document.getElementById('matBody').innerHTML = mats.map(m=>{
+      totalQty += (parseInt(m.quantity,10)||0);
+      return `<tr><td class="cell-strong">${m.name||''}</td><td class="num">${toAr(m.quantity)}</td><td>${m.unit||''}</td><td style="color:var(--text-2)">${m.note||'—'}</td></tr>`;
+    }).join('') || `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-3)">لا توجد مواد</td></tr>`;
+    document.getElementById('matCount').textContent=`(${toAr(mats.length)} أصناف · ${toAr(totalQty)} قطعة)`;
+
+    // decision card
+    const approverLabel = r.current_approver_label || (r.current_approver ? ROLE_LABELS[r.current_approver] : '');
+    document.getElementById('decTitle').textContent = 'قرار الاعتماد' + (approverLabel ? ' — '+approverLabel : '');
+    const decBody = document.getElementById('decBody');
+    if(r.can_approve){
+      document.getElementById('decSub').textContent = `${user.name} · المرحلة الحالية في سلسلة الاعتماد`;
+      wireDecision();
+    } else {
+      const msg = r.status!=='pending'
+        ? 'اكتمل الاعتماد'
+        : `هذا الطلب ليس بانتظار اعتمادك حالياً · المرحلة الحالية: ${approverLabel||'—'}`;
+      document.getElementById('decSub').textContent = approverLabel ? ('المرحلة الحالية: '+approverLabel) : '—';
+      decBody.innerHTML = `<p style="color:var(--text-2);font-size:14px;font-weight:700;text-align:center;padding:8px 0">${msg}</p>`;
+    }
+
+    // approvals log (materials kind), newest-first
+    const steps = (r.approvals||[]).filter(a=>a.kind==='materials').slice().reverse();
+    body.innerHTML = steps.map(a=>{
+      const [bc,bl]=DECISION[a.decision]||['b-new',a.decision];
+      const rl = ROLE_LABELS[a.role]||a.role||'';
+      const ic = FLOW_ICONS[a.role]||'clipboard';
+      return `<div class="flow-step done">
+        <div class="node">${icon(ic)}</div>
+        <div class="flow-card">
+          <div class="fc-head"><b>${rl} — ${a.user_name||''}</b><span class="badge ${bc}"><span class="d"></span>${bl}</span></div>
+          <div class="who">${fmtDate(a.created_at)}</div>
+          ${a.note?`<div class="note">${a.note}</div>`:''}
+        </div>
+      </div>`;
+    }).join('') || `<p style="color:var(--text-3);font-size:13px;text-align:center;padding:8px 0">لا يوجد سجل اعتمادات</p>`;
+  }
+
+  function wireDecision(){
+    const note = document.getElementById('decNote'), err = document.getElementById('noteErr'), noteWrap = document.getElementById('noteWrap');
+    document.getElementById('approveBtn').addEventListener('click', async ()=>{
+      err.classList.remove('show'); noteWrap.style.display='none';
+      try{
+        await api('/reports/'+REPORT_ID+'/approve',{method:'POST',body:{}});
+        toast('تم اعتماد طلب المواد');
+        setTimeout(()=>{ window.location.href='report-details.html?id='+REPORT_ID; }, 600);
+      }catch(e){ toast(e.message); }
+    });
+    document.getElementById('rejectBtn').addEventListener('click', async ()=>{
+      if(noteWrap.style.display==='none'){           // first click → reveal note field
+        noteWrap.style.display=''; note.focus();
+        toast('أضف سبب الرفض ثم اضغط رفض مرة أخرى');
+        return;
+      }
+      if(!note.value.trim()){                         // note still empty → block
+        err.classList.add('show'); note.style.borderColor='var(--st-rejected)'; note.focus(); return;
+      }
+      err.classList.remove('show'); note.style.borderColor='';
+      try{
+        await api('/reports/'+REPORT_ID+'/reject',{method:'POST',body:{note:note.value.trim()}});
+        toast('تم رفض الطلب');
+        setTimeout(()=>{ window.location.href='report-details.html?id='+REPORT_ID; }, 600);
+      }catch(e){ toast(e.message); }
+    });
+    note.addEventListener('input', ()=>{ if(note.value.trim()){ err.classList.remove('show'); note.style.borderColor=''; } });
+  }
+
+  boot({ role:'auto', active:'approval', breadcrumb:['اعتماد المواد'] }, async (user)=>{
+    const id=qp('id');
+    const r=await api('/reports/'+id);
+    render(r, user);
+  });
+</script>
+</body>
+</html>

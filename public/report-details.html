@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تفاصيل البلاغ · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="تفاصيل البلاغ">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="content">
+
+      <!-- ===== TOP: hero + horizontal tracker ===== -->
+      <section class="rd-top fx">
+        <div class="rd-hero">
+          <div class="rd-hero-main">
+            <div class="rd-id" id="rdId"></div>
+            <h1 id="rdTitle">—</h1>
+            <div class="rd-sub" id="rdSub"></div>
+          </div>
+          <div class="rd-actions" id="rdActions"></div>
+        </div>
+        <div class="tracker" id="tracker"></div>
+      </section>
+
+      <!-- ===== STACK: actions + info + attachments + timeline ===== -->
+      <div class="rd-stack">
+
+        <!-- الإجراءات السريعة (حسب الدور والحالة) -->
+        <section class="card fx" id="quickCard" style="display:none">
+          <div class="side-h"><span id="iAct"></span> الإجراءات المتاحة</div>
+          <div id="quickActions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:18px 20px"></div>
+        </section>
+
+        <!-- معلومات الطلب (full width) -->
+        <section class="card fx info-card">
+          <div class="side-h"><span id="iInfo"></span> معلومات الطلب</div>
+          <div class="ig" id="rdInfo"></div>
+        </section>
+
+        <!-- المرفقات -->
+        <section class="card fx" id="attCard" style="display:none">
+          <div class="side-h"><span id="iAtt"></span> المرفقات <span class="num" id="attCount" style="font-weight:700;color:var(--text-3);margin-inline-start:auto;font-size:12.5px"></span></div>
+          <div class="atts-row" id="rdAtt"></div>
+        </section>
+
+        <!-- التسلسل الزمني -->
+        <section class="card fx">
+          <div class="card-head">
+            <div><h3>التسلسل الزمني</h3><span class="sub">كل ما جرى على البلاغ بالترتيب الزمني</span></div>
+            <span class="sub" id="feedCount" style="font-size:12.5px"></span>
+          </div>
+          <div class="feed" id="feed"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .rd-stack { display:flex; flex-direction:column; gap:16px }
+  .info-card .ig { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border) }
+  .info-card .cell { background:var(--surface); padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:54px }
+  .info-card .cell.full { grid-column:1/-1; flex-direction:column; align-items:flex-start; gap:7px }
+  .info-card .cell .k { font-size:12.5px; color:var(--text-3); font-weight:600; white-space:nowrap }
+  .info-card .cell .v { font-size:14.5px; font-weight:700; color:var(--text); text-align:end; line-height:1.7 }
+  .info-card .cell.full .v { text-align:start; font-weight:600; line-height:1.9; text-wrap:pretty }
+  .side-h > span:first-child { display:inline-flex; color:var(--primary); margin-inline-end:8px }
+  .side-h > span:first-child svg { width:18px; height:18px }
+  .atts-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:16px 18px }
+  @media (max-width:680px){ .info-card .ig{ grid-template-columns:1fr } .atts-row{ grid-template-columns:1fr } }
+  .rd-top { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl); box-shadow:var(--sh-sm); overflow:hidden; margin-bottom:20px }
+  .rd-hero { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; padding:24px 28px; flex-wrap:wrap }
+  .rd-id { display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap }
+  .rd-id .num { font-size:16px; font-weight:800; color:var(--primary) }
+  .rd-hero h1 { font-size:24px; font-weight:800; letter-spacing:-.4px }
+  .rd-sub { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px; color:var(--text-2); font-size:13.5px }
+  .rd-sub span { display:flex; align-items:center; gap:6px }
+  .rd-sub svg { width:16px;height:16px;color:var(--text-3) }
+  .rd-sub .dot { width:4px;height:4px;border-radius:50%;background:var(--border-2);padding:0 }
+  .rd-actions { display:flex; gap:10px; flex-wrap:wrap }
+  .rd-actions .btn span svg { width:17px;height:17px }
+
+  /* type badge (shared look) */
+  .tb { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; padding:3px 10px; border-radius:8px }
+  .tb::before { content:""; width:6px; height:6px; border-radius:2px; background:currentColor }
+  .tb-report { color:var(--green-600); background:var(--green-50) }
+
+  /* horizontal tracker */
+  .tracker { display:flex; padding:22px 28px 26px; border-top:1px solid var(--border); background:var(--surface-2) }
+  .tstep { flex:1; display:flex; flex-direction:column; align-items:center; gap:9px; position:relative }
+  .tstep .srow { display:flex; align-items:center; width:100% }
+  .tstep .ln { flex:1; height:3px; background:var(--border-2); border-radius:9px }
+  .tstep .ln.on { background:var(--primary) }
+  .tstep .ln.hide { visibility:hidden }
+  .tstep .tn { flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--bg-soft); border:2px solid var(--border-2); color:var(--text-3); margin:0 4px; transition:all .2s }
+  .tstep .tn svg { width:17px;height:17px }
+  .tstep.done .tn { background:var(--primary); border-color:var(--primary); color:#fff }
+  .tstep.current .tn { background:var(--surface); border-color:var(--gold-400); color:var(--gold-600); box-shadow:0 0 0 5px rgba(201,162,39,.18); animation:pulse-dot 1.8s infinite }
+  .tstep .tlbl { font-size:12.5px; font-weight:700; text-align:center; color:var(--text-2) }
+  .tstep.done .tlbl, .tstep.current .tlbl { color:var(--text) }
+  .tstep .ttime { font-size:11px; color:var(--text-3) }
+  @keyframes pulse-dot { 0%{box-shadow:0 0 0 0 rgba(201,162,39,.4)} 70%{box-shadow:0 0 0 8px rgba(201,162,39,0)} 100%{box-shadow:0 0 0 0 rgba(201,162,39,0)} }
+
+  /* body cols */
+  .rd-cols { display:grid; grid-template-columns:320px 1fr; gap:20px; align-items:start }
+  .rd-side { display:flex; flex-direction:column; gap:16px; position:sticky; top:90px }
+  .rd-main { display:flex; flex-direction:column; gap:16px; min-width:0 }
+
+  /* quick actions */
+  .qa-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px }
+  .qa { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center;
+    background:var(--surface); border:1.5px solid var(--border-2); border-radius:var(--r-md); padding:16px 10px;
+    font-family:inherit; cursor:pointer; transition:all .18s var(--ease); color:var(--text) }
+  .qa:hover { border-color:var(--green-300); background:var(--primary-soft); transform:translateY(-2px); box-shadow:var(--sh-sm) }
+  .qa .qi { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:var(--bg-soft); color:var(--primary) }
+  .qa:hover .qi { background:var(--surface) }
+  .qa .qi svg { width:21px; height:21px }
+  .qa b { font-size:13px; font-weight:700 }
+  .qa-primary { border-color:var(--primary); background:var(--primary-soft) }
+  .qa-primary .qi { background:var(--primary); color:#fff }
+  .qa-close .qi { background:var(--green-50); color:var(--green-700) }
+  .qa-hint { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:12.5px; font-weight:600; color:var(--gold-600);
+    background:var(--gold-50); border:1px solid var(--gold-200); border-radius:10px; padding:10px 13px }
+  .qa-hint svg { width:16px; height:16px; flex:none }
+
+  .desc-strong { font-size:16px; font-weight:700; line-height:1.85; color:var(--text); text-wrap:pretty }
+
+  /* unified feed timeline */
+  .feed { padding:8px 26px 22px }
+  .fitem { display:grid; grid-template-columns:40px 1fr; gap:16px; position:relative; padding-top:18px }
+  .fitem:not(:last-child)::before { content:''; position:absolute; inset-inline-start:19px; top:50px; bottom:-18px; width:2px; background:var(--border) }
+  .fitem .fnode { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; z-index:1 }
+  .fitem .fnode svg { width:19px;height:19px }
+  .fitem.green .fnode { background:var(--st-closed-bg); color:var(--st-closed) }
+  .fitem.gold .fnode { background:var(--gold-50); color:var(--gold-600) }
+  .fitem.blue .fnode { background:var(--st-new-bg); color:var(--st-new) }
+  .fitem.cur .fnode { background:var(--st-progress-bg); color:var(--st-progress); box-shadow:0 0 0 4px var(--st-progress-bg) }
+  .fbody { padding-top:2px }
+  .fbody .ft { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+  .fbody .ft b { font-size:14.5px; font-weight:800 }
+  .fbody .ft .who { font-size:12.5px; color:var(--text-2) }
+  .fbody .ftime { font-size:12px; color:var(--text-3); margin-top:1px }
+  .fbody .fnote { font-size:13px; color:var(--text-2); margin-top:8px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:9px 12px; line-height:1.6 }
+  .fbody .fnote a { color:var(--primary); font-weight:700 }
+
+  /* side clean lists */
+  .side-h { display:flex; align-items:center; font-size:14px; font-weight:800; padding:16px 18px; border-bottom:1px solid var(--border) }
+  .kv { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:11px 18px; border-bottom:1px solid var(--border) }
+  .kv:last-child { border-bottom:none }
+  .kv .k { font-size:12.5px; color:var(--text-3); font-weight:600; white-space:nowrap }
+  .kv .v { font-size:13.5px; font-weight:700; text-align:end }
+  .atts { display:flex; flex-direction:column; gap:9px; padding:16px 18px }
+  .att-chip { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:600; color:var(--text); background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; cursor:pointer; transition:all .16s var(--ease) }
+  .att-chip:hover { border-color:var(--green-300); background:var(--primary-soft) }
+  .att-chip svg { width:17px;height:17px;color:var(--text-3) }
+
+  @media (max-width:1000px){ .rd-cols{ grid-template-columns:1fr } .rd-side{ position:static } }
+  @media (max-width:620px){ .qa-grid{ grid-template-columns:1fr 1fr } }
+  @media (max-width:720px){ .tracker{ overflow-x:auto } .tstep{ min-width:88px } }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('iInfo').innerHTML=icon('ticket');
+  document.getElementById('iAtt').innerHTML=icon('paperclip');
+  document.getElementById('iAct').innerHTML=icon('wrench');
+
+  const PR_BADGE = { urgent:'p-urgent', high:'p-high', med:'p-med', low:'p-low' };
+  let R = null, USER = null;
+
+  // مراحل المسار للعرض في الـ tracker
+  function buildTracker(r){
+    const matStep = r.needs_materials ? [{ key:'materials', lbl:'اعتماد وشراء المواد', icon:'box' }] : [];
+    const steps = [
+      { key:'created', lbl:'فُتح البلاغ', icon:'ticket' },
+      { key:'received', lbl:'تم الاستلام', icon:'clipboard' },
+      { key:'team', lbl:'تعيين الفريق', icon:'users' },
+      { key:'progress', lbl:'قيد التنفيذ', icon:'wrench' },
+      ...matStep,
+      { key:'done', lbl:'إغلاق مبدئي', icon:'check2' },
+      { key:'closed', lbl:'إغلاق نهائي', icon:'star' },
+    ];
+    // تحديد المرحلة الحالية
+    let reachedIdx = 0;
+    const order = ['created','received','team','progress','materials','done','closed'];
+    const reachedByStatus = {
+      new: 'created', received: 'received', progress: r.tech_id ? 'progress' : 'team',
+      pending: r.approval_kind==='materials' ? 'materials' : 'progress',
+      done: 'done', closed: 'closed', rejected: 'progress',
+    };
+    if(r.materials_status==='purchased' || r.materials_status==='approved' || r.materials_status==='purchasing') reachedByStatus.progress='progress';
+    const reachedKey = reachedByStatus[r.status] || 'created';
+    steps.forEach((s,i)=>{ if(s.key===reachedKey) reachedIdx=i; });
+    if(r.status==='closed') reachedIdx = steps.length-1;
+
+    document.getElementById('tracker').innerHTML = steps.map((s,i)=>{
+      const state = i<reachedIdx ? 'done' : i===reachedIdx ? (r.status==='closed'?'done':'current') : 'todo';
+      const toPrevOn = i<=reachedIdx;
+      const toNextOn = i<reachedIdx;
+      const nodeC = state==='done'?icon('check2'): state==='current'?icon(s.icon): `<span style="font-weight:800;font-size:14px">${toAr(i+1)}</span>`;
+      return `<div class="tstep ${state}">
+        <div class="srow">
+          <span class="ln ${i===0?'hide':''} ${toPrevOn?'on':''}"></span>
+          <span class="tn">${nodeC}</span>
+          <span class="ln ${i===steps.length-1?'hide':''} ${toNextOn?'on':''}"></span>
+        </div>
+        <div class="tlbl">${s.lbl}</div>
+        <div class="ttime">${i<=reachedIdx?'':'—'}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderHero(r){
+    document.getElementById('rdId').innerHTML =
+      `<span class="num">طلب رقم ${toAr(r.type_seq)}</span>
+       ${typeBadge(r.type)}
+       ${badge(STATUS, r.status)}
+       <span class="badge ${PR_BADGE[r.priority]}"><span class="d"></span>${r.priority_label}</span>`;
+    document.getElementById('rdTitle').textContent = r.title;
+    document.getElementById('rdSub').innerHTML =
+      `<span>${icon('pin')}${[r.city,r.building].filter(Boolean).join(' · ')||'—'}</span>
+       <span class="dot"></span>
+       <span>${icon('layers')}${r.floor||'—'}</span>
+       <span class="dot"></span>
+       <span>${icon('clock')}فُتح ${fmtDate(r.created_at)}</span>`;
+    document.getElementById('rdActions').innerHTML =
+      `<a class="btn btn-ghost" href="/api/reports/${r.id}/pdf" target="_blank">${icon('download')} أمر العمل PDF</a>`;
+  }
+
+  function renderInfo(r){
+    const cells = [
+      ['رقم الطلب', toAr(r.type_seq)],
+      ['نوع الطلب', r.type_label],
+      ['تاريخ الإنشاء', fmtDate(r.created_at)],
+      ['المدينة', r.city||'—'],
+      ['المبنى', r.building||'—'],
+      ['الدور', r.floor||'—'],
+      ['اسم المبلّغ', r.reporter_name||'—'],
+      ['التصنيف الرئيسي', r.category||'—'],
+      ['التصنيف الفرعي', r.subcategory||'—'],
+      ['المقاول', r.contractor||'—'],
+      ['مدير المشروع', r.pm_name||'—'],
+      ['المراقب', r.observer_name||'—'],
+      ['الفني', r.tech_name||'—'],
+      ['حالة المواد', r.needs_materials? r.materials_label : 'لا يحتاج مواد'],
+    ];
+    let html = cells.map(c=>`<div class="cell"><span class="k">${c[0]}</span><span class="v">${c[1]}</span></div>`).join('');
+    if(r.description) html += `<div class="cell full"><span class="k">وصف الطلب</span><span class="v">${r.description}</span></div>`;
+    document.getElementById('rdInfo').innerHTML = html;
+  }
+
+  function renderAttachments(r){
+    const card = document.getElementById('attCard');
+    if(!r.attachments || !r.attachments.length){ card.style.display='none'; return; }
+    card.style.display='';
+    document.getElementById('attCount').textContent = toAr(r.attachments.length) + ' ملفات';
+    document.getElementById('rdAtt').innerHTML = r.attachments.map(a=>
+      `<a class="att-chip" href="/uploads/${a.filename||''}" target="_blank">${icon('paperclip')} ${a.original_name}</a>`).join('');
+  }
+
+  function renderFeed(r){
+    const tl = r.timeline || [];
+    document.getElementById('feedCount').textContent = toAr(tl.length) + ' أحداث';
+    const toneMap = { blue:'blue', green:'green', gold:'gold', cur:'cur' };
+    document.getElementById('feed').innerHTML = tl.map(f=>`
+      <div class="fitem ${toneMap[f.tone]||'green'}">
+        <div class="fnode">${icon(f.icon||'clock')}</div>
+        <div class="fbody">
+          <div class="ft"><b>${f.title}</b><span class="who">${f.actor_name||''}</span></div>
+          <div class="ftime">${fmtDate(f.created_at)} · ${timeAgo(f.created_at)}</div>
+          ${f.note?`<div class="fnote">${f.note}</div>`:''}
+        </div>
+      </div>`).join('') || '<div style="padding:20px;color:var(--text-3)">لا توجد أحداث.</div>';
+  }
+
+  // الإجراءات المتاحة حسب الدور والحالة
+  function renderActions(r, u){
+    const acts = [];
+    const btn = (label, ic, cls, fn) => `<button class="qa-btn ${cls}" data-fn="${fn}">${icon(ic)} <b>${label}</b></button>`;
+    if(u.role==='admin'){
+      if(r.status==='new') acts.push(btn('استلام البلاغ','clipboard','','receive'));
+      if(r.status==='received' && !r.pm_id) acts.push(btn('تعيين مدير المشروع','building','','assignPm'));
+      if(r.status==='pending' && r.current_approver==='admin') acts.push(btn(r.approval_kind==='materials'?'اعتماد المواد':'اعتماد الانتهاء','check2','primary','goApprove'));
+      // طلب إعادة فتح معلّق؟
+    }
+    if(u.role==='pm'){
+      if(r.status==='received' && r.pm_id===u.id && !r.observer_id) acts.push(btn('إرسال للمراقب','users','','assignObserver'));
+      if(r.status==='pending' && r.current_approver==='pm') acts.push(btn(r.approval_kind==='materials'?'اعتماد المواد':'اعتماد الانتهاء','check2','primary','goApprove'));
+      if(r.materials_status==='approved') acts.push(btn('إرسال لمندوب المشتريات','send','','sendProcure'));
+    }
+    if(u.role==='observer'){
+      if(!r.tech_id && r.observer_id===u.id) acts.push(btn('تعيين فني','wrench','','assignTech'));
+      if(r.status==='pending' && r.current_approver==='observer') acts.push(btn(r.approval_kind==='materials'?'اعتماد المواد':'اعتماد الانتهاء','check2','primary','goApprove'));
+    }
+    if(u.role==='tech' && r.tech_id===u.id){
+      if(['progress'].includes(r.status) && (!r.needs_materials || r.materials_status==='purchased' || r.materials_status==='none' || r.materials_status==='rejected')){
+        acts.push(`<a class="qa-btn" href="material-request.html?id=${r.id}">${icon('box')} <b>طلب مواد</b></a>`);
+        acts.push(btn('إنهاء التنفيذ','check2','primary','complete'));
+      } else if(r.status==='progress'){
+        acts.push(`<a class="qa-btn" href="material-request.html?id=${r.id}">${icon('box')} <b>تعديل طلب المواد</b></a>`);
+      }
+    }
+    const card = document.getElementById('quickCard');
+    const box = document.getElementById('quickActions');
+    if(!acts.length){ card.style.display='none'; return; }
+    card.style.display='';
+    box.innerHTML = acts.join('');
+    box.querySelectorAll('button[data-fn]').forEach(b=> b.addEventListener('click', ()=> ACTIONS[b.dataset.fn]()));
+  }
+
+  async function reload(){
+    R = await api('/reports/' + qp('id'));
+    renderHero(R); buildTracker(R); renderInfo(R); renderAttachments(R); renderFeed(R); renderActions(R, USER);
+    refreshBadges();
+  }
+
+  const ACTIONS = {
+    async receive(){ await api(`/reports/${R.id}/receive`,{method:'POST'}); toast('تم استلام البلاغ'); reload(); },
+    goApprove(){ location.href = `material-approval.html?id=${R.id}`; },
+    complete(){ if(confirm('تأكيد إنهاء التنفيذ وإحالته لاعتماد الانتهاء؟')){ api(`/reports/${R.id}/complete`,{method:'POST'}).then(()=>{ toast('تم إنهاء التنفيذ'); reload(); }).catch(e=>toast(e.message)); } },
+    async sendProcure(){ await api(`/reports/${R.id}/send-procurement`,{method:'POST'}); toast('أُرسل لمندوب المشتريات'); reload(); },
+    async assignPm(){ await pickUser('pm','تعيين مدير المشروع', async (id)=>{ await api(`/reports/${R.id}/assign-pm`,{method:'POST',body:{pm_id:id}}); toast('تم تعيين مدير المشروع'); reload(); }); },
+    async assignObserver(){ await pickUser('observer','اختيار المراقب', async (id)=>{ await api(`/reports/${R.id}/assign-observer`,{method:'POST',body:{observer_id:id}}); toast('تم الإرسال للمراقب'); reload(); }); },
+    async assignTech(){ await pickUser('tech','تعيين الفني', async (id)=>{ await api(`/reports/${R.id}/assign-tech`,{method:'POST',body:{tech_id:id}}); toast('تم تعيين الفني وبدء التنفيذ'); reload(); }); },
+  };
+
+  // اختيار مستخدم عبر prompt بسيط مبني على select (modal)
+  async function pickUser(role, title, cb){
+    const list = await api('/users/by-role/' + role);
+    if(!list.length){ toast('لا يوجد مستخدمون بهذا الدور'); return; }
+    const m = document.getElementById('pickModal');
+    document.getElementById('pickTitle').textContent = title;
+    const sel = document.getElementById('pickSelect');
+    sel.innerHTML = list.map(u=>`<option value="${u.id}">${u.name}${u.specialty?' · '+u.specialty:''}</option>`).join('');
+    openModal('pickModal');
+    document.getElementById('pickConfirm').onclick = async ()=>{ closeModal('pickModal'); try{ await cb(Number(sel.value)); }catch(e){ toast(e.message); } };
+  }
+
+  boot({ role:'auto', active:null, breadcrumb:['الطلبات', 'تفاصيل البلاغ'] }, async (user)=>{
+    USER = user;
+    if(!qp('id')){ document.getElementById('rdTitle').textContent='لم يُحدّد بلاغ'; return; }
+    await reload();
+  });
+</script>
+<!-- نافذة اختيار مستخدم (تعيين) -->
+<div class="modal-overlay" id="pickModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 id="pickTitle" style="font-size:19px;font-weight:800;margin-bottom:14px">اختيار</h3>
+      <div class="field"><select class="select" id="pickSelect"></select></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" id="pickConfirm">تأكيد</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+<style>
+  .qa-btn{ display:flex;align-items:center;gap:10px;justify-content:center;background:var(--surface);border:1.5px solid var(--border-2);
+    border-radius:var(--r-md);padding:14px 16px;font-family:inherit;font-size:14px;cursor:pointer;color:var(--text);transition:all .18s var(--ease);text-decoration:none }
+  .qa-btn:hover{ border-color:var(--green-300);background:var(--primary-soft);transform:translateY(-2px);box-shadow:var(--sh-sm) }
+  .qa-btn svg{ width:20px;height:20px;color:var(--primary) }
+  .qa-btn.primary{ border-color:var(--primary);background:var(--primary-soft);color:var(--primary) }
+  .qa-btn.primary:hover{ background:var(--primary);color:#fff } .qa-btn.primary:hover svg{ color:#fff }
+</style>
+</body>
+</html>

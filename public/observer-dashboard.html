@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المراقب · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="لوحة المراقب">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content">
+      <div class="page-head fx">
+        <div><h1>لوحة التحكم</h1><p>البلاغات المُسندة إليك — عيّن الفني المناسب وتابع التنفيذ</p></div>
+        <span class="badge b-pending" style="font-size:13px;padding:7px 14px"><span class="d"></span>٣ بانتظار تعيين فني</span>
+      </div>
+
+      <!-- stats (single row) -->
+      <section class="stat-grid row5" style="margin-bottom:20px">
+        <div class="stat fx" style="--accent-bar:var(--st-pending);--ico-bg:var(--st-pending-bg);--ico-fg:var(--st-pending)">
+          <div class="ico" id="s1"></div><div class="label">بانتظار تعيين فني</div><div class="value num">٣</div><span class="trend up">تحتاج إجراءً</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--st-progress);--ico-bg:var(--st-progress-bg);--ico-fg:var(--st-progress)">
+          <div class="ico" id="s2"></div><div class="label">قيد التنفيذ</div><div class="value num">٢</div><span class="trend up">قيد المتابعة</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--gold-400);--ico-bg:var(--gold-50);--ico-fg:var(--gold-600)">
+          <div class="ico" id="s3"></div><div class="label">بانتظار اعتماد مواد</div><div class="value num">١</div><span class="trend up">لمراجعتك</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--pr-urgent);--ico-bg:var(--pr-urgent-bg);--ico-fg:var(--pr-urgent)">
+          <div class="ico" id="s4"></div><div class="label">أولوية عاجلة</div><div class="value num">١</div><span class="trend up">أولوية قصوى</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--st-closed);--ico-bg:var(--st-closed-bg);--ico-fg:var(--st-closed)">
+          <div class="ico" id="s5"></div><div class="label">منجزة هذا الشهر</div><div class="value num">١٤</div><span class="trend up">▲ ٩٪</span>
+        </div>
+      </section>
+
+      <!-- table -->
+      <section class="card fx">
+        <div class="card-head" style="flex-wrap:wrap">
+          <div><h3>البلاغات المُسندة</h3><span class="sub">٧ بلاغات · يُعرض الكل</span></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div class="search-box" style="max-width:240px"><span id="se"></span><input id="tableSearch" placeholder="بحث في البلاغات…"></div>
+            <button class="btn btn-ghost btn-sm" id="filterBtn"><span id="fl"></span> فلترة</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;padding:14px 22px 0;flex-wrap:wrap" id="chips">
+          <button class="chip on" data-st="all">الكل <b class="num">٧</b></button>
+          <button class="chip" data-st="need">بانتظار تعيين فني <b class="num">٣</b></button>
+          <button class="chip" data-st="progress">قيد التنفيذ <b class="num">٢</b></button>
+          <button class="chip" data-st="pending">بانتظار الاعتماد <b class="num">١</b></button>
+          <button class="chip" data-st="done">منجزة <b class="num">١</b></button>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px">
+          <table class="tbl">
+            <thead><tr>
+              <th data-sort="id">رقم البلاغ</th><th data-sort="title">البلاغ</th><th data-sort="loc">الموقع</th>
+              <th data-sort="pr">الأولوية</th><th data-sort="st">الحالة</th><th data-sort="tech">الفني المكلّف</th><th>الإجراء</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- technician picker modal -->
+<div class="modal-overlay" id="techModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">تعيين فني</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:18px">اختر الفني المناسب للبلاغ <b id="modalRef" style="color:var(--primary)">#—</b></p>
+      <div class="search-box" style="max-width:none;margin-bottom:12px"><span id="tse"></span><input id="techSearch" placeholder="بحث عن فني…"></div>
+      <div class="mon-list" id="techList"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" onclick="confirmTech()"><span id="asgIco"></span> تعيين الفني وبدء التنفيذ</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- filter modal -->
+<div class="modal-overlay" id="filterModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">فلترة البلاغات</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:22px">ضيّق نتائج البلاغات المُسندة</p>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="field"><label>الأولوية</label><select class="select"><option>كل الأولويات</option><option>عاجلة</option><option>عالية</option><option>متوسطة</option></select></div>
+        <div class="field"><label>الحالة</label><select class="select"><option>الكل</option><option>بانتظار تعيين فني</option><option>قيد التنفيذ</option><option>بانتظار اعتماد مواد</option><option>منجزة</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" onclick="closeModal(this);toast('تم تطبيق الفلترة')">تطبيق</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* stats one row */
+  .stat-grid.row5 { grid-template-columns:repeat(5,1fr) }
+  .row5 .stat { padding:15px 16px }
+  .row5 .ico { width:40px; height:40px; margin-bottom:10px }
+  .row5 .ico svg { width:20px; height:20px }
+  .row5 .value { font-size:25px }
+  .row5 .label { font-size:12px }
+  .row5 .trend { font-size:11px }
+  @media (max-width:1080px){ .stat-grid.row5 { display:flex; overflow-x:auto; padding-bottom:4px } .row5 .stat { min-width:158px; flex:none } }
+
+  .chip { border:1px solid var(--border); background:var(--surface); color:var(--text-2); font-family:inherit; font-size:13px; font-weight:700; padding:7px 14px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:all .16s var(--ease) }
+  .chip b { color:var(--text-3); font-weight:800 } .chip:hover { border-color:var(--green-300); color:var(--text) }
+  .chip.on { background:var(--primary); border-color:var(--primary); color:#fff } .chip.on b { color:#fff; opacity:.85 }
+
+  .tech-cell { display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px }
+  .tech-cell .avatar { width:26px; height:26px; font-size:9px }
+  .b-done { color:var(--green-600); background:var(--green-50) }
+
+  /* action pills (match admin/pm) */
+  .act-pill { display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+    padding:6px 12px; border-radius:9px; border:1px solid; transition:all .15s var(--ease); white-space:nowrap }
+  .act-pill svg { width:14px; height:14px }
+  .act-assign { border-color:var(--primary); background:var(--primary-soft); color:var(--primary) }
+  .act-assign:hover { background:var(--primary); color:#fff }
+  .act-appr { border-color:var(--gold-400); background:var(--gold-50); color:var(--gold-600) }
+  .act-appr:hover { background:var(--gold-400); color:#fff }
+
+  /* technician modal list */
+  .mon-list { display:flex; flex-direction:column; gap:6px; max-height:320px; overflow-y:auto; padding-inline-end:4px }
+  .mon { display:flex; align-items:center; gap:11px; padding:10px 12px; border:1.5px solid var(--border); border-radius:12px; cursor:pointer; transition:all .15s var(--ease) }
+  .mon:hover { border-color:var(--green-300); background:var(--bg-soft) }
+  .mon.sel { border-color:var(--primary); background:var(--primary-soft) }
+  .mon .avatar { width:34px;height:34px;font-size:11px }
+  .mon .mtxt { flex:1 } .mon b { font-size:13.5px; font-weight:700; display:block } .mon .mspec { font-size:12px; color:var(--text-3); font-weight:600 }
+  .mon .rc { width:20px;height:20px;border-radius:50%;border:2px solid var(--border-2);flex:none;display:grid;place-items:center }
+  .mon.sel .rc { border-color:var(--primary);background:var(--primary) }
+  .mon.sel .rc::after { content:'';width:8px;height:8px;border-radius:50%;background:#fff }
+  .btn span svg { width:15px;height:15px }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('s1').innerHTML=icon('users');
+  document.getElementById('s2').innerHTML=icon('wrench');
+  document.getElementById('s3').innerHTML=icon('box');
+  document.getElementById('s4').innerHTML=icon('bell');
+  document.getElementById('s5').innerHTML=icon('check2');
+  document.getElementById('se').innerHTML=icon('search');
+  document.getElementById('fl').innerHTML=icon('filter');
+  document.getElementById('tse').innerHTML=icon('search');
+  document.getElementById('asgIco').innerHTML=icon('wrench');
+
+  let ROWS = [];
+  let curFilter = 'all';
+
+  function matchChip(r, key){
+    if(key==='all') return true;
+    if(key==='need') return !r.tech_id;
+    if(key==='progress') return r.status==='progress';
+    if(key==='pending') return r.status==='pending';
+    if(key==='done') return r.status==='done' || r.status==='closed';
+    return true;
+  }
+
+  function actionBtn(r){
+    if(!r.tech_id) return `<button class="act-pill act-assign" onclick="event.stopPropagation();openTech(${r.id})"><span class="ai"></span> تعيين فني</button>`;
+    if(r.status==='pending' && r.current_approver==='observer') return `<a class="act-pill act-appr" href="material-approval.html?id=${r.id}" onclick="event.stopPropagation()"><span class="ba"></span> اعتماد</a>`;
+    return '';
+  }
+  function render(list){
+    document.getElementById('tbody').innerHTML = list.map(r=>`
+      <tr onclick="window.location.href='report-details.html?id=${r.id}'">
+        <td class="id-cell">#${toAr(r.id)}</td>
+        <td class="cell-strong">${r.title}</td>
+        <td style="color:var(--text-2);font-size:13px">${[r.city,r.building,r.floor].filter(Boolean).join(' · ')||'—'}</td>
+        <td>${badge(PRIORITY, r.priority)}</td>
+        <td>${badge(STATUS, r.status)}</td>
+        <td>${r.tech_name?`<div class="tech-cell"><span class="avatar g3">${initials(r.tech_name)}</span>${r.tech_name}</div>`:'<span style="color:var(--text-3)">—</span>'}</td>
+        <td>${actionBtn(r)}</td>
+      </tr>`).join('') || `<tr><td colspan="7" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد بلاغات مطابقة</td></tr>`;
+    document.querySelectorAll('.act-assign .ai').forEach(s=> s.innerHTML=icon('wrench'));
+    document.querySelectorAll('.act-appr .ba').forEach(s=> s.innerHTML=icon('check2'));
+  }
+  function applyView(){
+    const q = document.getElementById('tableSearch').value.trim();
+    let list = ROWS.filter(r=>matchChip(r,curFilter));
+    if(q) list = list.filter(r=>(String(r.id)+r.title+[r.city,r.building,r.floor].filter(Boolean).join(' ')).includes(q));
+    render(list);
+  }
+  async function load(){
+    ROWS = await api('/reports');
+    applyView();
+  }
+  async function loadStats(){
+    try {
+      const s = await api('/stats/dashboard');
+      const vals = document.querySelectorAll('.stat .value');
+      const map = [s.needs_tech, s.by_status.progress, s.awaiting_my_approval, s.by_priority.urgent, s.by_status.done];
+      vals.forEach((el,i)=> el.textContent = toAr(map[i] ?? 0));
+    } catch(e){}
+  }
+
+  document.querySelectorAll('#chips .chip').forEach(c=> c.addEventListener('click', ()=>{
+    document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+    curFilter = c.dataset.st; applyView();
+  }));
+  document.getElementById('tableSearch').addEventListener('input', applyView);
+  let asc={};
+  document.querySelectorAll('th[data-sort]').forEach(th=>{ th.style.cursor='pointer'; th.addEventListener('click', ()=>{
+    const map={id:'id',title:'title',loc:'building',pr:'priority',st:'status',tech:'tech_name'};
+    const k=map[th.dataset.sort]||th.dataset.sort; asc[k]=!asc[k];
+    ROWS=[...ROWS].sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'ar',{numeric:true})*(asc[k]?1:-1));
+    applyView();
+  });});
+  document.getElementById('filterBtn').addEventListener('click', ()=> openModal('filterModal'));
+
+  // technician picker
+  let TECHS=[], selTech=null, curRef=null;
+  function buildTechList(filter=''){
+    document.getElementById('techList').innerHTML = TECHS.filter(t=>t.name.includes(filter)).map(t=>`
+      <div class="mon ${selTech===t.id?'sel':''}" onclick="pickTech(${t.id})">
+        <span class="avatar g3">${initials(t.name)}</span>
+        <div class="mtxt"><b>${t.name}</b><span class="mspec">${t.specialty||t.title||''}</span></div>
+        <span class="rc"></span>
+      </div>`).join('');
+  }
+  window.openTech = async (ref)=>{
+    curRef=ref; selTech=null;
+    document.getElementById('modalRef').textContent='#'+toAr(ref);
+    document.getElementById('techSearch').value='';
+    try{ TECHS = await api('/users/by-role/tech'); }catch(e){ TECHS=[]; }
+    buildTechList(); openModal('techModal');
+  };
+  window.pickTech=(id)=>{ selTech=id; buildTechList(document.getElementById('techSearch').value.trim()); };
+  document.getElementById('techSearch').addEventListener('input', e=> buildTechList(e.target.value.trim()));
+  window.confirmTech = async ()=>{
+    if(!selTech){ toast('اختر فنياً أولاً'); return; }
+    try{ await api(`/reports/${curRef}/assign-tech`,{method:'POST',body:{tech_id:selTech}}); closeModal('techModal'); toast('تم تعيين الفني'); }
+    catch(e){ toast(e.message); }
+    await load(); refreshBadges();
+  };
+
+  boot({ role:'observer', active:'observer', breadcrumb:['البلاغات المُسندة'] }, async ()=>{
+    await loadStats();
+    await load();
+  });
+</script>
+</body>
+</html>
