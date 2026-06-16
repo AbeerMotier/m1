@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صِيانة · معرض شاشات نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<style>
+  .wrap { max-width: 1240px; margin-inline: auto; padding: 0 28px; }
+
+  .hero { background: linear-gradient(155deg,#0E4A35,#0C3A2A 60%,#08291E); color:#EAFBF3; position:relative; overflow:hidden; }
+  .hero::before { content:""; position:absolute; inset:0; background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.06) 1.5px, transparent 0); background-size:26px 26px; mask-image:linear-gradient(to bottom,#000,transparent 80%); }
+  .hero-in { position:relative; padding:40px 0 46px; }
+  .hero-top { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:38px; }
+  .h-brand { display:flex; align-items:center; gap:13px; }
+  .h-brand .lm { width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,var(--green-400),var(--green-600));box-shadow:0 8px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25) }
+  .h-brand .lm svg { width:26px;height:26px }
+  .h-brand b { font-size:19px;font-weight:800;color:#fff;display:block;line-height:1.1 }
+  .h-brand span { font-size:12px;color:#8FBBA8 }
+  .hero h1 { font-size:38px;font-weight:800;color:#fff;letter-spacing:-.8px;max-width:620px;line-height:1.25 }
+  .hero p { font-size:16px;color:#A9CFC0;margin-top:14px;max-width:560px;line-height:1.7 }
+  .hero-stats { display:flex; gap:34px; margin-top:30px; }
+  .hero-stats .s b { font-size:26px;font-weight:800;color:#fff } .hero-stats .s span { font-size:12.5px;color:#8FBBA8;display:block }
+  .btn-light { background:#fff;color:var(--green-700) } .btn-light:hover{ background:#EAFBF3 }
+
+  .sec { padding:38px 0 0; }
+  .sec-head { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .sec-head .si { width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary) }
+  .sec-head .si svg { width:20px;height:20px }
+  .sec-head h2 { font-size:19px;font-weight:800 }
+  .sec-head .pill { font-size:12px;font-weight:700;color:var(--text-3);background:var(--bg-soft);border:1px solid var(--border);padding:3px 11px;border-radius:99px }
+
+  .gal { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .g-card { display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--sh-sm); transition:all .25s var(--ease); }
+  .g-card:hover { box-shadow:var(--sh-lg); transform:translateY(-4px); border-color:var(--green-300); }
+  .g-thumb { position:relative; height:208px; overflow:hidden; background:var(--bg-soft); border-bottom:1px solid var(--border); }
+  .g-thumb iframe { position:absolute; top:0; right:0; width:1440px; height:946px; border:0; transform:scale(.262); transform-origin:top right; pointer-events:none; }
+  .g-thumb .open { position:absolute; inset:0; display:grid; place-items:center; opacity:0; transition:opacity .2s var(--ease); background:rgba(12,58,42,.32); }
+  .g-card:hover .g-thumb .open { opacity:1; }
+  .g-thumb .open span { background:#fff; color:var(--green-700); font-weight:800; font-size:13.5px; padding:9px 18px; border-radius:99px; box-shadow:var(--sh-md); display:flex; align-items:center; gap:7px }
+  .g-thumb .open svg { width:16px;height:16px }
+  .g-info { padding:15px 18px; }
+  .g-info b { font-size:15px; font-weight:800; display:block; }
+  .g-info span { font-size:12.5px; color:var(--text-2); display:block; margin-top:3px; line-height:1.5 }
+  .g-info .role { display:inline-block; font-size:11px; font-weight:700; color:var(--primary); background:var(--primary-soft); padding:2px 9px; border-radius:99px; margin-top:9px }
+
+  footer { text-align:center; padding:50px 0 40px; color:var(--text-3); font-size:13px; }
+  @media (max-width:980px){ .gal{ grid-template-columns:repeat(2,1fr) } .hero h1{ font-size:30px } }
+  @media (max-width:640px){ .gal{ grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-top">
+      <a class="h-brand" href="index.html"><span class="lm" id="lm"></span><span><b>صِيانة</b><span>نظام إدارة البلاغات وأوامر العمل</span></span></a>
+      <div style="display:flex;gap:10px;align-items:center">
+        <a class="btn btn-ghost" href="guide.html" style="background:rgba(255,255,255,.08);color:#EAFBF3;border-color:rgba(255,255,255,.18)"><span id="guideIco"></span> دليل النظام</a>
+        <a class="btn btn-light" href="login.html"><span id="loginIco"></span> الدخول للنظام</a>
+      </div>
+    </div>
+    <h1>منصّة موحّدة لإدارة بلاغات الصيانة وأوامر العمل</h1>
+    <p>من رفع البلاغ حتى اعتماد المواد وإغلاق المهمة — تجربة مخصّصة لكل دور: المُبلّغ، المشرف، مدير المشروع، المراقب، والفني.</p>
+    <div class="hero-stats">
+      <div class="s"><b class="num">١٢</b><span>شاشة</span></div>
+      <div class="s"><b class="num">٥</b><span>أدوار مستخدمين</span></div>
+      <div class="s"><b class="num">١٨</b><span>مدينة مغطّاة</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="gallery"></main>
+
+<footer>© ٢٠٢٦ صِيانة · نظام إدارة البلاغات وأوامر العمل — معرض الشاشات للمراجعة</footer>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('lm').innerHTML = icon('logo');
+  document.getElementById('loginIco').innerHTML = icon('logout');
+  document.getElementById('guideIco').innerHTML = icon('clipboard');
+
+  const SECTIONS = [
+    { title:'بوابة المُبلّغ', icon:'plus', screens:[
+      { f:'create-report.html', t:'رصد حالة', d:'بوابة مستقلة لرفع البلاغ مع تعبئة الموقع تلقائياً', r:'المُبلّغ' },
+    ]},
+    { title:'المشرف', icon:'grid', screens:[
+      { f:'admin-dashboard.html', t:'لوحة التحكم', d:'إحصائيات شاملة وجدول بلاغات بفلترة وبحث', r:'المشرف' },
+      { f:'report-details.html', t:'تفاصيل البلاغ', d:'بيانات + موقع + مرفقات + مواد + سجل واعتمادات', r:'المشرف' },
+      { f:'work-order.html', t:'أمر عمل (طباعة)', d:'نموذج أمر العمل المطبوع بخمس مراحل — JOB ORDER', r:'المشرف' },
+      { f:'admin-create.html', t:'رصد المشرف', d:'إنشاء رصد جديد يُحال مباشرة للفني', r:'المشرف' },
+      { f:'material-approval.html', t:'اعتماد المواد', d:'سلسلة اعتماد متدرّجة عبر الأدوار', r:'المشرف' },
+    ]},
+    { title:'سير العمل — الأدوار', icon:'users', screens:[
+      { f:'pm-dashboard.html', t:'مدير المشروع', d:'استلام البلاغات الواردة وتوزيعها على المراقبين', r:'مدير المشروع' },
+      { f:'observer-dashboard.html', t:'المراقب', d:'البلاغات المُسندة وتعيين الفنيين', r:'المراقب' },
+      { f:'observer-create.html', t:'رصد المراقب', d:'إنشاء رصد يُحال مباشرة للفني', r:'المراقب' },
+      { f:'technician-dashboard.html', t:'الفني', d:'المهام: قبول، بدء، طلب مواد، إنهاء', r:'الفني' },
+      { f:'material-request.html', t:'طلب المواد', d:'جدول مواد ديناميكي مع ملخص الطلب', r:'الفني' },
+    ]},
+    { title:'الأدوات العامة', icon:'chart', screens:[
+      { f:'reports.html', t:'التقارير', d:'لوحة تنفيذية: KPIs ورسوم بيانية', r:'عام' },
+      { f:'qr-codes.html', t:'رموز QR', d:'رمز لكل مدينة يفتح نموذج البلاغ', r:'عام' },
+      { f:'notifications.html', t:'الإشعارات', d:'مركز إشعارات بمقروء وغير مقروء', r:'عام' },
+      { f:'login.html', t:'تسجيل الدخول', d:'بوابة الدخول مع الهوية البصرية', r:'عام' },
+    ]},
+  ];
+
+  document.getElementById('gallery').innerHTML = SECTIONS.map(s=>`
+    <section class="sec">
+      <div class="sec-head"><span class="si">${icon(s.icon)}</span><h2>${s.title}</h2><span class="pill">${s.screens.length} شاشات</span></div>
+      <div class="gal">
+        ${s.screens.map(sc=>`
+          <a class="g-card" href="${sc.f}">
+            <div class="g-thumb">
+              <iframe src="${sc.f}" tabindex="-1" aria-hidden="true"></iframe>
+              <div class="open"><span>${icon('arrowL')} فتح الشاشة</span></div>
+            </div>
+            <div class="g-info"><b>${sc.t}</b><span>${sc.d}</span><span class="role">${sc.r}</span></div>
+          </a>`).join('')}
+      </div>
+    </section>`).join('');
+</script>
+<script>
+(async () => {
+  // Prepend so page-supplied @page / break rules (deck-stage's margin:0,
+  // author CSS) keep source-order precedence over the baseline.
+  const baseCss = document.createElement('style');
+  baseCss.textContent = "@media print {\n  @page { margin: 0.5cm; }\n  html, body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }\n  section, article, figure, table { break-inside: avoid; }\n  *, *::before, *::after {\n    animation-delay: -99s !important; animation-duration: .001s !important;\n    animation-iteration-count: 1 !important; animation-fill-mode: both !important;\n    animation-play-state: running !important; transition-duration: 0s !important;\n  }\n}";
+  document.head.prepend(baseCss);
+  if (document.readyState === 'loading') {
+    await new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true }));
+  }
+  let ds = document.querySelector('deck-stage');
+  // whenDefined never resolves when nothing registers the element, so only
+  // await it when a <deck-stage> tag exists (and race a timeout regardless).
+  if (ds && !customElements.get('deck-stage')) {
+    try {
+      await Promise.race([
+        customElements.whenDefined('deck-stage'),
+        new Promise((r) => setTimeout(r, 3000)),
+      ]);
+    } catch (e) {}
+    ds = document.querySelector('deck-stage');
+  }
+  // dc-runtime assigns window.DCLogic at init and mounts into #dc-root on
+  // DOMContentLoaded; settle on that subtree so React has rendered before
+  // print(). Non-DC pages fall through to weighing body.
+  const isDc = !ds && 'DCLogic' in window;
+  const settleRoot = ds || (isDc ? document.getElementById('dc-root') : null) || document.body;
+  if (settleRoot) {
+    // Weigh only content children — skip script/style/template so inline
+    // Babel/CSS doesn't register as stable "content" before the framework
+    // has mounted anything.
+    const MEDIA = 'img,svg,canvas,video,picture,iframe,embed,object';
+    const weigh = () => {
+      let text = 0, media = 0;
+      for (const c of settleRoot.children) {
+        const t = c.tagName;
+        if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEMPLATE') continue;
+        text += (c.textContent || '').trim().length;
+        media += c.querySelectorAll(MEDIA).length + (c.matches(MEDIA) ? 1 : 0);
+      }
+      return text + media * 100;
+    };
+    // "Non-zero and stable" alone is not sufficient to mean rendered: generic
+    // body can carry a static shell while async main content is pending, and
+    // #dc-root can carry the root DC's static text while child refs are still
+    // .sc-placeholder boxes. Gate generic on readyState 'complete', and never
+    // accept stability while a dc-runtime placeholder is present.
+    const isGeneric = settleRoot === document.body;
+    const deadline = Date.now() + 15000;
+    let last = -1, stable = 0;
+    while (Date.now() < deadline) {
+      const n = weigh();
+      const ready =
+        (!isGeneric || document.readyState === 'complete') &&
+        !settleRoot.querySelector('.sc-placeholder');
+      if (n > 0 && n === last && ready) { if (++stable >= 2) break; } else { stable = 0; }
+      last = n;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+  try { await document.fonts.ready; } catch (e) {}
+  // Jump every animation to its end state so print() never captures a slide
+  // mid-entrance. Ordering matters: the 0s-transition style must be live
+  // BEFORE data-deck-active is set so attribute-keyed transitions don't
+  // start a (now-0s) run from the pre-active base.
+  const st = document.createElement('style');
+  st.textContent = '*,*::before,*::after{animation-delay:-99s !important;animation-duration:.001s !important;animation-iteration-count:1 !important;animation-fill-mode:both !important;animation-play-state:running !important;transition-duration:0s !important}';
+  document.head.appendChild(st);
+  for (const d of document.querySelectorAll('deck-stage')) {
+    for (const c of d.children) {
+      const t = c.tagName;
+      if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEMPLATE') continue;
+      c.setAttribute('data-deck-active', '');
+    }
+  }
+  try {
+    const sweep = () => {
+      for (const a of document.getAnimations()) {
+        try { a.finish(); } catch (e) {
+          try { a.currentTime = (a.effect && a.effect.getComputedTiming().duration) || 0; a.pause(); } catch (e2) {}
+        }
+      }
+    };
+    sweep();
+    await new Promise((r) => requestAnimationFrame(r));
+    sweep();
+    await new Promise((r) => requestAnimationFrame(r));
+  } catch (e) {}
+  setTimeout(() => { try { window.print(); } catch (e) {} }, 200);
+})();
+</script>
+</body>
+</html>

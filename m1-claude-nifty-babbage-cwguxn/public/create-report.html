@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رفع بلاغ · بوابة الصيانة والنظافة</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="portal" data-screen-label="رفع بلاغ">
+  <header class="kiosk-bar">
+    <div class="kb-brand">
+      <span class="kb-mark" id="kbMark"></span>
+      <span class="kb-text"><b>الصيانة والنظافة</b><span>رفع بلاغ جديد</span></span>
+    </div>
+  </header>
+
+  <main class="portal-body">
+    <div class="portal-hero fx">
+      <div>
+        <h1>رفع بلاغ جديد</h1>
+        <p>صِف المشكلة وسنوجّهها للفريق المختص لمعالجتها في أسرع وقت.</p>
+      </div>
+    </div>
+
+    <!-- Location info (read only — auto-read from QR) -->
+    <section class="card card-pad fx" style="margin-bottom:18px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <h3 style="font-size:16px;font-weight:800">معلومات الموقع</h3>
+        <span class="badge b-closed" style="margin-inline-start:auto"><span class="d"></span>تم التعرّف تلقائياً عبر QR</span>
+      </div>
+      <div class="info-strip">
+        <div class="cell"><div class="k">المدينة</div><div class="v" id="locCity">مكة المكرمة</div></div>
+        <div class="cell"><div class="k">الفرع</div><div class="v" id="locBranch">فرع الحمراء</div></div>
+        <div class="cell"><div class="k">رقم المبنى</div><div class="v num" id="locBuilding">٨</div></div>
+        <div class="cell"><div class="k">الدور</div><div class="v" id="locFloor">الثالث</div></div>
+      </div>
+    </section>
+
+    <!-- Request type — horizontal cards -->
+    <section class="card card-pad fx" style="margin-bottom:18px">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:3px">نوع الطلب</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:16px">اختر نوع الطلب الذي تريد رفعه</p>
+      <div class="choice-list">
+        <label class="choice-row sel">
+          <span class="c-ico" id="ch1"></span>
+          <span class="c-txt">
+            <b>رفع بلاغ</b>
+            <span>يستخدم للإبلاغ عن الأعطال أو المشاكل المتعلقة بالصيانة أو النظافة أو المرافق.</span>
+          </span>
+          <span class="c-radio"></span>
+        </label>
+        <a class="choice-row" href="service-order.html">
+          <span class="c-ico" id="ch2"></span>
+          <span class="c-txt">
+            <b>أمر عمل خدمة</b>
+            <span>يغطي طلبات الخدمة غير المتعلقة بالصيانة، مثل نقل الأثاث أو تغيير ترتيب المساحات أو تقديم خدمات الدعم للفعاليات.</span>
+          </span>
+          <span class="c-radio"></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Report details -->
+    <section class="card card-pad fx">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:18px">بيانات البلاغ</h3>
+      <form id="reportForm" class="form-grid" novalidate>
+        <div class="field"><label>اسم المبلّغ <span class="req">*</span></label><input class="input" id="reporterName" placeholder="اكتب اسمك" required></div>
+        <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label>
+          <div class="input-wrap has-lead"><span class="lead" id="mIco"></span><input class="input" id="reporterEmail" type="email" placeholder="example@org.sa" dir="ltr" style="text-align:right" required></div>
+        </div>
+
+        <div class="field"><label>الوكالة <span class="req">*</span></label>
+          <select class="select" id="agency" required></select>
+        </div>
+        <div class="field"><label>الإدارة <span class="hint" style="display:inline">(اختياري)</span></label>
+          <select class="select" id="department"></select>
+        </div>
+        <div class="field" id="departmentOther" style="display:none">
+          <label>اسم الإدارة</label>
+          <input class="input" placeholder="اكتب اسم الإدارة">
+        </div>
+
+        <div class="field"><label>التصنيف الرئيسي <span class="req">*</span></label>
+          <select class="select" id="catMain" required></select>
+        </div>
+        <div class="field"><label>التصنيف الفرعي <span class="req">*</span></label>
+          <select class="select" id="catSub" required></select>
+        </div>
+        <div class="field" id="catSubOther" style="display:none">
+          <label>التصنيف الفرعي <span class="req">*</span></label>
+          <input class="input" placeholder="اكتب التصنيف الفرعي">
+        </div>
+
+        <div class="field" style="grid-column:1/-1"><label>وصف المشكلة <span class="hint" style="display:inline">(اختياري)</span></label>
+          <textarea class="textarea" id="description" placeholder="اكتب وصفاً تفصيلياً للمشكلة…"></textarea>
+        </div>
+        <div class="field" style="grid-column:1/-1"><label>المرفقات</label>
+          <div class="dropzone"><span id="clip"></span><div><b>اسحب الملفات هنا أو اضغط للرفع</b><span>صور أو مستندات حتى ١٠ ميجابايت</span></div></div>
+        </div>
+
+        <div class="form-foot">
+          <button class="btn btn-primary btn-lg btn-block" type="submit"><span id="send"></span> إرسال البلاغ</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<style>
+  .kiosk-bar { position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:0 32px; height:66px; background:color-mix(in srgb,var(--surface) 88%,transparent); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .kb-brand { display:flex; align-items:center; gap:11px }
+  .kb-mark { width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,var(--green-400),var(--green-600));box-shadow:var(--sh-sm) }
+  .kb-mark svg { width:24px;height:24px;color:#fff }
+  .kb-text b { font-size:16px;font-weight:800;display:block;line-height:1.1 }
+  .kb-text span { font-size:11.5px;color:var(--text-3);font-weight:600 }
+  .kb-loc { display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--text-2);background:var(--bg-soft);border:1px solid var(--border);padding:8px 14px;border-radius:99px;white-space:nowrap }
+  .kb-loc svg { width:16px;height:16px;color:var(--primary) }
+
+  /* horizontal request-type cards — compact, side by side */
+  .choice-list { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .choice-row { display:flex; align-items:center; gap:12px; padding:13px 15px; border:1.5px solid var(--border-2); border-radius:var(--r-md); cursor:pointer; background:var(--surface); transition:all .2s var(--ease); position:relative; }
+  .choice-row:hover { border-color:var(--green-300); background:var(--primary-soft); }
+  .choice-row.sel { border-color:var(--primary); background:var(--primary-soft); box-shadow:0 0 0 3px var(--ring); }
+  .choice-row .c-ico { width:38px; height:38px; flex:none; border-radius:11px; display:grid; place-items:center; background:var(--bg-soft); color:var(--primary); }
+  .choice-row.sel .c-ico { background:var(--primary); color:#fff; }
+  .choice-row .c-ico svg { width:20px; height:20px; }
+  .choice-row .c-txt { display:flex; flex-direction:column; gap:1px; min-width:0; }
+  .choice-row .c-txt b { font-size:14.5px; font-weight:800; }
+  .choice-row .c-txt span { font-size:11.5px; color:var(--text-2); line-height:1.45; text-wrap:pretty; }
+  .choice-row .c-radio { margin-inline-start:auto; width:18px; height:18px; flex:none; border-radius:50%; border:2px solid var(--border-2); display:grid; place-items:center; transition:all .2s var(--ease); }
+  .choice-row.sel .c-radio { border-color:var(--primary); }
+  .choice-row.sel .c-radio::after { content:""; width:9px; height:9px; border-radius:50%; background:var(--primary); }
+
+  /* form grid */
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .form-foot { grid-column:1/-1; margin-top:6px; padding-top:22px; border-top:1px solid var(--border); }
+
+  .dropzone { border:2px dashed var(--border-2); border-radius:var(--r-md); padding:22px; display:flex; align-items:center; gap:14px; color:var(--text-2); cursor:pointer; transition:all .2s var(--ease); }
+  .dropzone:hover { border-color:var(--green-300); background:var(--primary-soft); }
+  .dropzone span svg { width:28px;height:28px;color:var(--primary) }
+  .dropzone b { display:block;font-size:14px;font-weight:700;color:var(--text) }
+  .dropzone div span { font-size:12.5px;color:var(--text-3);font-weight:500 }
+  @media (max-width:680px){ .form-grid{ grid-template-columns:1fr } .kb-loc{ display:none } .choice-list{ grid-template-columns:1fr } }
+</style>
+
+<script src="assets/app.js"></script>
+<script src="assets/form-data.js"></script>
+<script>
+  document.getElementById('kbMark').innerHTML = icon('logo');
+  document.getElementById('ch1').innerHTML = icon('ticket');
+  document.getElementById('ch2').innerHTML = icon('wrench');
+  document.getElementById('mIco').innerHTML = icon('mail');
+  document.getElementById('clip').innerHTML = icon('paperclip');
+  document.getElementById('send').innerHTML = icon('send');
+
+  wireRequestForm(REPORT_CATEGORIES);
+
+  // ===== QR location =====
+  const qrToken = qp('qr');
+  (async function loadLocation(){
+    if(!qrToken) return; // keep static demo values
+    try {
+      const loc = await api('/public/qr/' + encodeURIComponent(qrToken));
+      if(loc.city)     document.getElementById('locCity').textContent = loc.city;
+      if(loc.branch)   document.getElementById('locBranch').textContent = loc.branch;
+      if(loc.building) document.getElementById('locBuilding').textContent = toAr(loc.building);
+      // floor not provided by QR — leave existing value for user reference
+    } catch(e){ /* keep static values on failure */ }
+  })();
+
+  // ===== File picker wired to dropzone =====
+  const dz = document.querySelector('.dropzone');
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file'; fileInput.multiple = true; fileInput.style.display = 'none';
+  dz.appendChild(fileInput);
+  const dzLabel = dz.querySelector('div b');
+  const dzDefault = dzLabel ? dzLabel.textContent : '';
+  dz.addEventListener('click', ()=> fileInput.click());
+  fileInput.addEventListener('change', ()=>{
+    if(dzLabel){
+      const n = fileInput.files.length;
+      dzLabel.textContent = n ? (toAr(n) + ' ملف مختار: ' + Array.from(fileInput.files).map(f=>f.name).join('، ')) : dzDefault;
+    }
+  });
+
+  // ===== Submit =====
+  document.getElementById('reportForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const fd = new FormData();
+    fd.append('type', 'report');
+    fd.append('reporter_name', document.getElementById('reporterName').value.trim());
+    fd.append('reporter_email', document.getElementById('reporterEmail').value.trim());
+    fd.append('agency', document.getElementById('agency').value || '');
+    const deptOtherInp = document.querySelector('#departmentOther input');
+    const dept = (document.getElementById('departmentOther').style.display !== 'none' && deptOtherInp)
+      ? deptOtherInp.value.trim() : (document.getElementById('department').value || '');
+    fd.append('department', dept);
+    fd.append('category', document.getElementById('catMain').value || '');
+    const catSubOtherInp = document.querySelector('#catSubOther input');
+    const sub = (document.getElementById('catSubOther').style.display !== 'none' && catSubOtherInp)
+      ? catSubOtherInp.value.trim() : (document.getElementById('catSub').value || '');
+    fd.append('subcategory', sub);
+    fd.append('description', document.getElementById('description').value.trim());
+    fd.append('priority', 'med');
+    if(qrToken) fd.append('qr', qrToken);
+    Array.from(fileInput.files).forEach(f=> fd.append('files', f));
+    try {
+      const res = await api('/public/reports', { method:'POST', body: fd });
+      window.location.href = 'request-success.html?id=' + res.id + '&type=بلاغ';
+    } catch(err){ toast(err.message); }
+  });
+</script>
+</body>
+</html>

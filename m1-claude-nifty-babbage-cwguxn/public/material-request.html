@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>طلب المواد · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="طلب المواد">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content" style="max-width:980px;margin-inline:auto;width:100%">
+      <div class="page-head fx">
+        <div><h1>طلب المواد</h1><p>للبلاغ <b id="headRef" style="color:var(--primary)">#١</b> · <span id="headTitle">—</span></p></div>
+        <span id="headStatus"></span>
+      </div>
+
+      <div class="mat-stack fx">
+        <!-- تفاصيل الطلب -->
+        <section class="card">
+          <div class="card-head"><div><h3>تفاصيل الطلب</h3><span class="sub">بيانات البلاغ المرتبط بطلب المواد</span></div></div>
+          <div class="ig">
+            <div class="cell"><span class="k">رقم البلاغ</span><span class="v num" id="cId">—</span></div>
+            <div class="cell"><span class="k">نوع الطلب</span><span class="v" id="cType">—</span></div>
+            <div class="cell"><span class="k">الموقع</span><span class="v" id="cLoc">—</span></div>
+            <div class="cell"><span class="k">التصنيف</span><span class="v" id="cCat">—</span></div>
+            <div class="cell"><span class="k">مقدّم الطلب</span><span class="v" id="cReq">—</span></div>
+            <div class="cell"><span class="k">الحالة</span><span class="v" id="cStatus">—</span></div>
+          </div>
+        </section>
+
+        <!-- materials table -->
+        <section class="card">
+          <div class="card-head"><div><h3>المواد المطلوبة</h3><span class="sub">اسم المادة والكمية اللازمة لإتمام أمر العمل</span></div>
+          </div>
+          <div style="padding:18px 22px">
+            <div class="mat-head"><div>اسم المادة</div><div>الكمية</div><div></div></div>
+
+            <div id="matRows"></div>
+
+            <button class="add-row" id="addRowBtn"><span id="addIco2"></span> إضافة مادة</button>
+          </div>
+        </section>
+
+        <!-- summary (below materials) -->
+        <section class="card card-pad sum">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:16px">ملخص الطلب</h3>
+          <div class="sum-row"><span>عدد الأصناف</span><b class="num" id="sumCount">٠ أصناف</b></div>
+          <div class="sum-row"><span>إجمالي الكمية</span><b class="num" id="sumQty">٠ قطعة</b></div>
+          <div class="sum-row"><span>رقم البلاغ</span><b id="sumId">—</b></div>
+          <div class="sum-row"><span>مقدّم الطلب</span><b id="sumReq">—</b></div>
+          <hr class="divider" style="margin:16px 0">
+          <div class="sum-list" id="sumList"></div>
+          <div class="field" style="margin-top:16px"><label>ملاحظة</label><textarea class="textarea" id="reqNote" style="min-height:72px" placeholder="ملاحظة اختيارية…"></textarea></div>
+          <button class="btn btn-primary btn-block btn-lg" id="submitBtn" style="margin-top:16px"><span id="sIco"></span> إرسال طلب المواد</button>
+          <p style="font-size:12px;color:var(--text-3);text-align:center;margin-top:10px">سيُحوّل الطلب لسلسلة الاعتماد</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .mat-stack { display:flex; flex-direction:column; gap:18px }
+  .ig { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border) }
+  .ig .cell { background:var(--surface); padding:13px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:50px }
+  .ig .cell .k { font-size:12.5px; color:var(--text-3); font-weight:600; white-space:nowrap }
+  .ig .cell .v { font-size:14px; font-weight:700; color:var(--text); text-align:end }
+  @media (max-width:680px){ .ig{ grid-template-columns:1fr } }
+  .sum { max-width:none }
+  .add-row { width:100%; border:1.5px dashed var(--border-2); background:transparent; color:var(--primary); font-family:inherit; font-weight:700; font-size:13.5px; padding:12px; border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:6px; transition:all .18s var(--ease) }
+  .add-row:hover { background:var(--primary-soft); border-color:var(--primary) }
+  .add-row svg { width:17px;height:17px }
+  .del { width:44px;height:44px;border:1.5px solid var(--border-2);background:var(--surface);border-radius:11px;color:var(--text-3);cursor:pointer;display:grid;place-items:center;transition:all .16s var(--ease) }
+  .del:hover { background:var(--st-rejected-bg);border-color:var(--st-rejected);color:var(--st-rejected) }
+  .del svg { width:18px;height:18px }
+  .sum { position:static }
+  .sum-row { display:flex; justify-content:space-between; align-items:center; font-size:13.5px; color:var(--text-2); padding:6px 0 }
+  .sum-row b { color:var(--text); font-weight:800 }
+  .sum-list { display:flex;flex-direction:column;gap:9px }
+  .sl { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text); background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:8px 11px }
+  .sl span { background:var(--primary-soft);color:var(--primary);font-weight:800;padding:1px 8px;border-radius:6px;font-size:12px }
+  .btn span svg{ width:17px;height:17px }
+  @media (max-width:880px){ .mat-stack{ gap:16px } }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('addIco2').innerHTML=icon('plus');
+  document.getElementById('sIco').innerHTML=icon('send');
+
+  const matRows = document.getElementById('matRows');
+  let REPORT_ID = null;
+
+  function rowTpl(name, qty){
+    return `<div class="mat-row">
+      <input class="input mat-name" value="${(name||'').replace(/"/g,'&quot;')}" placeholder="اسم المادة">
+      <div class="stepper-num"><button type="button" class="dec">−</button><input value="${qty||1}" class="num mat-qty" inputmode="numeric"><button type="button" class="inc">+</button></div>
+      <button type="button" class="del"></button>
+    </div>`;
+  }
+
+  function wireRows(){
+    matRows.querySelectorAll('.del').forEach(b=>{ b.innerHTML=icon('trash'); });
+    recalc();
+  }
+
+  function recalc(){
+    const rows=[...matRows.querySelectorAll('.mat-row')];
+    let count=0, qtyTotal=0, listHtml='';
+    rows.forEach(row=>{
+      const name=row.querySelector('.mat-name').value.trim();
+      const qty=Math.max(0, parseInt(row.querySelector('.mat-qty').value,10)||0);
+      if(name){
+        count++; qtyTotal+=qty;
+        listHtml+=`<div class="sl"><span class="num">×${toAr(qty)}</span> ${name}</div>`;
+      }
+    });
+    document.getElementById('sumCount').textContent=toAr(count)+' أصناف';
+    document.getElementById('sumQty').textContent=toAr(qtyTotal)+' قطعة';
+    document.getElementById('sumList').innerHTML=listHtml;
+  }
+
+  matRows.addEventListener('input', e=>{ if(e.target.classList.contains('mat-name')||e.target.classList.contains('mat-qty')) recalc(); });
+  matRows.addEventListener('click', e=>{
+    const row=e.target.closest('.mat-row'); if(!row) return;
+    if(e.target.classList.contains('del')){
+      row.remove();
+      if(!matRows.querySelector('.mat-row')){ matRows.insertAdjacentHTML('beforeend', rowTpl('',1)); wireRows(); }
+      else recalc();
+    } else if(e.target.classList.contains('inc')){
+      const q=row.querySelector('.mat-qty'); q.value=(parseInt(q.value,10)||0)+1; recalc();
+    } else if(e.target.classList.contains('dec')){
+      const q=row.querySelector('.mat-qty'); q.value=Math.max(1,(parseInt(q.value,10)||1)-1); recalc();
+    }
+  });
+
+  document.getElementById('addRowBtn').addEventListener('click', ()=>{
+    matRows.insertAdjacentHTML('beforeend', rowTpl('',1)); wireRows();
+  });
+
+  boot({ role:'tech', active:null, breadcrumb:['طلب المواد'] }, async (user)=>{
+    const id=qp('id'); REPORT_ID=id;
+    const r=await api('/reports/'+id);
+
+    document.getElementById('headRef').textContent='#'+toAr(r.id);
+    document.getElementById('headTitle').textContent=r.title||'—';
+    document.getElementById('headStatus').innerHTML=badge(STATUS,r.status);
+
+    document.getElementById('cId').textContent='#'+toAr(r.id);
+    document.getElementById('cType').textContent=r.type_label||'—';
+    document.getElementById('cLoc').textContent=`${r.city||''} · ${r.building||''} · ${r.floor||''}`;
+    document.getElementById('cCat').textContent=`${r.category||''} · ${r.subcategory||''}`;
+    document.getElementById('cReq').textContent=user.name;
+    document.getElementById('cStatus').innerHTML=badge(STATUS,r.status);
+
+    document.getElementById('sumId').textContent='#'+toAr(r.id);
+    document.getElementById('sumReq').textContent=user.name;
+
+    const mats=(r.materials&&r.materials.length)? r.materials : null;
+    matRows.innerHTML = mats ? mats.map(m=>rowTpl(m.name, m.quantity)).join('') : rowTpl('',1);
+    wireRows();
+
+    document.getElementById('submitBtn').addEventListener('click', async function(){
+      const items=[...matRows.querySelectorAll('.mat-row')].map(row=>({
+        name: row.querySelector('.mat-name').value.trim(),
+        quantity: Math.max(1, parseInt(row.querySelector('.mat-qty').value,10)||1),
+        unit:'قطعة', note:''
+      })).filter(x=>x.name);
+      if(!items.length){ toast('أضف مادة واحدة على الأقل'); return; }
+      try{
+        await api('/reports/'+REPORT_ID+'/materials',{method:'POST',body:{items}});
+        toast('تم إرسال طلب المواد للاعتماد');
+        setTimeout(()=>{ window.location.href='report-details.html?id='+REPORT_ID; }, 600);
+      }catch(e){ toast(e.message); }
+    });
+  });
+</script>
+</body>
+</html>

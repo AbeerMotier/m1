@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة المستخدمين · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="إدارة المستخدمين">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content">
+      <div class="page-head fx">
+        <div><h1>إدارة المستخدمين</h1><p>إضافة وتعديل حسابات المشرفين ومديري المشاريع والمراقبين والفنيين ومندوبي المشتريات</p></div>
+        <button class="btn btn-primary" id="addBtn"><span id="pl"></span> مستخدم جديد</button>
+      </div>
+
+      <section class="card fx">
+        <div class="card-head" style="flex-wrap:wrap">
+          <div><h3>المستخدمون</h3><span class="sub" id="resCount"></span></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div class="search-box" style="max-width:240px"><span id="se"></span><input id="search" placeholder="بحث بالاسم أو المستخدم…"></div>
+            <select class="select" id="roleFilter" style="width:auto"><option value="all">كل الأدوار</option><option value="admin">المشرف</option><option value="pm">مدير المشروع</option><option value="observer">المراقب</option><option value="tech">الفني</option><option value="procure">مندوب المشتريات</option></select>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top:8px">
+          <table class="tbl">
+            <thead><tr>
+              <th>المستخدم</th><th>اسم الدخول</th><th>البريد</th><th>الدور</th><th>التخصص</th><th>الحالة</th><th>الإجراءات</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal" style="position:relative;max-width:560px">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 id="modalTitle" style="font-size:19px;font-weight:800;margin-bottom:18px">مستخدم جديد</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="field"><label>الاسم الكامل <span class="req">*</span></label><input class="input" id="f_name"></div>
+        <div class="field"><label>اسم الدخول <span class="req">*</span></label><input class="input" id="f_username" dir="ltr" style="text-align:right"></div>
+        <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label><input class="input" id="f_email" type="email" dir="ltr" style="text-align:right"></div>
+        <div class="field"><label>الدور <span class="req">*</span></label>
+          <select class="select" id="f_role"><option value="admin">المشرف</option><option value="pm">مدير المشروع</option><option value="observer">المراقب</option><option value="tech">الفني</option><option value="procure">مندوب المشتريات</option></select>
+        </div>
+        <div class="field"><label>المسمى الوظيفي</label><input class="input" id="f_title"></div>
+        <div class="field"><label>التخصص (للفني)</label><input class="input" id="f_specialty" placeholder="كهرباء / سباكة …"></div>
+        <div class="field"><label>الجوال</label><input class="input" id="f_phone" dir="ltr" style="text-align:right"></div>
+        <div class="field"><label id="pwdLabel">الرمز <span class="req">*</span></label><input class="input" id="f_password" type="text" placeholder="••••••"></div>
+        <div class="field" id="activeWrap" style="display:none">
+          <label>الحالة</label>
+          <select class="select" id="f_active"><option value="1">نشط</option><option value="0">موقوف</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" id="saveBtn">حفظ</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .u-cell { display:flex; align-items:center; gap:10px; font-weight:700 }
+  .u-cell .avatar { width:34px; height:34px; font-size:11px }
+  .role-pill { font-size:12px; font-weight:700; padding:3px 10px; border-radius:8px; background:var(--primary-soft); color:var(--primary) }
+  .act-pill { display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+    padding:6px 11px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text-2); transition:all .15s var(--ease) }
+  .act-pill:hover { border-color:var(--green-300); color:var(--primary) }
+  .act-pill.danger:hover { border-color:var(--st-rejected); color:var(--st-rejected); background:var(--st-rejected-bg) }
+  .act-pill svg { width:14px; height:14px }
+  .btn span svg { width:17px;height:17px }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  const ROLE_LABEL = { admin:'المشرف', pm:'مدير المشروع', observer:'المراقب', tech:'الفني', procure:'مندوب المشتريات' };
+  let USERS = [], editId = null;
+  const F = { role:'all', q:'' };
+
+  async function load(){
+    const params = new URLSearchParams();
+    if(F.role!=='all') params.set('role', F.role);
+    if(F.q) params.set('q', F.q);
+    USERS = await api('/users?' + params.toString());
+    render();
+  }
+  function render(){
+    document.getElementById('resCount').textContent = toAr(USERS.length) + ' مستخدم';
+    document.getElementById('tbody').innerHTML = USERS.map(u=>`
+      <tr>
+        <td><div class="u-cell"><span class="avatar g2">${initials(u.name)}</span>${u.name}</div></td>
+        <td style="color:var(--text-2)" dir="ltr">${u.username}</td>
+        <td style="color:var(--text-2)" dir="ltr">${u.email}</td>
+        <td><span class="role-pill">${u.role_label||ROLE_LABEL[u.role]}</span></td>
+        <td>${u.specialty||'—'}</td>
+        <td>${u.active?'<span class="badge b-closed"><span class="d"></span>نشط</span>':'<span class="badge b-rejected"><span class="d"></span>موقوف</span>'}</td>
+        <td><div style="display:flex;gap:6px">
+          <button class="act-pill" onclick="editUser(${u.id})"><span class="ei"></span> تعديل</button>
+          <button class="act-pill danger" onclick="delUser(${u.id})"><span class="di"></span> حذف</button>
+        </div></td>
+      </tr>`).join('') || `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-3)">لا يوجد مستخدمون</td></tr>`;
+    document.querySelectorAll('.ei').forEach(s=> s.innerHTML=icon('wrench'));
+    document.querySelectorAll('.di').forEach(s=> s.innerHTML=icon('trash'));
+  }
+
+  function openForm(u){
+    editId = u ? u.id : null;
+    document.getElementById('modalTitle').textContent = u ? 'تعديل مستخدم' : 'مستخدم جديد';
+    document.getElementById('f_name').value = u ? u.name : '';
+    document.getElementById('f_username').value = u ? u.username : '';
+    document.getElementById('f_username').disabled = !!u;
+    document.getElementById('f_email').value = u ? u.email : '';
+    document.getElementById('f_role').value = u ? u.role : 'tech';
+    document.getElementById('f_title').value = u ? (u.title||'') : '';
+    document.getElementById('f_specialty').value = u ? (u.specialty||'') : '';
+    document.getElementById('f_phone').value = u ? (u.phone||'') : '';
+    document.getElementById('f_password').value = '';
+    document.getElementById('pwdLabel').innerHTML = u ? 'الرمز <span class="hint" style="display:inline">(اتركه فارغاً لعدم التغيير)</span>' : 'الرمز <span class="req">*</span>';
+    document.getElementById('activeWrap').style.display = u ? '' : 'none';
+    if(u) document.getElementById('f_active').value = String(u.active);
+    openModal('userModal');
+  }
+  window.editUser = (id)=> openForm(USERS.find(u=>u.id===id));
+  window.delUser = async (id)=>{
+    if(!confirm('تأكيد حذف هذا المستخدم؟')) return;
+    try { await api('/users/'+id, { method:'DELETE' }); toast('تم حذف المستخدم'); load(); }
+    catch(e){ toast(e.message); }
+  };
+
+  document.getElementById('saveBtn').addEventListener('click', async ()=>{
+    const body = {
+      name: document.getElementById('f_name').value.trim(),
+      username: document.getElementById('f_username').value.trim(),
+      email: document.getElementById('f_email').value.trim(),
+      role: document.getElementById('f_role').value,
+      title: document.getElementById('f_title').value.trim(),
+      specialty: document.getElementById('f_specialty').value.trim(),
+      phone: document.getElementById('f_phone').value.trim(),
+    };
+    const pwd = document.getElementById('f_password').value;
+    try {
+      if(editId){
+        body.active = Number(document.getElementById('f_active').value);
+        if(pwd) body.password = pwd;
+        await api('/users/'+editId, { method:'PUT', body });
+        toast('تم تحديث المستخدم');
+      } else {
+        if(!pwd){ toast('الرمز مطلوب'); return; }
+        body.password = pwd;
+        await api('/users', { method:'POST', body });
+        toast('تم إنشاء المستخدم');
+      }
+      closeModal('userModal'); load();
+    } catch(e){ toast(e.message); }
+  });
+
+  document.getElementById('addBtn').addEventListener('click', ()=> openForm(null));
+  let st;
+  document.getElementById('search').addEventListener('input', e=>{ F.q=e.target.value.trim(); clearTimeout(st); st=setTimeout(load,250); });
+  document.getElementById('roleFilter').addEventListener('change', e=>{ F.role=e.target.value; load(); });
+
+  document.getElementById('pl').innerHTML = icon('plus');
+  document.getElementById('se').innerHTML = icon('search');
+
+  boot({ role:'admin', active:'users', breadcrumb:['إدارة المستخدمين'] }, async ()=>{ await load(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الفني · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="لوحة الفني">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content">
+      <div class="page-head fx">
+        <div><h1>لوحة التحكم</h1><p>مهامّك المكلّف بها · فهد السبيعي — فني كهرباء</p></div>
+      </div>
+
+      <!-- stats -->
+      <section class="stat-grid row4" style="margin-bottom:22px">
+        <div class="stat fx" style="--accent-bar:var(--st-progress);--ico-bg:var(--st-progress-bg);--ico-fg:var(--st-progress)">
+          <div class="ico" id="s1"></div><div class="label">مهام قيد التنفيذ</div><div class="value num">٣</div><span class="trend up">قيد العمل</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--st-pending);--ico-bg:var(--st-pending-bg);--ico-fg:var(--st-pending)">
+          <div class="ico" id="s2"></div><div class="label">طلبات مواد معلّقة</div><div class="value num">١</div><span class="trend up">بانتظار الاعتماد</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--pr-urgent);--ico-bg:var(--pr-urgent-bg);--ico-fg:var(--pr-urgent)">
+          <div class="ico" id="s3"></div><div class="label">أولوية عاجلة</div><div class="value num">١</div><span class="trend up">تحتاج إنجازاً</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--st-closed);--ico-bg:var(--st-closed-bg);--ico-fg:var(--st-closed)">
+          <div class="ico" id="s4"></div><div class="label">مكتملة هذا الشهر</div><div class="value num">٢٧</div><span class="trend up">▲ ١٢٪</span>
+        </div>
+      </section>
+
+      <!-- table -->
+      <section class="card fx">
+        <div class="card-head" style="flex-wrap:wrap">
+          <div><h3>مهامّي</h3><span class="sub">٣ مهام نشطة</span></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div class="search-box" style="max-width:240px"><span id="se"></span><input id="tableSearch" placeholder="بحث في المهام…"></div>
+            <button class="btn btn-ghost btn-sm" id="filterBtn"><span id="fl"></span> فلترة</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;padding:14px 22px 0;flex-wrap:wrap" id="chips">
+          <button class="chip on" data-st="all">الكل <b class="num">٣٠</b></button>
+          <button class="chip" data-st="progress">قيد التنفيذ <b class="num">٣</b></button>
+          <button class="chip" data-st="closed">مكتملة <b class="num">٢٧</b></button>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px">
+          <table class="tbl">
+            <thead><tr>
+              <th data-sort="id">رقم البلاغ</th><th data-sort="title">المهمة</th><th data-sort="loc">الموقع</th>
+              <th data-sort="pr">الأولوية</th><th data-sort="st">الحالة</th><th>الإجراءات</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- filter modal -->
+<div class="modal-overlay" id="filterModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">فلترة المهام</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:22px">ضيّق نتائج مهامّك</p>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="field"><label>الأولوية</label><select class="select"><option>كل الأولويات</option><option>عاجلة</option><option>عالية</option><option>متوسطة</option></select></div>
+        <div class="field"><label>التصنيف</label><select class="select"><option>الكل</option><option>كهرباء</option><option>تكييف</option><option>مدني</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" onclick="closeModal(this);toast('تم تطبيق الفلترة')">تطبيق</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stat-grid.row4 { grid-template-columns:repeat(4,1fr) }
+  @media (max-width:900px){ .stat-grid.row4 { grid-template-columns:repeat(2,1fr) } }
+  @media (max-width:520px){ .stat-grid.row4 { grid-template-columns:1fr } }
+  .chip { border:1px solid var(--border); background:var(--surface); color:var(--text-2); font-family:inherit; font-size:13px; font-weight:700; padding:7px 14px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:all .16s var(--ease) }
+  .chip b { color:var(--text-3); font-weight:800 } .chip:hover { border-color:var(--green-300); color:var(--text) }
+  .chip.on { background:var(--primary); border-color:var(--primary); color:#fff } .chip.on b { color:#fff; opacity:.85 }
+  .mini { padding:6px 12px; font-size:12.5px; border-radius:9px }
+  .row-acts { display:flex; gap:7px; flex-wrap:wrap }
+  .act-pill { display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+    padding:6px 12px; border-radius:9px; border:1px solid; transition:all .15s var(--ease); white-space:nowrap; text-decoration:none }
+  .act-pill svg { width:14px; height:14px }
+  .act-mat { border-color:var(--gold-400); background:var(--gold-50); color:var(--gold-600) }
+  .act-mat:hover { background:var(--gold-400); color:#fff }
+  .act-fin { border-color:var(--primary); background:var(--primary-soft); color:var(--primary) }
+  .act-fin:hover { background:var(--primary); color:#fff }
+  .act-view { border-color:var(--border); background:var(--surface); color:var(--text-2) }
+  .act-view:hover { border-color:var(--green-300); background:var(--primary-soft); color:var(--primary) }
+  .btn span svg { width:15px;height:15px }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('s1').innerHTML=icon('wrench');
+  document.getElementById('s2').innerHTML=icon('box');
+  document.getElementById('s3').innerHTML=icon('bell');
+  document.getElementById('s4').innerHTML=icon('check2');
+  document.getElementById('se').innerHTML=icon('search');
+  document.getElementById('fl').innerHTML=icon('filter');
+
+  let ROWS = [];
+  let curFilter = 'all';
+
+  function matchChip(r, key){
+    if(key==='all') return true;
+    if(key==='progress') return r.status==='progress';
+    if(key==='closed') return r.status==='done' || r.status==='closed';
+    return true;
+  }
+
+  function acts(r){
+    if(r.status==='closed' || r.status==='done') return `<a class="act-pill act-view" href="report-details.html?id=${r.id}" onclick="event.stopPropagation()"><span class="vi"></span> عرض</a>`;
+    const mat = `<a class="act-pill act-mat" href="material-request.html?id=${r.id}" onclick="event.stopPropagation()"><span class="mi"></span> طلب مواد</a>`;
+    if(r.materials_status==='requested') return `<div class="row-acts">${mat}${badge(STATUS, r.status)}</div>`;
+    const fin = `<button class="act-pill act-fin" onclick="event.stopPropagation();completeReport(${r.id})"><span class="fi"></span> إنهاء التنفيذ</button>`;
+    return `<div class="row-acts">${mat}${fin}</div>`;
+  }
+  function render(list){
+    document.getElementById('tbody').innerHTML = list.map(r=>`
+      <tr onclick="window.location.href='report-details.html?id=${r.id}'">
+        <td class="id-cell">#${toAr(r.id)}</td>
+        <td class="cell-strong">${r.title}</td>
+        <td style="color:var(--text-2);font-size:13px">${[r.city,r.building,r.floor].filter(Boolean).join(' · ')||'—'}</td>
+        <td>${badge(PRIORITY, r.priority)}</td>
+        <td>${badge(STATUS, r.status)}</td>
+        <td>${acts(r)}</td>
+      </tr>`).join('') || `<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد مهام مطابقة</td></tr>`;
+    document.querySelectorAll('.act-mat .mi').forEach(s=> s.innerHTML=icon('box'));
+    document.querySelectorAll('.act-fin .fi').forEach(s=> s.innerHTML=icon('check2'));
+    document.querySelectorAll('.act-view .vi').forEach(s=> s.innerHTML=icon('arrowL'));
+  }
+  function applyView(){
+    const q = document.getElementById('tableSearch').value.trim();
+    let list = ROWS.filter(r=>matchChip(r,curFilter));
+    if(q) list = list.filter(r=>(String(r.id)+r.title+[r.city,r.building,r.floor].filter(Boolean).join(' ')).includes(q));
+    render(list);
+  }
+  async function load(){
+    ROWS = await api('/reports');
+    applyView();
+  }
+  async function loadStats(){
+    try {
+      const s = await api('/stats/dashboard');
+      const vals = document.querySelectorAll('.stat .value');
+      const map = [s.by_status.progress, s.materials.requested, s.by_priority.urgent, s.by_status.closed];
+      vals.forEach((el,i)=> el.textContent = toAr(map[i] ?? 0));
+    } catch(e){}
+  }
+
+  window.completeReport = async (id)=>{
+    try{ await api(`/reports/${id}/complete`,{method:'POST'}); toast('تم إنهاء التنفيذ'); }
+    catch(e){ toast(e.message); }
+    await load(); refreshBadges();
+  };
+
+  document.querySelectorAll('#chips .chip').forEach(c=> c.addEventListener('click', ()=>{
+    document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+    curFilter = c.dataset.st; applyView();
+  }));
+  document.getElementById('tableSearch').addEventListener('input', applyView);
+  let asc={};
+  document.querySelectorAll('th[data-sort]').forEach(th=>{ th.style.cursor='pointer'; th.addEventListener('click', ()=>{
+    const map={id:'id',title:'title',loc:'building',pr:'priority',st:'status'};
+    const k=map[th.dataset.sort]||th.dataset.sort; asc[k]=!asc[k];
+    ROWS=[...ROWS].sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'ar',{numeric:true})*(asc[k]?1:-1));
+    applyView();
+  });});
+  document.getElementById('filterBtn').addEventListener('click', ()=> openModal('filterModal'));
+
+  boot({ role:'tech', active:'tech', breadcrumb:['لوحة التحكم'] }, async ()=>{
+    await loadStats();
+    await load();
+  });
+</script>
+</body>
+</html>

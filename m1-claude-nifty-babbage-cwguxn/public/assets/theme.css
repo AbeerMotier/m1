@@ -1,0 +1,156 @@
+/* ============================================================
+   نظام إدارة البلاغات وأوامر العمل — Design Tokens
+   Corporate Green + Gold · Tajawal · RTL · Light/Dark
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+
+:root {
+  /* ---- Brand: Corporate Green (#006C35) ---- */
+  --green-50:  #E6F2EB;
+  --green-100: #C2DECF;
+  --green-200: #92C6AC;
+  --green-300: #5BAA82;
+  --green-400: #2E8B57;   /* secondary green */
+  --green-500: #1A7C46;
+  --green-600: #006C35;   /* primary */
+  --green-700: #015A2C;
+  --green-800: #024524;
+  --green-900: #04331B;
+
+  /* ---- Teal (supporting) ---- */
+  --teal:      #00A3A3;
+  --teal-soft: #E0F5F5;
+
+  /* ---- Accent: Gold (#C9A227) ---- */
+  --gold-50:  #FAF4E1;
+  --gold-100: #F2E4B3;
+  --gold-200: #E6CD78;
+  --gold-300: #D8B547;
+  --gold-400: #C9A227;   /* accent */
+  --gold-500: #A8861C;
+  --gold-600: #836717;
+
+  /* ---- Neutrals (cool gray) ---- */
+  --n-0:   #FFFFFF;
+  --n-25:  #FCFDFE;
+  --n-50:  #F8FAFC;
+  --n-100: #F1F4F8;
+  --n-150: #E5E7EB;
+  --n-200: #D8DCE2;
+  --n-300: #C3C9D2;
+  --n-400: #9CA3AF;
+  --n-500: #6B7280;
+  --n-600: #4B5563;
+  --n-700: #374151;
+  --n-800: #1F2937;
+  --n-900: #111827;
+  --n-950: #0B1220;
+
+  /* ---- Status ---- */
+  --st-new:        #2563EB;  --st-new-bg:        #E7EEFE;
+  --st-progress:   #C2820C;  --st-progress-bg:   #FBF0D6;
+  --st-pending:    #7C3AED;  --st-pending-bg:    #EFE7FD;
+  --st-closed:     #167150;  --st-closed-bg:     #E0F0E9;
+  --st-rejected:   #DC2626;  --st-rejected-bg:   #FCE8E8;
+
+  /* ---- Priority ---- */
+  --pr-urgent: #DC2626;  --pr-urgent-bg: #FCE8E8;
+  --pr-high:   #EA580C;  --pr-high-bg:   #FDEADE;
+  --pr-med:    #C2820C;  --pr-med-bg:    #FBF0D6;
+  --pr-low:    #4B8A6F;  --pr-low-bg:    #E4F0EA;
+
+  /* ---- Semantic surfaces (light defaults) ---- */
+  --bg:        var(--n-50);
+  --bg-soft:   var(--n-100);
+  --surface:   var(--n-0);
+  --surface-2: var(--n-25);
+  --sidebar:   #024524;
+  --sidebar-2: #023A1E;
+  --border:    var(--n-150);
+  --border-2:  var(--n-200);
+  --text:      var(--n-900);
+  --text-2:    var(--n-600);
+  --text-3:    var(--n-500);
+  --primary:   var(--green-600);
+  --primary-h: var(--green-700);
+  --primary-soft: var(--green-50);
+  --accent:    var(--gold-400);
+  --ring:      rgba(0,108,53,.22);
+
+  /* ---- Elevation ---- */
+  --sh-xs: 0 1px 2px rgba(20,20,15,.05);
+  --sh-sm: 0 1px 3px rgba(20,20,15,.06), 0 1px 2px rgba(20,20,15,.04);
+  --sh-md: 0 4px 12px rgba(20,20,15,.07), 0 2px 4px rgba(20,20,15,.04);
+  --sh-lg: 0 12px 28px rgba(20,20,15,.10), 0 4px 10px rgba(20,20,15,.05);
+  --sh-xl: 0 24px 56px rgba(13,71,51,.16);
+
+  /* ---- Radii ---- */
+  --r-xs: 7px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-full: 999px;
+
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --ease-out: cubic-bezier(.16,1,.3,1);
+}
+
+[data-theme="dark"] {
+  --bg:        #131512;
+  --bg-soft:   #1A1D19;
+  --surface:   #1B1E1A;
+  --surface-2: #202420;
+  --sidebar:   #0C1F18;
+  --sidebar-2: #0A1A14;
+  --border:    #2B302A;
+  --border-2:  #353B33;
+  --text:      #ECEDE8;
+  --text-2:    #ABB0A6;
+  --text-3:    #888D83;
+  --primary:   #3FA47B;
+  --primary-h: #4FB58B;
+  --primary-soft: #16261F;
+  --accent:    #D9B449;
+  --ring:      rgba(63,164,123,.32);
+
+  --st-new-bg:#16223D; --st-progress-bg:#2E2611; --st-pending-bg:#241A3A;
+  --st-closed-bg:#0F2A20; --st-rejected-bg:#33191A;
+  --pr-urgent-bg:#33191A; --pr-high-bg:#2E1D11; --pr-med-bg:#2E2611; --pr-low-bg:#15241D;
+
+  --sh-xs: 0 1px 2px rgba(0,0,0,.4);
+  --sh-sm: 0 1px 3px rgba(0,0,0,.45);
+  --sh-md: 0 4px 14px rgba(0,0,0,.5);
+  --sh-lg: 0 14px 32px rgba(0,0,0,.55);
+  --sh-xl: 0 24px 56px rgba(0,0,0,.6);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: 'Tajawal', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  direction: rtl;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01";
+  transition: background .35s var(--ease), color .35s var(--ease);
+}
+
+::selection { background: var(--green-200); color: var(--green-900); }
+
+input, button, select, textarea { font-family: inherit; }
+
+a { color: inherit; text-decoration: none; }
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 99px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--n-300); }
+
+.num { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }

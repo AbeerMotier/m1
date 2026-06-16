@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة مدير المشروع · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="لوحة مدير المشروع">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content">
+      <div class="page-head fx">
+        <div><h1>لوحة التحكم</h1><p>توزيع البلاغات الواردة على المراقبين ومتابعة سير العمل</p></div>
+        <span class="badge b-progress" style="font-size:13px;padding:7px 14px"><span class="d"></span>٣ بلاغات بانتظار التوزيع</span>
+      </div>
+
+      <!-- project banner -->
+      <div class="proj fx">
+        <span class="proj-ico" id="pIco"></span>
+        <div class="proj-info">
+          <h2>وزارة — فرع الحمراء</h2>
+          <div class="proj-meta">
+            <span><span id="pm1"></span>مكة المكرمة</span>
+            <span><span id="pm2"></span>مبنى ٨ · الدور ٢</span>
+            <span><span id="pm3"></span>المقاول: أسوار البنا</span>
+            <span><span id="pm4"></span>مدير المشروع: م. عبدالحميد النحاس</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- stats -->
+      <section class="stat-grid" style="margin-bottom:20px">
+        <div class="stat fx" style="--accent-bar:var(--st-new);--ico-bg:var(--st-new-bg);--ico-fg:var(--st-new)">
+          <div class="ico" id="s1"></div><div class="label">بانتظار الإرسال للمراقب</div><div class="value num">٣</div><span class="trend up">تحتاج توزيعاً</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--st-progress);--ico-bg:var(--st-progress-bg);--ico-fg:var(--st-progress)">
+          <div class="ico" id="s2"></div><div class="label">مُرسلة للمراقبين</div><div class="value num">٢</div><span class="trend up">قيد المتابعة</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--st-pending);--ico-bg:var(--st-pending-bg);--ico-fg:var(--st-pending)">
+          <div class="ico" id="s3"></div><div class="label">بانتظار اعتماد مواد</div><div class="value num">٢</div><span class="trend up">لمراجعتك</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--st-closed);--ico-bg:var(--st-closed-bg);--ico-fg:var(--st-closed)">
+          <div class="ico" id="s4"></div><div class="label">مكتملة هذا الشهر</div><div class="value num">١٢</div><span class="trend up">▲ ٨٪</span>
+        </div>
+      </section>
+
+      <!-- main + side -->
+      <div class="pm-grid">
+        <!-- table -->
+        <section class="card fx">
+          <div class="card-head" style="flex-wrap:wrap">
+            <div><h3>بلاغات المشروع</h3><span class="sub">٢١ بلاغاً · يُعرض ٦</span></div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <div class="search-box" style="max-width:200px"><span id="se"></span><input id="tableSearch" placeholder="بحث…"></div>
+              <button class="btn btn-ghost btn-sm" id="filterBtn"><span id="fl"></span> فلترة</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;padding:14px 22px 0;flex-wrap:wrap" id="chips">
+            <button class="chip on" data-st="all">الكل <b class="num">٢١</b></button>
+            <button class="chip" data-st="wait">بانتظار الإرسال <b class="num">٣</b></button>
+            <button class="chip" data-st="sent">مُرسلة <b class="num">٢</b></button>
+            <button class="chip" data-st="done">مكتملة <b class="num">١٤</b></button>
+          </div>
+
+          <div class="table-wrap" style="margin-top:14px">
+            <table class="tbl">
+              <thead><tr>
+                <th data-sort="id">رقم</th><th data-sort="title">البلاغ</th>
+                <th data-sort="pr">الأولوية</th><th data-sort="st">الحالة</th><th data-sort="who">المراقب</th><th></th>
+              </tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- side panels -->
+        <aside class="pm-side">
+          <section class="card">
+            <div class="side-h">أحمال المراقبين<a class="side-all" href="#">الكل</a></div>
+            <div id="loads"></div>
+          </section>
+
+          <section class="card">
+            <div class="side-h">توزيع حسب الأولوية</div>
+            <div class="prio">
+              <div class="pr-row"><span class="dotc" style="background:var(--pr-urgent)"></span>عاجلة<b class="num">٤</b></div>
+              <div class="pr-bar"><i style="width:24%;background:var(--pr-urgent)"></i></div>
+              <div class="pr-row"><span class="dotc" style="background:var(--pr-high)"></span>عالية<b class="num">٧</b></div>
+              <div class="pr-bar"><i style="width:43%;background:var(--pr-high)"></i></div>
+              <div class="pr-row"><span class="dotc" style="background:var(--pr-med)"></span>متوسطة<b class="num">٦</b></div>
+              <div class="pr-bar"><i style="width:36%;background:var(--pr-med)"></i></div>
+              <div class="pr-row"><span class="dotc" style="background:var(--pr-low)"></span>منخفضة<b class="num">٤</b></div>
+              <div class="pr-bar"><i style="width:24%;background:var(--pr-low)"></i></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- monitor picker modal -->
+<div class="modal-overlay" id="monitorModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">اختيار المراقب</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:18px">اختر المراقب لإرسال البلاغ <b id="modalRef" style="color:var(--primary)">#—</b> إليه</p>
+      <div class="search-box" style="max-width:none;margin-bottom:12px"><span id="mse"></span><input id="monSearch" placeholder="بحث عن مراقب…"></div>
+      <div class="mon-list" id="monList"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" onclick="confirmSend()"><span id="sendIco"></span> إرسال للمراقب</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- filter modal -->
+<div class="modal-overlay" id="filterModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">فلترة</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:22px">ضيّق نتائج البلاغات</p>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="field"><label>الأولوية</label><select class="select"><option>كل الأولويات</option><option>عاجلة</option><option>عالية</option><option>متوسطة</option></select></div>
+        <div class="field"><label>الحالة</label><select class="select"><option>الكل</option><option>بانتظار الإرسال</option><option>مُرسلة</option><option>مكتملة</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" onclick="closeModal(this);toast('تم تطبيق الفلترة')">تطبيق</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* project banner */
+  .proj { display:flex; align-items:center; gap:18px; padding:18px 22px; margin-bottom:20px;
+    background:linear-gradient(110deg, var(--primary-soft), var(--surface) 60%);
+    border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:var(--sh-xs) }
+  .proj-ico { width:52px; height:52px; border-radius:14px; flex:none; display:grid; place-items:center;
+    background:linear-gradient(145deg,var(--green-500),var(--green-700)); color:#fff; box-shadow:var(--sh-md) }
+  .proj-ico svg { width:27px;height:27px }
+  .proj-info h2 { font-size:18px; font-weight:800; letter-spacing:-.3px }
+  .proj-meta { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:7px }
+  .proj-meta span { display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2); font-weight:600 }
+  .proj-meta svg { width:15px;height:15px;color:var(--primary) }
+
+  .pm-grid { display:grid; grid-template-columns:1fr 320px; gap:20px; align-items:start }
+  .pm-side { display:flex; flex-direction:column; gap:16px; position:sticky; top:90px }
+
+  .chip { border:1px solid var(--border); background:var(--surface); color:var(--text-2); font-family:inherit; font-size:13px; font-weight:700; padding:7px 14px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:all .16s var(--ease) }
+  .chip b { color:var(--text-3); font-weight:800 } .chip:hover { border-color:var(--green-300); color:var(--text) }
+  .chip.on { background:var(--primary); border-color:var(--primary); color:#fff } .chip.on b { color:#fff; opacity:.85 }
+  .mini { padding:6px 12px; font-size:12.5px; border-radius:9px }
+  .who-cell { display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px }
+  .who-cell .avatar { width:26px;height:26px;font-size:9px }
+  .btn span svg { width:15px;height:15px }
+
+  /* side */
+  .side-h { display:flex; align-items:center; font-size:14px; font-weight:800; padding:15px 18px; border-bottom:1px solid var(--border) }
+  .side-all { margin-inline-start:auto; font-size:12px; color:var(--primary); font-weight:700 }
+  .load { display:flex; align-items:center; gap:11px; padding:11px 18px; border-bottom:1px solid var(--border) }
+  .load:last-child { border-bottom:none }
+  .load .avatar { width:32px;height:32px;font-size:10px;flex:none }
+  .load .lmid { flex:1; min-width:0 }
+  .load .lname { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .load .lbar { height:5px; border-radius:9px; background:var(--bg-soft); margin-top:5px; overflow:hidden }
+  .load .lbar i { display:block; height:100%; border-radius:9px; background:linear-gradient(90deg,var(--green-400),var(--green-600)) }
+  .load .lcount { font-size:13px; font-weight:800; color:var(--text-2); flex:none }
+
+  .prio { padding:16px 18px }
+  .pr-row { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:700; margin-bottom:6px }
+  .pr-row .dotc { width:9px;height:9px;border-radius:50% }
+  .pr-row b { margin-inline-start:auto }
+  .pr-bar { height:6px; border-radius:9px; background:var(--bg-soft); overflow:hidden; margin-bottom:14px }
+  .pr-bar i { display:block; height:100%; border-radius:9px }
+  .pr-bar:last-child { margin-bottom:0 }
+
+  /* monitor modal list */
+  .mon-list { display:flex; flex-direction:column; gap:6px; max-height:300px; overflow-y:auto; padding-inline-end:4px }
+  .mon { display:flex; align-items:center; gap:11px; padding:10px 12px; border:1.5px solid var(--border); border-radius:12px; cursor:pointer; transition:all .15s var(--ease) }
+  .mon:hover { border-color:var(--green-300); background:var(--bg-soft) }
+  .mon.sel { border-color:var(--primary); background:var(--primary-soft) }
+  .mon .avatar { width:34px;height:34px;font-size:11px }
+  .mon b { font-size:13.5px; font-weight:700; flex:1 }
+  .mon .rc { width:20px;height:20px;border-radius:50%;border:2px solid var(--border-2);flex:none;display:grid;place-items:center }
+  .mon.sel .rc { border-color:var(--primary);background:var(--primary) }
+  .mon.sel .rc::after { content:'';width:8px;height:8px;border-radius:50%;background:#fff }
+
+  @media (max-width:1100px){ .pm-grid{ grid-template-columns:1fr } .pm-side{ position:static; flex-direction:row; flex-wrap:wrap } .pm-side .card{ flex:1; min-width:280px } }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  renderShell({ role:'pm', active:'pm', breadcrumb:['لوحة التحكم'] });
+  document.getElementById('pIco').innerHTML=icon('building');
+  document.getElementById('pm1').innerHTML=icon('pin');
+  document.getElementById('pm2').innerHTML=icon('layers');
+  document.getElementById('pm3').innerHTML=icon('wrench');
+  document.getElementById('pm4').innerHTML=icon('user');
+  document.getElementById('s1').innerHTML=icon('send');
+  document.getElementById('s2').innerHTML=icon('users');
+  document.getElementById('s3').innerHTML=icon('box');
+  document.getElementById('s4').innerHTML=icon('check2');
+  document.getElementById('se').innerHTML=icon('search');
+  document.getElementById('fl').innerHTML=icon('filter');
+  document.getElementById('mse').innerHTML=icon('search');
+  document.getElementById('sendIco').innerHTML=icon('send');
+
+  const MONITORS = ['م. أحمد الكحلاوي','مصطفى عبدالكريم','سعيد عبده','محمد المولد','عمر زليخه','مازن أبكر','خالد الحلبي','أحمد الخزاعي','أحمد غازي','محمد صبري'];
+  const _initials = n => n.replace('م. ','').split(' ').slice(0,2).map(w=>w[0]).join(' ');
+
+  // monitor workloads
+  const LOADS = [['سعيد عبده',5],['م. أحمد الكحلاوي',4],['مصطفى عبدالكريم',3],['محمد المولد',2],['عمر زليخه',2],['مازن أبكر',1]];
+  const maxLoad = 5;
+  document.getElementById('loads').innerHTML = LOADS.map(([n,c])=>`
+    <div class="load">
+      <span class="avatar g3">${_initials(n)}</span>
+      <div class="lmid"><div class="lname">${n}</div><div class="lbar"><i style="width:${c/maxLoad*100}%"></i></div></div>
+      <span class="lcount num">${c}</span>
+    </div>`).join('');
+
+  const ST={ wait:['b-new','بانتظار الإرسال'], sent:['b-progress','مُرسلة للمراقب'], done:['b-closed','مكتمل'] };
+  const PR={ urgent:['p-urgent','عاجلة'], high:['p-high','عالية'], med:['p-med','متوسطة'], low:['p-low','منخفضة'] };
+  const rows=[
+    { id:'١', title:'عطل في مصعد المبنى الرئيسي', pr:'urgent', st:'sent', who:'م. أحمد الكحلاوي' },
+    { id:'٢', title:'انقطاع التيار الكهربائي', pr:'urgent', st:'wait', who:null },
+    { id:'٣', title:'صيانة وحدة التكييف المركزي', pr:'high', st:'sent', who:'مصطفى عبدالكريم' },
+    { id:'٤', title:'استبدال إنارة الممر الخارجي', pr:'med', st:'wait', who:null },
+    { id:'٥', title:'تسريب مياه في دورة المياه', pr:'high', st:'wait', who:null },
+    { id:'٦', title:'إصلاح باب المدخل الرئيسي', pr:'low', st:'done', who:'سعيد عبده' },
+  ];
+  function _badge(c,l){ return `<span class="badge ${c}"><span class="d"></span>${l}</span>`; }
+  function actionBtn(r){
+    if(r.st==='wait') return `<button class="btn btn-gold mini" onclick="event.stopPropagation();openMonitor('${r.id}')"><span class="bs"></span> إرسال للمراقب</button>`;
+    return `<a class="btn btn-ghost mini" href="report-details.html" onclick="event.stopPropagation()">عرض</a>`;
+  }
+  function render(list){
+    document.getElementById('tbody').innerHTML = list.map(r=>`
+      <tr onclick="window.location.href='report-details.html'">
+        <td class="id-cell">#${r.id}</td>
+        <td class="cell-strong">${r.title}</td>
+        <td>${_badge(PR[r.pr][0],PR[r.pr][1])}</td>
+        <td>${_badge(ST[r.st][0],ST[r.st][1])}</td>
+        <td>${r.who?`<div class="who-cell"><span class="avatar g3">${_initials(r.who)}</span>${r.who}</div>`:'<span style="color:var(--text-3)">—</span>'}</td>
+        <td>${actionBtn(r)}</td>
+      </tr>`).join('');
+    document.querySelectorAll('.btn-gold .bs').forEach(s=> s.innerHTML=icon('send'));
+  }
+  render(rows);
+
+  document.querySelectorAll('#chips .chip').forEach(c=> c.addEventListener('click', ()=>{
+    document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+    const st=c.dataset.st; render(st==='all'?rows:rows.filter(r=>r.st===st));
+  }));
+  document.getElementById('tableSearch').addEventListener('input', e=>{
+    const q=e.target.value.trim(); render(rows.filter(r=>(r.id+r.title).includes(q)));
+  });
+  let asc={};
+  document.querySelectorAll('th[data-sort]').forEach(th=>{ th.style.cursor='pointer'; th.addEventListener('click', ()=>{
+    const k=th.dataset.sort; asc[k]=!asc[k];
+    render([...rows].sort((a,b)=>String(a[k]||'').localeCompare(String(b[k]||''),'ar')*(asc[k]?1:-1)));
+  });});
+  document.getElementById('filterBtn').addEventListener('click', ()=> openModal('filterModal'));
+
+  // monitor modal
+  let selMon=null, curRef=null;
+  function buildMonList(filter=''){
+    document.getElementById('monList').innerHTML = MONITORS.filter(n=>n.includes(filter)).map(n=>`
+      <div class="mon ${selMon===n?'sel':''}" onclick="pickMon('${n}')">
+        <span class="avatar g3">${_initials(n)}</span><b>${n}</b><span class="rc"></span>
+      </div>`).join('');
+  }
+  window.openMonitor=(ref)=>{ curRef=ref; selMon=null; document.getElementById('modalRef').textContent='#'+ref; document.getElementById('monSearch').value=''; buildMonList(); openModal('monitorModal'); };
+  window.pickMon=(n)=>{ selMon=n; buildMonList(document.getElementById('monSearch').value.trim()); };
+  document.getElementById('monSearch').addEventListener('input', e=> buildMonList(e.target.value.trim()));
+  window.confirmSend=()=>{ if(!selMon){ toast('اختر مراقباً أولاً'); return; } closeModal('monitorModal'); toast('تم إرسال البلاغ #'+curRef+' إلى '+selMon); };
+</script>
+<script>
+(async () => {
+  // Prepend so page-supplied @page / break rules (deck-stage's margin:0,
+  // author CSS) keep source-order precedence over the baseline.
+  const baseCss = document.createElement('style');
+  baseCss.textContent = "@media print {\n  @page { margin: 0.5cm; }\n  html, body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }\n  section, article, figure, table { break-inside: avoid; }\n  *, *::before, *::after {\n    animation-delay: -99s !important; animation-duration: .001s !important;\n    animation-iteration-count: 1 !important; animation-fill-mode: both !important;\n    animation-play-state: running !important; transition-duration: 0s !important;\n  }\n}";
+  document.head.prepend(baseCss);
+  if (document.readyState === 'loading') {
+    await new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true }));
+  }
+  let ds = document.querySelector('deck-stage');
+  // whenDefined never resolves when nothing registers the element, so only
+  // await it when a <deck-stage> tag exists (and race a timeout regardless).
+  if (ds && !customElements.get('deck-stage')) {
+    try {
+      await Promise.race([
+        customElements.whenDefined('deck-stage'),
+        new Promise((r) => setTimeout(r, 3000)),
+      ]);
+    } catch (e) {}
+    ds = document.querySelector('deck-stage');
+  }
+  // dc-runtime assigns window.DCLogic at init and mounts into #dc-root on
+  // DOMContentLoaded; settle on that subtree so React has rendered before
+  // print(). Non-DC pages fall through to weighing body.
+  const isDc = !ds && 'DCLogic' in window;
+  const settleRoot = ds || (isDc ? document.getElementById('dc-root') : null) || document.body;
+  if (settleRoot) {
+    // Weigh only content children — skip script/style/template so inline
+    // Babel/CSS doesn't register as stable "content" before the framework
+    // has mounted anything.
+    const MEDIA = 'img,svg,canvas,video,picture,iframe,embed,object';
+    const weigh = () => {
+      let text = 0, media = 0;
+      for (const c of settleRoot.children) {
+        const t = c.tagName;
+        if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEMPLATE') continue;
+        text += (c.textContent || '').trim().length;
+        media += c.querySelectorAll(MEDIA).length + (c.matches(MEDIA) ? 1 : 0);
+      }
+      return text + media * 100;
+    };
+    // "Non-zero and stable" alone is not sufficient to mean rendered: generic
+    // body can carry a static shell while async main content is pending, and
+    // #dc-root can carry the root DC's static text while child refs are still
+    // .sc-placeholder boxes. Gate generic on readyState 'complete', and never
+    // accept stability while a dc-runtime placeholder is present.
+    const isGeneric = settleRoot === document.body;
+    const deadline = Date.now() + 15000;
+    let last = -1, stable = 0;
+    while (Date.now() < deadline) {
+      const n = weigh();
+      const ready =
+        (!isGeneric || document.readyState === 'complete') &&
+        !settleRoot.querySelector('.sc-placeholder');
+      if (n > 0 && n === last && ready) { if (++stable >= 2) break; } else { stable = 0; }
+      last = n;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+  try { await document.fonts.ready; } catch (e) {}
+  // Jump every animation to its end state so print() never captures a slide
+  // mid-entrance. Ordering matters: the 0s-transition style must be live
+  // BEFORE data-deck-active is set so attribute-keyed transitions don't
+  // start a (now-0s) run from the pre-active base.
+  const st = document.createElement('style');
+  st.textContent = '*,*::before,*::after{animation-delay:-99s !important;animation-duration:.001s !important;animation-iteration-count:1 !important;animation-fill-mode:both !important;animation-play-state:running !important;transition-duration:0s !important}';
+  document.head.appendChild(st);
+  for (const d of document.querySelectorAll('deck-stage')) {
+    for (const c of d.children) {
+      const t = c.tagName;
+      if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEMPLATE') continue;
+      c.setAttribute('data-deck-active', '');
+    }
+  }
+  try {
+    const sweep = () => {
+      for (const a of document.getAnimations()) {
+        try { a.finish(); } catch (e) {
+          try { a.currentTime = (a.effect && a.effect.getComputedTiming().duration) || 0; a.pause(); } catch (e2) {}
+        }
+      }
+    };
+    sweep();
+    await new Promise((r) => requestAnimationFrame(r));
+    sweep();
+    await new Promise((r) => requestAnimationFrame(r));
+  } catch (e) {}
+  setTimeout(() => { try { window.print(); } catch (e) {} }, 200);
+})();
+</script>
+</body>
+</html>
