@@ -280,5 +280,10 @@ function seed() {
   console.log(`  بريد الإشعارات الموحّد: ${DEMO_EMAIL}\n`);
 }
 
-seed();
-process.exit(0);
+module.exports = seed;
+
+/* يُشغَّل مباشرةً عبر `npm run seed` فقط — وليس عند الاستيراد من الخادم */
+if (require.main === module) {
+  seed();
+  process.exit(0);
+}

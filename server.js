@@ -16,6 +16,9 @@ const { addHistory, notifyUser } = require('./src/lib/notify');
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
+/* ضروري خلف بروكسي مثل Railway/Render/Heroku حتى تعمل الكوكي الآمنة (HTTPS) بشكل صحيح */
+app.set('trust proxy', 1);
+
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -76,8 +79,28 @@ function runAutoClose() {
   }
 }
 
+/* ============================================================
+   تعبئة تلقائية للبيانات عند أول تشغيل إذا كانت قاعدة البيانات فارغة
+   (مهم على الاستضافات المؤقتة مثل Railway حيث لا تُرفع قاعدة البيانات مع الكود)
+   ============================================================ */
+function ensureSeeded() {
+  try {
+    const { c } = db.prepare('SELECT COUNT(*) AS c FROM users').get();
+    if (c === 0) {
+      console.log('[seed] قاعدة البيانات فارغة — يتم الآن تعبئة البيانات الافتراضية تلقائياً…');
+      require('./src/seed')();
+    } else {
+      console.log(`[seed] قاعدة البيانات جاهزة (${c} مستخدماً).`);
+    }
+  } catch (e) {
+    console.error('[seed] تعذّرت التعبئة التلقائية:', e.message);
+  }
+}
+
+ensureSeeded();
+
 app.listen(PORT, () => {
-  console.log(`\n  بوابة الصيانة والنظافة تعمل على:  http://localhost:${PORT}\n`);
+  console.log(`\n  بوابة الصيانة والنظافة تعمل على المنفذ:  ${PORT}\n`);
   runAutoClose();
   setInterval(runAutoClose, 15 * 60 * 1000); // كل ١٥ دقيقة
 });
