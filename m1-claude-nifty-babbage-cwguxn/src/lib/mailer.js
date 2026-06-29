@@ -26,20 +26,38 @@ function getTransporter() {
   return transporter;
 }
 
-/* قالب HTML موحّد للبريد بالعربية وRTL */
+/* تهريب الرموز الخاصة داخل قيم الجدول */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+/* جدول تفاصيل موحّد (تسمية يمين مظلّلة + قيمة) — يتجاهل الصفوف الفارغة */
+function detailsTable(rows) {
+  const trs = (rows || [])
+    .filter(([, v]) => v != null && String(v).trim() !== '')
+    .map(([k, v]) => `<tr>
+        <td style="background:#F3F4F6;font-weight:700;color:#111827;padding:11px 16px;border:1px solid #E5E7EB;width:38%;text-align:right;white-space:nowrap">${esc(k)}</td>
+        <td style="padding:11px 16px;border:1px solid #E5E7EB;color:#374151;text-align:right">${esc(v)}</td>
+      </tr>`).join('');
+  if (!trs) return '';
+  return `<table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">${trs}</table>`;
+}
+
+/* زر إجراء موحّد */
+function actionButton(label, href) {
+  if (!href) return '';
+  return `<p style="margin:20px 0 4px"><a href="${esc(href)}" style="display:inline-block;background:#006C35;color:#fff;text-decoration:none;padding:11px 24px;border-radius:10px;font-weight:700;font-size:14px">${esc(label)}</a></p>`;
+}
+
+/* قالب HTML موحّد للبريد بالعربية وRTL — ترويسة خضراء + محتوى منظّم */
 function wrapHtml(title, bodyHtml) {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"></head>
-  <body style="margin:0;background:#F8FAFC;font-family:Tajawal,Arial,sans-serif;color:#111827">
-    <div style="max-width:560px;margin:24px auto;background:#fff;border:1px solid #E5E7EB;border-radius:16px;overflow:hidden">
-      <div style="height:5px;background:linear-gradient(90deg,#006C35,#2E8B57,#C9A227)"></div>
-      <div style="padding:26px 30px">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
-          <div style="width:40px;height:40px;border-radius:11px;background:#006C35;color:#fff;display:inline-block;text-align:center;line-height:40px;font-weight:800">ص</div>
-          <div style="font-weight:800;font-size:17px">بوابة الصيانة والنظافة</div>
-        </div>
-        <h2 style="font-size:19px;font-weight:800;margin:0 0 12px">${title}</h2>
-        <div style="font-size:14.5px;line-height:1.9;color:#374151">${bodyHtml}</div>
+  <body style="margin:0;background:#F1F4F8;font-family:Tajawal,Arial,sans-serif;color:#111827">
+    <div style="max-width:600px;margin:24px auto;background:#fff;border:1px solid #E5E7EB;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)">
+      <div style="background:#0B5C2E;padding:22px 30px">
+        <div style="color:#ffffff;font-weight:800;font-size:20px;line-height:1.4">${title}</div>
       </div>
+      <div style="padding:26px 30px;font-size:14.5px;line-height:1.9;color:#374151">${bodyHtml}</div>
       <div style="padding:16px 30px;background:#F8FAFC;border-top:1px solid #E5E7EB;font-size:12px;color:#6B7280">
         هذه رسالة آلية من بوابة الصيانة والنظافة — يُرجى عدم الرد عليها.
       </div>
@@ -71,4 +89,4 @@ async function sendMail({ to, subject, title, html, text }) {
   }
 }
 
-module.exports = { sendMail, wrapHtml };
+module.exports = { sendMail, wrapHtml, detailsTable, actionButton, esc };

@@ -3,24 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>أمر عمل خدمة · بوابة الصيانة والنظافة</title>
+<title>طلب خدمة · بوابة الصيانة والنظافة</title>
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/components.css">
 <link rel="stylesheet" href="assets/screens.css">
 </head>
 <body>
-<div class="portal" data-screen-label="أمر عمل خدمة">
+<div class="portal" data-screen-label="طلب خدمة">
   <header class="kiosk-bar">
     <div class="kb-brand">
       <span class="kb-mark" id="kbMark"></span>
-      <span class="kb-text"><b>الصيانة والنظافة</b><span>أمر عمل خدمة</span></span>
+      <span class="kb-text"><b>الصيانة والنظافة</b><span>طلب خدمة</span></span>
     </div>
   </header>
 
   <main class="portal-body">
     <div class="portal-hero fx">
       <div>
-        <h1>أمر عمل خدمة</h1>
+        <h1>طلب خدمة</h1>
         <p>اطلب خدمة تشغيلية أو لوجستية وسنوجّهها للفريق المختص لتنفيذها.</p>
       </div>
     </div>
@@ -55,7 +55,7 @@
         <label class="choice-row sel">
           <span class="c-ico" id="ch2"></span>
           <span class="c-txt">
-            <b>أمر عمل خدمة</b>
+            <b>طلب خدمة</b>
             <span>يغطي طلبات الخدمة غير المتعلقة بالصيانة، مثل نقل الأثاث أو تغيير ترتيب المساحات أو تقديم خدمات الدعم للفعاليات.</span>
           </span>
           <span class="c-radio"></span>
@@ -70,6 +70,14 @@
         <div class="field"><label>اسم مقدّم الطلب <span class="req">*</span></label><input class="input" id="reporterName" placeholder="اكتب اسمك" required></div>
         <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label>
           <div class="input-wrap has-lead"><span class="lead" id="mIco"></span><input class="input" id="reporterEmail" type="email" placeholder="example@org.sa" dir="ltr" style="text-align:right" required></div>
+        </div>
+
+        <div class="field"><label>رقم الجوال <span class="hint" style="display:inline">(اختياري)</span></label>
+          <input class="input" id="reporterPhone" type="tel" inputmode="numeric" placeholder="05XXXXXXXX" dir="ltr" style="text-align:right">
+        </div>
+        <div class="field"><label>رقم التحويلة <span class="hint" style="display:inline">(اختياري)</span></label>
+          <input class="input" id="reporterExt" inputmode="numeric" placeholder="012564…" dir="ltr" style="text-align:right">
+          <span id="extErr" style="display:none;font-size:12.5px;color:var(--st-rejected);font-weight:700;margin-top:6px">يجب أن يبدأ رقم التحويلة بـ 012564</span>
         </div>
 
         <div class="field"><label>الوكالة <span class="req">*</span></label>
@@ -190,6 +198,13 @@
     fd.append('type', 'service');
     fd.append('reporter_name', document.getElementById('reporterName').value.trim());
     fd.append('reporter_email', document.getElementById('reporterEmail').value.trim());
+    const phone = document.getElementById('reporterPhone').value.trim();
+    const ext = document.getElementById('reporterExt').value.trim();
+    const extErr = document.getElementById('extErr');
+    if(ext && !/^012564\d*$/.test(ext)){ extErr.style.display='block'; toast('رقم التحويلة يجب أن يبدأ بـ 012564'); return; }
+    extErr.style.display='none';
+    fd.append('reporter_phone', phone);
+    fd.append('reporter_ext', ext);
     fd.append('agency', document.getElementById('agency').value || '');
     const deptOtherInp = document.querySelector('#departmentOther input');
     const dept = (document.getElementById('departmentOther').style.display !== 'none' && deptOtherInp)
@@ -206,7 +221,7 @@
     Array.from(fileInput.files).forEach(f=> fd.append('files', f));
     try {
       const res = await api('/public/reports', { method:'POST', body: fd });
-      window.location.href = 'request-success.html?id=' + res.id + '&type=أمر عمل خدمة';
+      window.location.href = 'request-success.html?id=' + res.id + '&n=' + res.type_seq + '&type=طلب خدمة';
     } catch(err){ toast(err.message); }
   });
 </script>

@@ -22,7 +22,7 @@
       <!-- incoming requests table -->
       <section class="card fx">
         <div class="card-head">
-          <div><h3>الطلبات الواردة</h3><span class="sub">اضغط على الطلب لعرض أمر العمل وإدخال بيانات الشراء</span></div>
+          <div><h3>الطلبات الواردة</h3><span class="sub">اضغط على الطلب لتنزيل طلب الشراء وإدخال بيانات الشراء</span></div>
         </div>
         <div class="table-wrap">
           <table class="tbl">
@@ -45,15 +45,13 @@
       <h3 style="font-size:19px;font-weight:800;margin-bottom:3px">تفاصيل الطلب <span class="num" id="oRef" style="color:var(--primary)">#١</span></h3>
       <p style="color:var(--text-2);font-size:13px;margin-bottom:18px" id="oSub">مدير المشروع: م. عبدالحميد النحاس</p>
 
-      <!-- PDF work order (embedded preview + download) -->
+      <!-- نموذج طلب الشراء — استعراض أو تحميل/طباعة في صفحة منفصلة -->
       <div class="pdf-head">
-        <div class="pdf-info"><b>أمر العمل (PDF)</b><span>جميع بيانات الطلب والمواد المعتمدة مرفقة داخل الملف</span></div>
+        <div class="pdf-info"><b>طلب الشراء</b><span>نموذج طلب الشراء مُعبّأ تلقائياً بالمواد المعتمدة</span></div>
         <div class="pdf-acts">
-          <button class="btn btn-ghost btn-sm" id="viewBtn"><span id="vwIco"></span> عرض</button>
-          <a class="btn btn-ghost btn-sm" id="dlLink" href="#" target="_blank"><span id="dlIco"></span> تحميل</a>
+          <a class="btn btn-primary btn-sm" id="dlLink" href="#" target="_blank"><span id="dlIco"></span> تحميل / طباعة</a>
         </div>
       </div>
-      <iframe class="pdf-frame" id="pdfFrame" src="" title="أمر العمل" style="display:none"></iframe>
 
       <!-- purchase data (editable) -->
       <div id="buyEdit">
@@ -125,17 +123,9 @@
 <script src="assets/app.js"></script>
 <script>
   document.getElementById('dlIco').innerHTML=icon('download');
-  document.getElementById('vwIco').innerHTML=icon('arrow');
   document.getElementById('imgIco').innerHTML=icon('paperclip');
   document.getElementById('roFileIco').innerHTML=icon('clipboard');
   document.getElementById('bd').innerHTML=icon('check2');
-  // عرض toggles the embedded PDF preview
-  document.getElementById('viewBtn').addEventListener('click', function(){
-    const f=document.getElementById('pdfFrame');
-    const show = f.style.display==='none';
-    f.style.display = show ? 'block' : 'none';
-    this.childNodes[this.childNodes.length-1].textContent = show ? ' إخفاء' : ' عرض';
-  });
 
   const ST = { purchasing:['b-buy','بانتظار الشراء'], purchased:['b-bought','تم شراء المواد'] };
   let ROWS = [];
@@ -173,10 +163,7 @@
     curId=id; const r=ROWS.find(x=>x.id===id); if(!r) return;
     document.getElementById('oRef').textContent='#'+toAr(r.id);
     document.getElementById('oSub').textContent= 'مدير المشروع: ' + (r.pm_name||'—');
-    const pdf = '/api/reports/'+r.id+'/pdf';
-    const frame = document.getElementById('pdfFrame');
-    frame.src = pdf; frame.style.display='none';
-    document.getElementById('viewBtn').childNodes[document.getElementById('viewBtn').childNodes.length-1].textContent=' عرض';
+    const pdf = 'purchase-order.html?id='+r.id;
     document.getElementById('dlLink').href = pdf;
     const bought = r.materials_status==='purchased';
     document.getElementById('buyEdit').style.display = bought ? 'none' : '';

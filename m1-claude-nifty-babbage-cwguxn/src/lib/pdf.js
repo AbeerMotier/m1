@@ -24,10 +24,10 @@ function toAr(n) {
 }
 
 const TYPE_LABEL = {
-  report: 'بلاغ',
-  service: 'أمر عمل خدمة',
-  sup: 'رصد من المشرف',
-  obs: 'رصد من المراقب',
+  report: 'تصحيحي - بلاغ',
+  service: 'طلب خدمة',
+  sup: 'تصحيحي - مشرف',
+  obs: 'تصحيحي - مراقب',
 };
 const PR_LABEL = { urgent: 'عاجلة', high: 'عالية', med: 'متوسطة', low: 'منخفضة' };
 const ST_LABEL = {

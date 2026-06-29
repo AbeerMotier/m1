@@ -16,8 +16,8 @@
     <div class="content" style="max-width:940px;margin-inline:auto;width:100%">
       <div class="page-head fx">
         <div>
-          <h1>اعتماد المواد</h1>
-          <p>طلب مواد للبلاغ رقم <b class="num" id="headRef" style="color:var(--primary)">—</b> · <span id="headTitle">—</span></p>
+          <h1 id="pageH1">اعتماد المواد</h1>
+          <p><span id="headLbl">طلب مواد للبلاغ رقم</span> <b class="num" id="headRef" style="color:var(--primary)">—</b> · <span id="headTitle">—</span></p>
         </div>
         <span id="headStatus"></span>
       </div>
@@ -36,14 +36,39 @@
         </div>
       </section>
 
-      <!-- المواد المطلوبة -->
-      <section class="card fx" style="margin-bottom:18px">
-        <div class="sec-h"><span id="iBox"></span> المواد المطلوبة <span class="num" id="matCount" style="color:var(--text-3);font-weight:700;font-size:13px;margin-inline-start:6px">—</span></div>
-        <div class="table-wrap">
+      <!-- المواد المطلوبة (تظهر في اعتماد المواد فقط) -->
+      <section class="card fx" style="margin-bottom:18px" id="matSection">
+        <div class="sec-h"><span id="iBox"></span> المواد المطلوبة <span class="num" id="matCount" style="color:var(--text-3);font-weight:700;font-size:13px;margin-inline-start:6px">—</span>
+          <button class="btn btn-ghost btn-sm" id="editReqBtn" style="margin-inline-start:auto;display:none">تعديل</button></div>
+        <div class="table-wrap" id="matTableWrap">
           <table class="tbl">
             <thead><tr><th>المادة</th><th>الكمية</th><th>الوحدة</th><th>الملاحظات</th></tr></thead>
             <tbody id="matBody"></tbody>
           </table>
+        </div>
+        <div id="reqEdit" style="display:none;padding:16px 22px">
+          <div class="mx-head"><div>اسم المادة</div><div>الكمية</div><div>الوحدة</div><div></div></div>
+          <div class="mx-editor" id="reqEditor"></div>
+          <button type="button" class="mx-add" id="reqAdd" style="margin-top:10px"><span>إضافة مادة</span></button>
+          <div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-primary" id="reqSave">حفظ التعديلات</button><button class="btn btn-ghost" id="reqCancel">إلغاء</button></div>
+        </div>
+      </section>
+
+      <!-- المواد المركّبة (تظهر في اعتماد الانتهاء) -->
+      <section class="card fx" style="margin-bottom:18px;display:none" id="instSection">
+        <div class="sec-h"><span id="iBox2"></span> المواد المركّبة <span class="num" id="instCount" style="color:var(--text-3);font-weight:700;font-size:13px;margin-inline-start:6px">—</span>
+          <button class="btn btn-ghost btn-sm" id="editInstBtn" style="margin-inline-start:auto;display:none">تعديل</button></div>
+        <div class="table-wrap" id="instTableWrap">
+          <table class="tbl">
+            <thead><tr><th>المادة</th><th>الكمية</th><th>الوحدة</th><th>الملاحظات</th></tr></thead>
+            <tbody id="instBody"></tbody>
+          </table>
+        </div>
+        <div id="instEdit" style="display:none;padding:16px 22px">
+          <div class="mx-head"><div>اسم المادة</div><div>الكمية</div><div>الوحدة</div><div></div></div>
+          <div class="mx-editor" id="instEditor"></div>
+          <button type="button" class="mx-add" id="instAdd" style="margin-top:10px"><span>إضافة مادة</span></button>
+          <div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-primary" id="instSave">حفظ التعديلات</button><button class="btn btn-ghost" id="instCancel">إلغاء</button></div>
         </div>
       </section>
 
@@ -54,6 +79,16 @@
           <div><b style="font-size:16px;font-weight:800;display:block" id="decTitle">قرار الاعتماد</b><span style="font-size:12.5px;color:var(--text-2)" id="decSub">—</span></div>
         </div>
         <div class="card-pad" id="decBody">
+          <!-- لوحة توقيع المعتمِد (اعتماد الانتهاء فقط) -->
+          <div id="sigWrap" style="margin-bottom:14px;display:none">
+            <label style="font-size:13px;font-weight:700;display:block;margin-bottom:8px">توقيعك <span class="req">*</span> — ارسم بالأسفل أو ارفع صورة التوقيع</label>
+            <div class="sigpad-wrap"><canvas id="sigCanvas" width="640" height="150"></canvas></div>
+            <div class="sigpad-tools">
+              <button type="button" class="btn btn-ghost btn-sm" id="sigClear">مسح</button>
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer">رفع صورة<input type="file" id="sigUpload" accept="image/*" style="display:none"></label>
+              <span style="font-size:12px;color:var(--text-3)">يُحفظ التوقيع مرة واحدة ولا يمكن تعديله بعد الاعتماد</span>
+            </div>
+          </div>
           <div class="field" id="noteWrap" style="margin-bottom:8px;display:none">
             <label>ملاحظة الرفض <span class="req">*</span></label>
             <textarea class="textarea" id="decNote" style="min-height:76px" placeholder="أضف سبب الرفض…"></textarea>
@@ -62,6 +97,8 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
             <button class="btn btn-primary btn-lg" style="flex:1" id="approveBtn"><span id="ap"></span> موافقة</button>
             <button class="btn btn-danger btn-lg" id="rejectBtn"><span id="rj"></span> رفض</button>
+            <button class="btn btn-danger btn-lg" style="flex:1;display:none" id="confirmRejectBtn"><span id="cr"></span> تأكيد الرفض</button>
+            <button class="btn btn-ghost btn-lg" style="display:none" id="cancelRejectBtn">إلغاء الرفض</button>
           </div>
         </div>
       </section>
@@ -112,16 +149,20 @@
 <script>
   document.getElementById('iInfo').innerHTML=icon('ticket');
   document.getElementById('iBox').innerHTML=icon('box');
+  document.getElementById('iBox2').innerHTML=icon('box');
+  let APP_R = null, SIGPAD = null;
   document.getElementById('decIco').innerHTML=icon('check2');
   document.getElementById('logIco').innerHTML=icon('layers');
   document.getElementById('chev').innerHTML=icon('arrow');
   document.getElementById('chev').querySelector('svg').style.transform='rotate(-90deg)';
   document.getElementById('ap').innerHTML=icon('check2');
-  document.getElementById('rj').innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const xIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  document.getElementById('rj').innerHTML=xIcon;
+  document.getElementById('cr').innerHTML=xIcon;
 
-  const ROLE_LABELS = { tech:'الفني', observer:'المراقب', pm:'مدير المشروع', admin:'المشرف' };
+  const ROLE_LABELS = { tech:'الفني', engineer:'المهندس', observer:'المراقب', pm:'مدير المشروع', admin:'المشرف' };
   const DECISION = { submitted:['b-new','أرسل الطلب'], approved:['b-closed','موافق'], rejected:['b-rejected','مرفوض'] };
-  const FLOW_ICONS = { tech:'wrench', observer:'users', pm:'clipboard', admin:'check2' };
+  const FLOW_ICONS = { tech:'wrench', engineer:'wrench', observer:'users', pm:'clipboard', admin:'check2' };
 
   // approvals log toggle (hidden by default)
   const lt = document.getElementById('logToggle'), body = document.getElementById('logBody');
@@ -141,6 +182,18 @@
     document.getElementById('headTitle').textContent=`${r.type_label||''} — ${r.title||''}`;
     document.getElementById('headStatus').innerHTML=badge(STATUS,r.status);
 
+    // تكييف الصفحة حسب نوع الاعتماد: مواد أو انتهاء
+    const isCompletion = r.approval_kind === 'completion';
+    document.getElementById('pageH1').textContent = isCompletion ? 'اعتماد الانتهاء' : 'اعتماد المواد';
+    document.getElementById('headLbl').textContent = isCompletion ? 'اعتماد إنهاء البلاغ رقم' : 'طلب مواد للبلاغ رقم';
+    document.getElementById('matSection').style.display = isCompletion ? 'none' : '';
+    document.getElementById('instSection').style.display = isCompletion ? '' : 'none';
+    document.title = (isCompletion ? 'اعتماد الانتهاء' : 'اعتماد المواد') + ' · نظام إدارة البلاغات';
+    const crumbB = document.querySelector('.breadcrumb b'); if(crumbB) crumbB.textContent = isCompletion ? 'اعتماد الانتهاء' : 'اعتماد المواد';
+
+    // المهندس يعدّل المواد قبل اعتمادها فقط (وهو المعتمِد الحالي) — بعد الاعتماد يُقفل
+    const canEditMat = user.role==='engineer' && r.engineer_id===user.id && r.can_approve;
+
     document.getElementById('cId').textContent=toAr(r.id);
     document.getElementById('cType').textContent=r.type_label||'—';
     document.getElementById('cLoc').textContent=`${r.city||''} · ${r.building||''} · ${r.floor||''}`;
@@ -149,7 +202,7 @@
     document.getElementById('cPm').textContent=r.pm_name||'—';
     document.getElementById('cDesc').textContent=r.description||'—';
 
-    // materials table
+    // جدول المواد المطلوبة
     const mats = r.materials||[];
     let totalQty=0;
     document.getElementById('matBody').innerHTML = mats.map(m=>{
@@ -157,14 +210,25 @@
       return `<tr><td class="cell-strong">${m.name||''}</td><td class="num">${toAr(m.quantity)}</td><td>${m.unit||''}</td><td style="color:var(--text-2)">${m.note||'—'}</td></tr>`;
     }).join('') || `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-3)">لا توجد مواد</td></tr>`;
     document.getElementById('matCount').textContent=`(${toAr(mats.length)} أصناف · ${toAr(totalQty)} قطعة)`;
+    // المهندس يستطيع تعديل المواد المطلوبة قبل اعتمادها (في اعتماد المواد فقط)
+    document.getElementById('editReqBtn').style.display = (canEditMat && !isCompletion) ? '' : 'none';
+
+    // جدول المواد المركّبة
+    const inst = r.installed_materials||[];
+    document.getElementById('instBody').innerHTML = inst.map(m=>
+      `<tr><td class="cell-strong">${m.name||''}</td><td class="num">${toAr(m.quantity)}</td><td>${m.unit||''}</td><td style="color:var(--text-2)">${m.note||'—'}</td></tr>`
+    ).join('') || `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-3)">لا توجد مواد مركّبة</td></tr>`;
+    document.getElementById('instCount').textContent=`(${toAr(inst.length)} أصناف)`;
+    document.getElementById('editInstBtn').style.display = (canEditMat && isCompletion && inst.length) ? '' : 'none';
+    APP_R = r;
 
     // decision card
     const approverLabel = r.current_approver_label || (r.current_approver ? ROLE_LABELS[r.current_approver] : '');
-    document.getElementById('decTitle').textContent = 'قرار الاعتماد' + (approverLabel ? ' — '+approverLabel : '');
+    document.getElementById('decTitle').textContent = (isCompletion ? 'قرار اعتماد الانتهاء' : 'قرار الاعتماد') + (approverLabel ? ' — '+approverLabel : '');
     const decBody = document.getElementById('decBody');
     if(r.can_approve){
       document.getElementById('decSub').textContent = `${user.name} · المرحلة الحالية في سلسلة الاعتماد`;
-      wireDecision();
+      wireDecision(isCompletion);
     } else {
       const msg = r.status!=='pending'
         ? 'اكتمل الاعتماد'
@@ -173,8 +237,9 @@
       decBody.innerHTML = `<p style="color:var(--text-2);font-size:14px;font-weight:700;text-align:center;padding:8px 0">${msg}</p>`;
     }
 
-    // approvals log (materials kind), newest-first
-    const steps = (r.approvals||[]).filter(a=>a.kind==='materials').slice().reverse();
+    // سجل الاعتمادات حسب نوع الاعتماد الحالي (مواد/انتهاء)، الأحدث أولاً
+    const logKind = r.approval_kind || (isCompletion ? 'completion' : 'materials');
+    const steps = (r.approvals||[]).filter(a=>a.kind===logKind).slice().reverse();
     body.innerHTML = steps.map(a=>{
       const [bc,bl]=DECISION[a.decision]||['b-new',a.decision];
       const rl = ROLE_LABELS[a.role]||a.role||'';
@@ -190,36 +255,106 @@
     }).join('') || `<p style="color:var(--text-3);font-size:13px;text-align:center;padding:8px 0">لا يوجد سجل اعتمادات</p>`;
   }
 
-  function wireDecision(){
+  function wireDecision(isCompletion){
     const note = document.getElementById('decNote'), err = document.getElementById('noteErr'), noteWrap = document.getElementById('noteWrap');
-    document.getElementById('approveBtn').addEventListener('click', async ()=>{
-      err.classList.remove('show'); noteWrap.style.display='none';
+    const approveBtn = document.getElementById('approveBtn'), rejectBtn = document.getElementById('rejectBtn');
+    const confirmRejectBtn = document.getElementById('confirmRejectBtn'), cancelRejectBtn = document.getElementById('cancelRejectBtn');
+
+    // لوحة التوقيع — إجبارية لاعتماد الانتهاء
+    const sigWrap = document.getElementById('sigWrap');
+    sigWrap.style.display = isCompletion ? '' : 'none';
+    if(isCompletion){
+      SIGPAD = initSignaturePad(document.getElementById('sigCanvas'));
+      document.getElementById('sigClear').onclick = ()=> SIGPAD.clear();
+      document.getElementById('sigUpload').onchange = (e)=>{
+        const f=e.target.files[0]; if(!f) return;
+        const rd=new FileReader(); rd.onload=()=> SIGPAD.setImage(rd.result); rd.readAsDataURL(f);
+      };
+    }
+
+    // التبديل بين الحالتين بالإظهار/الإخفاء فقط — دون تعطيل أي زر
+    function setRejectMode(on){
+      approveBtn.style.display = on ? 'none' : '';   // الحالة 2: أخفِ «موافقة»
+      rejectBtn.style.display  = on ? 'none' : '';
+      confirmRejectBtn.style.display = on ? '' : 'none';
+      cancelRejectBtn.style.display  = on ? '' : 'none';
+      noteWrap.style.display = on ? '' : 'none';      // أظهِر/أخفِ ملاحظة الرفض
+      if(on){
+        note.focus();                                 // تركيز المؤشر في الملاحظة
+      } else {
+        note.value=''; err.classList.remove('show'); note.style.borderColor=''; // تفريغ الملاحظة عند الرجوع
+      }
+    }
+    setRejectMode(false); // الحالة 1 — الوضع الافتراضي
+
+    // الحالة 1: «موافقة» → تنفيذ الاعتماد (مع التوقيع لاعتماد الانتهاء)
+    approveBtn.onclick = async ()=>{
+      const body = {};
+      if(isCompletion){
+        if(!SIGPAD || SIGPAD.isEmpty()){ toast('التوقيع مطلوب لاعتماد الانتهاء'); document.getElementById('sigWrap').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+        body.signature = SIGPAD.toDataURL();
+      }
       try{
-        await api('/reports/'+REPORT_ID+'/approve',{method:'POST',body:{}});
-        toast('تم اعتماد طلب المواد');
+        await api('/reports/'+REPORT_ID+'/approve',{method:'POST',body});
+        toast(isCompletion ? 'تم اعتماد الانتهاء وتسجيل توقيعك' : 'تم اعتماد طلب المواد');
         setTimeout(()=>{ window.location.href='report-details.html?id='+REPORT_ID; }, 600);
       }catch(e){ toast(e.message); }
-    });
-    document.getElementById('rejectBtn').addEventListener('click', async ()=>{
-      if(noteWrap.style.display==='none'){           // first click → reveal note field
-        noteWrap.style.display=''; note.focus();
-        toast('أضف سبب الرفض ثم اضغط رفض مرة أخرى');
+    };
+
+    // الحالة 1: «رفض» → الدخول إلى وضع الرفض
+    rejectBtn.onclick = ()=> setRejectMode(true);
+
+    // الحالة 2: «إلغاء الرفض» → الرجوع للوضع الافتراضي
+    cancelRejectBtn.onclick = ()=> setRejectMode(false);
+
+    // الحالة 2: «تأكيد الرفض» → تحقّق من الملاحظة ثم نفّذ الرفض
+    confirmRejectBtn.onclick = async ()=>{
+      if(!note.value.trim()){                         // ملاحظة فارغة → تنبيه ولا ترسل
+        err.classList.add('show'); note.style.borderColor='var(--st-rejected)'; note.focus();
+        toast('يجب إدخال سبب الرفض');
         return;
-      }
-      if(!note.value.trim()){                         // note still empty → block
-        err.classList.add('show'); note.style.borderColor='var(--st-rejected)'; note.focus(); return;
       }
       err.classList.remove('show'); note.style.borderColor='';
       try{
-        await api('/reports/'+REPORT_ID+'/reject',{method:'POST',body:{note:note.value.trim()}});
-        toast('تم رفض الطلب');
+        const res = await api('/reports/'+REPORT_ID+'/reject',{method:'POST',body:{note:note.value.trim()}});
+        toast((res && res.report && res.report.status_label) ? res.report.status_label : 'تم إرجاع الطلب');
         setTimeout(()=>{ window.location.href='report-details.html?id='+REPORT_ID; }, 600);
       }catch(e){ toast(e.message); }
-    });
+    };
+
     note.addEventListener('input', ()=>{ if(note.value.trim()){ err.classList.remove('show'); note.style.borderColor=''; } });
   }
 
+  // ===== تعديل المواد (المطلوبة / المركّبة) =====
+  function setupEditor(kind){
+    const ed = document.getElementById(kind==='inst'?'instEditor':'reqEditor');
+    const wrap = document.getElementById(kind==='inst'?'instEdit':'reqEdit');
+    const table = document.getElementById(kind==='inst'?'instTableWrap':'matTableWrap');
+    const btn = document.getElementById(kind==='inst'?'editInstBtn':'editReqBtn');
+    const add = document.getElementById(kind==='inst'?'instAdd':'reqAdd');
+    const save = document.getElementById(kind==='inst'?'instSave':'reqSave');
+    const cancel = document.getElementById(kind==='inst'?'instCancel':'reqCancel');
+    const path = kind==='inst' ? 'installed' : 'materials';
+    add.innerHTML = icon('plus') + '<span>إضافة مادة</span>';
+    btn.onclick = ()=>{
+      const src = kind==='inst' ? (APP_R.installed_materials||[]) : (APP_R.materials||[]);
+      matEditorInit(ed, src.length?src:null);
+      wrap.style.display=''; table.style.display='none'; btn.style.display='none';
+    };
+    cancel.onclick = ()=>{ wrap.style.display='none'; table.style.display=''; btn.style.display=''; };
+    add.onclick = ()=> matEditorAddRow(ed);
+    save.onclick = async ()=>{
+      const items = matEditorCollect(ed);
+      if(!items.length){ toast('أبقِ صنفاً واحداً على الأقل'); return; }
+      try{ await api('/reports/'+REPORT_ID+'/'+path,{method:'PUT',body:{items}}); toast('تم حفظ التعديلات');
+        const r=await api('/reports/'+REPORT_ID); render(r, CURRENT_USER); }
+      catch(e){ toast(e.message); }
+    };
+  }
+
+  // ملاحظة: CURRENT_USER معرّف عمومياً في app.js — لا نعيد تعريفه هنا (تعريفان بـ let يسبّبان خطأً يوقف الصفحة)
   boot({ role:'auto', active:'approval', breadcrumb:['اعتماد المواد'] }, async (user)=>{
+    setupEditor('req'); setupEditor('inst');
     const id=qp('id');
     const r=await api('/reports/'+id);
     render(r, user);

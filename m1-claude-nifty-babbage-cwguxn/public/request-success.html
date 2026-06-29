@@ -41,7 +41,7 @@
 وسيتم إشعارك عند إغلاق الطلب .</p>
 
     <div class="req-no">
-      <span>رقم الطلب</span>
+      <span>رقم البلاغ</span>
       <b class="num" id="reqNo">#</b>
     </div>
 
@@ -55,10 +55,11 @@
 
   const id = qp('id');
   const type = qp('type');
+  const repNo = qp('n'); // رقم البلاغ (تسلسل النوع)
 
-  document.getElementById('reqNo').textContent = '#' + (id ? toAr(id) : '');
+  document.getElementById('reqNo').textContent = '#' + toAr(repNo || id || '');
 
-  const TYPE_LABELS = { report:'بلاغ', service:'أمر عمل خدمة', sup:'رصد من مشرف', obs:'رصد من مراقب' };
+  const TYPE_LABELS = { report:'تصحيحي - بلاغ', service:'طلب خدمة', sup:'تصحيحي - مشرف', obs:'تصحيحي - مراقب' };
   if(type && TYPE_LABELS[type]){
     document.querySelector('.succ-card h1').textContent = 'تم تسجيل ' + TYPE_LABELS[type] + ' بنجاح';
   }

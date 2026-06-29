@@ -13,7 +13,7 @@ const adminOnly = requireRole('admin');
 
 const ROLE_LABEL = {
   admin: 'المشرف', pm: 'مدير المشروع', observer: 'المراقب',
-  tech: 'الفني', procure: 'مندوب المشتريات',
+  engineer: 'مهندس', tech: 'الفني', procure: 'مندوب المشتريات',
 };
 
 function publicUser(u) {

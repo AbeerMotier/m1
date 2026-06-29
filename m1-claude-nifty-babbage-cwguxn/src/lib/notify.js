@@ -4,7 +4,44 @@
 'use strict';
 
 const db = require('../db');
-const { sendMail } = require('./mailer');
+const wf = require('./workflow');
+const { sendMail, detailsTable, actionButton } = require('./mailer');
+
+/* تنسيق تاريخ مختصر للبريد */
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(String(iso).includes('T') ? iso : String(iso).replace(' ', 'T') + 'Z');
+  if (isNaN(d)) return String(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* صفوف تفاصيل البلاغ بالتسميات العربية (نفس ترتيب الرسالة الرسمية) */
+function reportRows(r) {
+  if (!r) return [];
+  const cat = [r.category, r.subcategory].filter(Boolean).join(' · ');
+  return [
+    ['رقم البلاغ', '#' + r.id],
+    ['نوع الطلب', wf.TYPE_LABEL[r.type] || r.type],
+    ['اسم المبلّغ', r.reporter_name],
+    ['المدينة', r.city],
+    ['الفرع', r.branch],
+    ['المبنى', r.building],
+    ['الدور', r.floor],
+    ['الإدارة', r.department || r.agency],
+    ['التصنيف', cat],
+    ['الأولوية', wf.PRIORITY_LABEL[r.priority] || r.priority],
+    ['الحالة', wf.STATUS_LABEL[r.status] || r.status],
+    ['التاريخ', fmtDate(r.created_at)],
+  ];
+}
+
+/* يبني جدول تفاصيل بلاغ من معرّفه */
+function reportTable(reportId) {
+  if (!reportId) return '';
+  const r = db.prepare('SELECT * FROM reports WHERE id = ?').get(reportId);
+  return r ? detailsTable(reportRows(r)) : '';
+}
 
 /* ---------- السجل التاريخي للبلاغ ---------- */
 function addHistory(reportId, { event, title, note = null, tone = 'green', icon = 'clock', actor = null }) {
@@ -35,11 +72,13 @@ function notifyUser(userId, { title, body = null, link = null, icon = 'bell', to
     const u = db.prepare('SELECT email, name FROM users WHERE id = ?').get(userId);
     if (u && u.email) {
       const fullLink = link ? `${process.env.APP_URL || ''}/${link}` : null;
+      const greeting = u.name ? `<p style="margin:0 0 10px">مرحباً ${u.name}،</p>` : '';
+      const table = reportTable(reportId); // جدول تفاصيل البلاغ تلقائياً عند توفّر المعرّف
       sendMail({
         to: u.email,
         subject: title,
         title,
-        html: `${body ? `<p>${body}</p>` : ''}${fullLink ? `<p style="margin-top:18px"><a href="${fullLink}" style="display:inline-block;background:#006C35;color:#fff;text-decoration:none;padding:11px 22px;border-radius:10px;font-weight:700">فتح في النظام</a></p>` : ''}`,
+        html: `${greeting}${body ? `<p style="margin:0 0 6px">${body}</p>` : ''}${table}${actionButton('فتح في النظام', fullLink)}`,
         text: `${title}\n${body || ''}\n${fullLink || ''}`,
       });
     }
@@ -67,4 +106,4 @@ async function emailReporter(email, payload) {
   return sendMail({ to: email, ...payload });
 }
 
-module.exports = { addHistory, notifyUser, notifyUsers, notifyRole, emailReporter };
+module.exports = { addHistory, notifyUser, notifyUsers, notifyRole, emailReporter, reportRows, reportTable, fmtDate };

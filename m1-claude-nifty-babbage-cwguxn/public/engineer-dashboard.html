@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المهندس · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="لوحة المهندس">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content">
+      <div class="page-head fx">
+        <div><h1>لوحة التحكم</h1><p>البلاغات المُسندة إليك — اعتماد القطع فنياً واعتماد الإصلاح</p></div>
+        <span class="badge b-pending" style="font-size:13px;padding:7px 14px"><span class="d"></span><span id="topNum">٠</span> بانتظار اعتمادك</span>
+      </div>
+
+      <!-- stats (single row) -->
+      <section class="stat-grid row4" style="margin-bottom:20px">
+        <div class="stat fx" style="--accent-bar:var(--st-pending);--ico-bg:var(--st-pending-bg);--ico-fg:var(--st-pending)">
+          <div class="ico" id="s1"></div><div class="label">بانتظار اعتمادك</div><div class="value num">٠</div><span class="trend up">تحتاج إجراءً</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--st-progress);--ico-bg:var(--st-progress-bg);--ico-fg:var(--st-progress)">
+          <div class="ico" id="s2"></div><div class="label">قيد التنفيذ</div><div class="value num">٠</div><span class="trend up">قيد المتابعة</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--pr-urgent);--ico-bg:var(--pr-urgent-bg);--ico-fg:var(--pr-urgent)">
+          <div class="ico" id="s3"></div><div class="label">أولوية عاجلة</div><div class="value num">٠</div><span class="trend up">أولوية قصوى</span>
+        </div>
+        <div class="stat fx" style="--accent-bar:var(--st-closed);--ico-bg:var(--st-closed-bg);--ico-fg:var(--st-closed)">
+          <div class="ico" id="s4"></div><div class="label">منجزة</div><div class="value num">٠</div><span class="trend up">مكتملة</span>
+        </div>
+      </section>
+
+      <!-- table -->
+      <section class="card fx">
+        <div class="card-head" style="flex-wrap:wrap">
+          <div><h3>البلاغات المُسندة</h3><span class="sub" id="resCount">يُعرض الكل</span></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div class="search-box" style="max-width:240px"><span id="se"></span><input id="tableSearch" placeholder="بحث في البلاغات…"></div>
+            <button class="btn btn-ghost btn-sm" id="filterBtn"><span id="fl"></span> فلترة</button>
+          </div>
+        </div>
+
+        <div style="display:none;gap:8px;padding:14px 22px 0;flex-wrap:wrap" id="chips">
+          <button class="chip on" data-st="all">الكل <b class="num"></b></button>
+          <button class="chip" data-st="mine">بانتظار اعتمادك <b class="num"></b></button>
+          <button class="chip" data-st="progress">قيد التنفيذ <b class="num"></b></button>
+          <button class="chip" data-st="pending">بانتظار الاعتماد <b class="num"></b></button>
+          <button class="chip" data-st="done">منجزة <b class="num"></b></button>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px">
+          <table class="tbl">
+            <thead><tr>
+              <th data-sort="id">رقم البلاغ</th><th data-sort="title">البلاغ</th><th data-sort="loc">الموقع</th>
+              <th data-sort="cat">التصنيف</th><th data-sort="pr">الأولوية</th><th data-sort="st">الحالة</th><th data-sort="tech">الفني</th><th>الإجراء</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stat-grid.row4 { grid-template-columns:repeat(4,1fr) }
+  @media (max-width:900px){ .stat-grid.row4 { grid-template-columns:repeat(2,1fr) } }
+  @media (max-width:520px){ .stat-grid.row4 { grid-template-columns:1fr } }
+  .chip { border:1px solid var(--border); background:var(--surface); color:var(--text-2); font-family:inherit; font-size:13px; font-weight:700; padding:7px 14px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:all .16s var(--ease) }
+  .chip b { color:var(--text-3); font-weight:800 } .chip:hover { border-color:var(--green-300); color:var(--text) }
+  .chip.on { background:var(--primary); border-color:var(--primary); color:#fff } .chip.on b { color:#fff; opacity:.85 }
+  .tech-cell { display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px }
+  .tech-cell .avatar { width:26px; height:26px; font-size:9px }
+  .act-pill { display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+    padding:6px 12px; border-radius:9px; border:1px solid; transition:all .15s var(--ease); white-space:nowrap; text-decoration:none }
+  .act-pill svg { width:14px; height:14px }
+  .act-appr { border-color:var(--primary); background:var(--primary-soft); color:var(--primary) }
+  .act-appr:hover { background:var(--primary); color:#fff }
+  .act-recv { border-color:var(--teal); background:var(--teal-soft); color:var(--teal) }
+  .act-recv:hover { background:var(--teal); color:#fff }
+  .b-buy { color:var(--gold-600); background:var(--gold-50) }
+  .b-bought { color:var(--teal); background:var(--teal-soft) }
+  .btn span svg { width:15px;height:15px }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('s1').innerHTML=icon('check2');
+  document.getElementById('s2').innerHTML=icon('wrench');
+  document.getElementById('s3').innerHTML=icon('bell');
+  document.getElementById('s4').innerHTML=icon('check2');
+  document.getElementById('se').innerHTML=icon('search');
+  document.getElementById('fl').innerHTML=icon('filter');
+
+  let ROWS = [];
+  let curFilter = 'all';
+
+  // هل البلاغ بانتظار اعتماد المهندس الآن؟
+  function isMine(r){ return r.status==='pending' && r.current_approver==='engineer'; }
+
+  function matchChip(r, key){
+    if(key==='all') return true;
+    if(key==='mine') return isMine(r);
+    if(key==='progress') return r.status==='progress';
+    if(key==='pending') return r.status==='pending';
+    if(key==='done') return r.status==='done' || r.status==='closed';
+    return true;
+  }
+
+  // البلاغ بانتظار استلام المهندس للقطع (بعد الشراء)؟
+  function awaitingReceive(r){ return r.materials_status==='purchased' && !r.parts_received; }
+
+  // حالة البلاغ كما تظهر للمهندس (تُفصّل نوع الاعتماد وحالة القطع)
+  function stCell(r){
+    if(r.flagged) return rejectStatusCell(r, 'ar');
+    if(r.status==='pending'){
+      if(r.approval_kind==='materials' || r.materials_status==='requested')
+        return `<span class="badge b-pending"><span class="d"></span>بانتظار اعتماد المواد</span>`;
+      return `<span class="badge b-pending"><span class="d"></span>بانتظار اعتماد الانتهاء</span>`;
+    }
+    if(awaitingReceive(r)) return `<span class="badge b-buy"><span class="d"></span>بانتظار استلام القطع</span>`;
+    if(r.materials_status==='purchased' && r.parts_received) return `<span class="badge b-bought"><span class="d"></span>تم استلام القطع</span>`;
+    return badge(STATUS, r.status);
+  }
+
+  function actionBtn(r){
+    if(isMine(r)){
+      const label = r.approval_kind==='materials' ? 'اعتماد القطع' : 'اعتماد الإصلاح';
+      return `<a class="act-pill act-appr" href="material-approval.html?id=${r.id}" onclick="event.stopPropagation()"><span class="ba"></span> ${label}</a>`;
+    }
+    if(awaitingReceive(r)){
+      return `<button class="act-pill act-recv" onclick="event.stopPropagation();receiveParts(${r.id})"><span class="bb"></span> استلام القطع</button>`;
+    }
+    return '<span style="color:var(--text-3)">—</span>';
+  }
+
+  window.receiveParts = async (id)=>{
+    try{ await api(`/reports/${id}/receive-parts`,{method:'POST'}); toast('تم تأكيد استلام القطع'); }
+    catch(e){ toast(e.message); }
+    await load(); refreshBadges();
+  };
+
+  function render(list){
+    document.getElementById('tbody').innerHTML = list.map(r=>`
+      <tr onclick="window.location.href='report-details.html?id=${r.id}'">
+        <td class="id-cell">#${toAr(r.id)}</td>
+        <td class="cell-strong">${r.title}</td>
+        <td style="color:var(--text-2);font-size:13px">${[r.city,r.building,r.floor].filter(Boolean).join(' · ')||'—'}</td>
+        <td>${r.category||'—'}</td>
+        <td>${badge(PRIORITY, r.priority)}</td>
+        <td>${stCell(r)}</td>
+        <td>${r.tech_name?`<div class="tech-cell"><span class="avatar g3">${initials(r.tech_name)}</span>${r.tech_name}</div>`:'<span style="color:var(--text-3)">—</span>'}</td>
+        <td>${actionBtn(r)}</td>
+      </tr>`).join('') || `<tr><td colspan="8" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد بلاغات مطابقة</td></tr>`;
+    document.querySelectorAll('.act-appr .ba').forEach(s=> s.innerHTML=icon('check2'));
+    document.querySelectorAll('.act-recv .bb').forEach(s=> s.innerHTML=icon('box'));
+  }
+
+  function applyView(){
+    const q = document.getElementById('tableSearch').value.trim();
+    let list = ROWS.filter(r=>matchChip(r,curFilter));
+    if(q) list = list.filter(r=>(String(r.id)+r.title+[r.city,r.building,r.floor].filter(Boolean).join(' ')).includes(q));
+    render(list);
+    document.getElementById('resCount').textContent = 'يُعرض ' + toAr(list.length) + ' من ' + toAr(ROWS.length);
+  }
+
+  async function load(){
+    ROWS = await api('/reports');
+    // ترتيب منطقي: ما يحتاج اعتمادي أولاً، ثم قيد التنفيذ، ثم المكتملة
+    const rank = r => (r.status==='done'||r.status==='closed') ? 2 : (isMine(r) ? 0 : 1);
+    ROWS.sort((a,b)=> (rank(a)-rank(b)) || (a.id-b.id));
+    applyView();
+  }
+
+  async function loadStats(){
+    try {
+      const s = await api('/stats/dashboard');
+      const vals = document.querySelectorAll('.stat .value');
+      const map = [s.awaiting_my_approval, s.by_status.progress, s.by_priority.urgent, s.by_status.done];
+      vals.forEach((el,i)=> el.textContent = toAr(map[i] ?? 0));
+      document.getElementById('topNum').textContent = toAr(s.awaiting_my_approval ?? 0);
+    } catch(e){}
+  }
+
+  document.querySelectorAll('#chips .chip').forEach(c=> c.addEventListener('click', ()=>{
+    document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+    curFilter = c.dataset.st; applyView();
+  }));
+  document.getElementById('tableSearch').addEventListener('input', applyView);
+  let asc={};
+  document.querySelectorAll('th[data-sort]').forEach(th=>{ th.style.cursor='pointer'; th.addEventListener('click', ()=>{
+    const map={id:'id',title:'title',loc:'building',cat:'category',pr:'priority',st:'status',tech:'tech_name'};
+    const k=map[th.dataset.sort]||th.dataset.sort; asc[k]=!asc[k];
+    ROWS=[...ROWS].sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'ar',{numeric:true})*(asc[k]?1:-1));
+    applyView();
+  });});
+  document.getElementById('filterBtn').addEventListener('click', ()=>{
+    const chips = document.getElementById('chips');
+    chips.style.display = (chips.style.display === 'none') ? 'flex' : 'none';
+  });
+
+  boot({ role:'engineer', active:'engineer', breadcrumb:['لوحة التحكم'] }, async ()=>{
+    await loadStats();
+    await load();
+  });
+</script>
+</body>
+</html>

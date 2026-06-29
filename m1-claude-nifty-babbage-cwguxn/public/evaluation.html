@@ -103,7 +103,7 @@
       if(!reason){ toast('يرجى ذكر السبب'); return; }
       try {
         await api(`/public/evaluation/${token}/reopen`, { method:'POST', body:{ reason } });
-        showDone('تم استلام طلبك', 'سيراجع المشرف طلب إعادة فتح البلاغ ويتخذ القرار المناسب.');
+        showDone('تم إعادة رفع البلاغ', 'سيراجع المشرف طلبك ويتخذ القرار المناسب، وستصلك نتيجة المراجعة على بريدك.');
       } catch(e){ toast(e.message); }
     });
   }

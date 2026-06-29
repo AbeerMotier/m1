@@ -16,22 +16,9 @@
     <div class="content">
       <div class="page-head fx">
         <div><h1>لوحة التحكم</h1><p>توزيع البلاغات الواردة على المراقبين ومتابعة سير العمل</p></div>
-        <span class="badge b-progress" style="font-size:13px;padding:7px 14px"><span class="d"></span>٣ طلبات بانتظار الإرسال</span>
+        
       </div>
 
-      <!-- project banner -->
-      <div class="proj fx">
-        <span class="proj-ico" id="pIco"></span>
-        <div class="proj-info">
-          <h2>وزارة — فرع الحمراء</h2>
-          <div class="proj-meta">
-            <span><span id="pm1"></span>مكة المكرمة</span>
-            <span><span id="pm2"></span>مبنى ٨ · الدور ٢</span>
-            <span><span id="pm3"></span>المقاول: أسوار البنا</span>
-            <span><span id="pm4"></span><span id="pmName">مدير المشروع: م. عبدالحميد النحاس</span></span>
-          </div>
-        </div>
-      </div>
 
       <!-- stats -->
       <section class="stat-grid row6" style="margin-bottom:20px">
@@ -67,22 +54,27 @@
             </div>
           </div>
 
-          <div style="display:flex;gap:8px;padding:14px 22px 0;flex-wrap:wrap" id="chips">
-            <button class="chip on" data-st="all">الكل <b class="num">١٤</b></button>
-            <button class="chip" data-st="wait">بانتظار الإرسال <b class="num">٣</b></button>
-            <button class="chip" data-st="sent">مُرسلة <b class="num">٢</b></button>
-            <button class="chip" data-st="pending">بانتظار الاعتماد <b class="num">٢</b></button>
-            <button class="chip" data-st="buying">بانتظار الشراء <b class="num">١</b></button>
-            <button class="chip" data-st="bought">تم الشراء <b class="num">١</b></button>
-            <button class="chip" data-st="progress">قيد التنفيذ <b class="num">٢</b></button>
-            <button class="chip" data-st="done">مكتملة <b class="num">٣</b></button>
+          <div style="display:none;gap:8px;padding:14px 22px 0;flex-wrap:wrap" id="chips">
+            <button class="chip on" data-st="all">الكل <b class="num"></b></button>
+            <button class="chip" data-st="need">بانتظار تعيين مراقب <b class="num"></b></button>
+            <button class="chip" data-st="progress">قيد التنفيذ <b class="num"></b></button>
+            <button class="chip" data-st="pending">بانتظار الاعتماد <b class="num"></b></button>
+            <button class="chip" data-st="done">منجزة <b class="num"></b></button>
           </div>
 
           <div class="table-wrap" style="margin-top:14px">
             <table class="tbl">
               <thead><tr>
-                <th data-sort="id">رقم</th><th data-sort="title">البلاغ</th>
-                <th data-sort="pr">الأولوية</th><th data-sort="st">الحالة</th><th data-sort="who">المراقب</th><th></th>
+                <th data-sort="id">رقم أمر العمل</th>
+                <th data-sort="n">رقم البلاغ</th>
+                <th data-sort="type">النوع</th>
+                <th data-sort="bld">المبنى</th>
+                <th data-sort="flr">الدور</th>
+                <th data-sort="cat">التصنيف الرئيسي</th>
+                <th data-sort="pr">الأولوية</th>
+                <th data-sort="st">الحالة</th>
+                <th data-sort="who">المراقب</th>
+                <th></th>
               </tr></thead>
               <tbody id="tbody"></tbody>
             </table>
@@ -92,6 +84,44 @@
     </div>
   </div>
 </div>
+
+<!-- quote upload modal (رصد أعمال تطوير) -->
+<div class="modal-overlay" id="quoteModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:6px">إرفاق عروض الأسعار</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:16px">الطلب <b id="quoteRef" style="color:var(--primary)">#—</b> · يمكنك رفع أكثر من ملف (PDF / صورة / Excel)</p>
+      <label class="quote-drop">
+        <span id="quoteIco"></span>
+        <b>اختر الملفات</b>
+        <input type="file" id="quoteFiles" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xls,.xlsx,image/*,application/pdf" style="display:none">
+      </label>
+      <div id="quoteNames" style="margin-top:12px;font-size:13px;font-weight:600;color:var(--primary);line-height:1.7"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" id="quoteConfirm"><span id="quoteSendIco"></span> إرسال للمشرف</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- reject reason modal (رصد أعمال تطوير) -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:10px">سبب رفض الأسعار</h3>
+      <div id="rejectReason" style="font-size:14px;font-weight:600;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;line-height:1.8"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" id="rejectReattach"><span id="reattachIco"></span> إرفاق عروض الأسعار</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- تم إلغاء تعيين المهندس يدوياً — المهندس يُعيَّن تلقائياً حسب التصنيف عند إنشاء البلاغ -->
 
 <!-- monitor picker modal -->
 <div class="modal-overlay" id="monitorModal">
@@ -118,12 +148,18 @@
       <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">فلترة</h3>
       <p style="color:var(--text-2);font-size:13.5px;margin-bottom:22px">ضيّق نتائج البلاغات</p>
       <div style="display:flex;flex-direction:column;gap:16px">
-        <div class="field"><label>الأولوية</label><select class="select"><option>كل الأولويات</option><option>عاجلة</option><option>عالية</option><option>متوسطة</option></select></div>
-        <div class="field"><label>الحالة</label><select class="select"><option>الكل</option><option>بانتظار الإرسال</option><option>مُرسلة</option><option>مكتملة</option></select></div>
+        <div class="field"><label>الأولوية</label>
+          <select class="select" id="fPrio">
+            <option value="all">كل الأولويات</option>
+            <option value="high">عالية</option>
+            <option value="med">متوسطة</option>
+            <option value="low">منخفضة</option>
+          </select>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-primary btn-block" onclick="closeModal(this);toast('تم تطبيق الفلترة')">تطبيق</button>
+      <button class="btn btn-primary btn-block" onclick="applyPrioFilter();closeModal(this);toast('تم تطبيق الفلترة')">تطبيق</button>
       <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
     </div>
   </div>
@@ -206,17 +242,26 @@
   .mon .rc { width:20px;height:20px;border-radius:50%;border:2px solid var(--border-2);flex:none;display:grid;place-items:center }
   .mon.sel .rc { border-color:var(--primary);background:var(--primary) }
   .mon.sel .rc::after { content:'';width:8px;height:8px;border-radius:50%;background:#fff }
+  .act-eng { border-color:var(--teal); background:var(--teal-soft); color:var(--teal) }
+  .act-eng:hover { background:var(--teal); color:#fff }
+  /* type badge (موحّد مع صفحة المشرف) */
+  .tb { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; padding:3px 10px; border-radius:8px; white-space:nowrap }
+  .tb::before { content:""; width:6px; height:6px; border-radius:2px; background:currentColor }
+  .tb-report { color:var(--green-600); background:var(--green-50) }
+  .tb-service { color:var(--teal); background:var(--teal-soft) }
+  .tb-sup { color:var(--gold-600); background:var(--gold-50) }
+  .tb-obs { color:var(--st-pending); background:var(--st-pending-bg) }
+  .tb-dev { color:var(--st-progress); background:var(--st-progress-bg) }
+  .quote-drop { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center;
+    border:2px dashed var(--border-2); border-radius:14px; padding:26px 16px; cursor:pointer; transition:all .2s var(--ease); color:var(--text-2); font-size:14px }
+  .quote-drop:hover { border-color:var(--green-300); background:var(--primary-soft); color:var(--primary) }
+  .quote-drop svg { width:30px; height:30px; color:var(--primary) }
 
   @media (max-width:1100px){ .pm-grid{ grid-template-columns:1fr } }
 </style>
 
 <script src="assets/app.js"></script>
 <script>
-  document.getElementById('pIco').innerHTML=icon('building');
-  document.getElementById('pm1').innerHTML=icon('pin');
-  document.getElementById('pm2').innerHTML=icon('layers');
-  document.getElementById('pm3').innerHTML=icon('wrench');
-  document.getElementById('pm4').innerHTML=icon('user');
   document.getElementById('s1').innerHTML=icon('send');
   document.getElementById('s2').innerHTML=icon('users');
   document.getElementById('s3').innerHTML=icon('box');
@@ -230,26 +275,50 @@
 
   let ROWS = [];
   let curFilter = 'all';
+  let curPrio = 'all';
 
   function statusKey(r){
-    if(r.status==='received' && !r.observer_id) return 'wait';
-    if(r.materials_status==='purchasing') return 'buying';
-    if(r.materials_status==='purchased') return 'bought';
-    if(r.materials_status==='approved') return 'approved';
-    if(r.status==='pending') return 'pending';
-    if(r.status==='done' || r.status==='closed') return 'done';
-    if(r.status==='progress') return 'progress';
-    if(r.observer_id) return 'sent';
-    return 'sent';
+    if(r.type==='dev'){
+      if(r.status==='done' || r.status==='closed') return 'done';
+      if(r.status==='price_pending' || r.status==='exec_pending') return 'pending';
+      return 'progress';
+    }
+    if(r.status==='done' || r.status==='closed') return 'done';   // منجزة
+    if(r.status==='pending') return 'pending';                    // بانتظار الاعتماد
+    if(!r.tech_id) return 'need';                                 // بانتظار تعيين فني
+    return 'progress';                                            // قيد التنفيذ
   }
   function matchChip(r, key){
     if(key==='all') return true;
     return statusKey(r)===key;
   }
 
+  // حالة البلاغ كما تظهر لمدير المشروع (تُفصّل نوع الاعتماد عند الانتظار)
+  function stCell(r){
+    if(r.flagged) return rejectStatusCell(r, 'ar');
+    if(r.status==='pending'){
+      if(r.approval_kind==='materials' || r.materials_status==='requested')
+        return `<span class="badge b-pending"><span class="d"></span>بانتظار اعتماد المواد</span>`;
+      return `<span class="badge b-pending"><span class="d"></span>بانتظار اعتماد الانتهاء</span>`;
+    }
+    return badge(STATUS, r.status);
+  }
+
   function actionBtn(r){
+    if(r.type==='dev'){
+      if(r.status==='price_rejected') return `<button class="act-pill act-appr" onclick="event.stopPropagation();openReject(${r.id})">${icon('eye')} عرض السبب</button>`;
+      if(r.status==='received') return `<button class="act-pill act-send" onclick="event.stopPropagation();openQuote(${r.id})">${icon('paperclip')} إرفاق عروض الأسعار</button>`;
+      if(r.status==='progress'){
+        if(r.pm_created) return `<button class="act-pill act-appr" onclick="event.stopPropagation();devComplete(${r.id})">${icon('check2')} تم التنفيذ</button>`;
+        return `<a class="act-pill act-send" href="report-details.html?id=${r.id}" onclick="event.stopPropagation()">${icon('wrench')} تحديث التنفيذ</a>`;
+      }
+      return '';
+    }
     if(r.status==='received' && !r.observer_id) return `<button class="act-pill act-send" onclick="event.stopPropagation();openMonitor(${r.id})"><span class="bs"></span> إرسال للمراقب</button>`;
-    if(r.status==='pending' && r.current_approver==='pm') return `<a class="act-pill act-appr" href="material-approval.html?id=${r.id}" onclick="event.stopPropagation()"><span class="ba"></span> اعتماد</a>`;
+    if(r.status==='pending' && r.current_approver==='pm'){
+      const label = r.approval_kind==='materials' ? 'اعتماد المواد' : 'اعتماد الانتهاء';
+      return `<a class="act-pill act-appr" href="material-approval.html?id=${r.id}" onclick="event.stopPropagation()"><span class="ba"></span> ${label}</a>`;
+    }
     if(r.materials_status==='approved') return `<button class="act-pill act-proc" onclick="event.stopPropagation();sendProcure(${r.id})"><span class="bp"></span> إرسال لمندوب المشتريات</button>`;
     return '';
   }
@@ -257,22 +326,29 @@
     document.getElementById('tbody').innerHTML = list.map(r=>`
       <tr onclick="window.location.href='report-details.html?id=${r.id}'">
         <td class="id-cell">#${toAr(r.id)}</td>
-        <td class="cell-strong">${r.title}</td>
+        <td class="num" style="color:var(--text-2);font-weight:700">${toAr(r.type_seq)}</td>
+        <td>${typeBadge(r.type)}</td>
+        <td class="cell-strong">${r.building||'—'}</td>
+        <td>${r.floor||'—'}</td>
+        <td>${r.category||'—'}</td>
         <td>${badge(PRIORITY, r.priority)}</td>
-        <td>${badge(STATUS, r.status)}</td>
+        <td>${stCell(r)}</td>
         <td>${r.observer_name?`<div class="who-cell"><span class="avatar g3">${initials(r.observer_name)}</span>${r.observer_name}</div>`:'<span style="color:var(--text-3)">—</span>'}</td>
         <td>${actionBtn(r)}</td>
-      </tr>`).join('') || `<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد طلبات مطابقة</td></tr>`;
+      </tr>`).join('') || `<tr><td colspan="10" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد طلبات مطابقة</td></tr>`;
     document.querySelectorAll('.bs').forEach(s=> s.innerHTML=icon('send'));
     document.querySelectorAll('.ba').forEach(s=> s.innerHTML=icon('check2'));
     document.querySelectorAll('.bp').forEach(s=> s.innerHTML=icon('send'));
+    document.querySelectorAll('.be').forEach(s=> s.innerHTML=icon('wrench'));
   }
   function applyView(){
     const q = document.getElementById('tableSearch').value.trim();
     let list = ROWS.filter(r=>matchChip(r,curFilter));
+    if(curPrio!=='all') list = list.filter(r=>r.priority===curPrio);
     if(q) list = list.filter(r=>(String(r.id)+r.title).includes(q));
     render(list);
   }
+  window.applyPrioFilter = ()=>{ curPrio = document.getElementById('fPrio').value; applyView(); };
   async function load(){
     ROWS = await api('/reports');
     applyView();
@@ -299,6 +375,45 @@
     await load(); refreshBadges();
   };
 
+  // ===== رصد أعمال تطوير: إرفاق عروض الأسعار (Popup داخل اللوحة) =====
+  window.openQuote = (id)=>{
+    document.getElementById('quoteIco').innerHTML = icon('paperclip');
+    document.getElementById('quoteSendIco').innerHTML = icon('send');
+    document.getElementById('quoteRef').textContent = '#'+toAr(id);
+    const inp = document.getElementById('quoteFiles');
+    const names = document.getElementById('quoteNames');
+    inp.value=''; names.textContent='';
+    inp.onchange = ()=>{ names.textContent = [...inp.files].map(f=>f.name).join('، '); };
+    openModal('quoteModal');
+    document.getElementById('quoteConfirm').onclick = async ()=>{
+      if(!inp.files.length){ toast('أرفق ملفاً واحداً على الأقل'); return; }
+      const fd = new FormData();
+      [...inp.files].forEach(f=> fd.append('files', f));
+      closeModal('quoteModal');
+      try{ await api(`/reports/${id}/quotes`, { method:'POST', body: fd }); toast('تم إرفاق عروض الأسعار وإرسالها للمشرف'); }
+      catch(e){ toast(e.message); }
+      await load(); refreshBadges();
+    };
+  };
+
+  // ===== رصد أعمال تطوير (من إنشاء مدير المشروع): «تم التنفيذ» → إغلاق فوري =====
+  window.devComplete = async (id)=>{
+    try{ await api(`/reports/${id}/dev-complete`,{method:'POST'}); toast('تم التنفيذ وإغلاق الطلب'); }
+    catch(e){ toast(e.message); }
+    await load(); refreshBadges();
+  };
+
+  // ===== عرض سبب رفض الأسعار + إعادة الإرفاق =====
+  window.openReject = async (id)=>{
+    let r;
+    try{ r = await api('/reports/'+id); }catch(e){ toast(e.message); return; }
+    const ev = (r.timeline||[]).find(t=> t.event==='price_rejected');
+    document.getElementById('rejectReason').textContent = (ev && ev.note) ? ev.note : 'لم يُذكر سبب.';
+    document.getElementById('reattachIco').innerHTML = icon('paperclip');
+    openModal('rejectModal');
+    document.getElementById('rejectReattach').onclick = ()=>{ closeModal('rejectModal'); openQuote(id); };
+  };
+
   document.querySelectorAll('#chips .chip').forEach(c=> c.addEventListener('click', ()=>{
     document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
     curFilter = c.dataset.st; applyView();
@@ -306,12 +421,15 @@
   document.getElementById('tableSearch').addEventListener('input', applyView);
   let asc={};
   document.querySelectorAll('th[data-sort]').forEach(th=>{ th.style.cursor='pointer'; th.addEventListener('click', ()=>{
-    const map={id:'id',title:'title',pr:'priority',st:'status',who:'observer_name'};
+    const map={id:'id',n:'type_seq',type:'type',bld:'building',flr:'floor',cat:'category',pr:'priority',st:'status',who:'observer_name'};
     const k=map[th.dataset.sort]||th.dataset.sort; asc[k]=!asc[k];
     ROWS=[...ROWS].sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'ar',{numeric:true})*(asc[k]?1:-1));
     applyView();
   });});
-  document.getElementById('filterBtn').addEventListener('click', ()=> openModal('filterModal'));
+  document.getElementById('filterBtn').addEventListener('click', ()=>{
+    const chips = document.getElementById('chips');
+    chips.style.display = (chips.style.display === 'none') ? 'flex' : 'none';
+  });
 
   // monitor modal
   let MONS=[], selMon=null, curRef=null;
@@ -337,8 +455,9 @@
     await load(); refreshBadges();
   };
 
+  // تم إلغاء تعيين المهندس يدوياً من مدير المشروع — يُعيَّن المهندس تلقائياً حسب التصنيف عند الإنشاء.
+
   boot({ role:'pm', active:'pm', breadcrumb:['لوحة التحكم'] }, async (user)=>{
-    document.getElementById('pmName').textContent = 'مدير المشروع: ' + user.name;
     await loadStats();
     await load();
   });

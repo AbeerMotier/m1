@@ -77,10 +77,11 @@
         <!-- inline filter bar (hidden until “فلترة” is clicked) -->
         <div class="fbar" id="fbar" style="display:none">
           <label class="fb">رقم أمر العمل<select class="select" id="fNum"></select></label>
-          <label class="fb">النوع<select class="select" id="fType"><option value="all">الكل</option><option value="report">بلاغ</option><option value="service">أمر عمل خدمة</option><option value="sup">رصد من مشرف</option><option value="obs">رصد من مراقب</option></select></label>
-          <label class="fb">الحالة<select class="select" id="fSt"><option value="all">الكل</option><option value="new">جديد</option><option value="received">تم الاستلام</option><option value="progress">قيد التنفيذ</option><option value="pending">بانتظار الاعتماد</option><option value="done">منتهي</option><option value="closed">مغلق</option></select></label>
+          <label class="fb">النوع<select class="select" id="fType"><option value="all">الكل</option><option value="report">تصحيحي - بلاغ</option><option value="service">طلب خدمة</option><option value="sup">تصحيحي - مشرف</option><option value="obs">تصحيحي - مراقب</option><option value="dev">رصد أعمال تطوير</option></select></label>
+          <label class="fb">الحالة<select class="select" id="fSt"><option value="all">الكل</option><option value="new">جديد</option><option value="received">تم الاستلام</option><option value="progress">قيد التنفيذ</option><option value="pending">بانتظار الاعتماد</option><option value="price_pending">بانتظار اعتماد الأسعار</option><option value="exec_pending">بانتظار اعتماد التنفيذ</option><option value="price_rejected">تم الرفض</option><option value="done">منتهي</option><option value="closed">مغلق</option></select></label>
           <label class="fb">الأولوية<select class="select" id="fPr"><option value="all">الكل</option><option value="urgent">عاجلة</option><option value="high">عالية</option><option value="med">متوسطة</option><option value="low">منخفضة</option></select></label>
           <label class="fb">الفترة الزمنية<select class="select" id="fTime"><option value="all">كل الفترات</option><option>اليوم</option><option>آخر ٧ أيام</option><option>آخر ٣٠ يوماً</option><option>هذا الربع</option></select></label>
+          <label class="fb">المحذوفات<select class="select" id="fDel"><option value="hide">إخفاء المحذوف</option><option value="only">عرض المحذوف فقط</option></select></label>
         </div>
 
         <div class="table-wrap" style="margin-top:14px">
@@ -88,7 +89,7 @@
             <thead>
               <tr>
                 <th data-sort="id">رقم أمر العمل</th>
-                <th data-sort="n">رقم الطلب</th>
+                <th data-sort="n">رقم البلاغ</th>
                 <th data-sort="type">النوع</th>
                 <th data-sort="bld">المبنى</th>
                 <th data-sort="flr">الدور</th>
@@ -96,23 +97,27 @@
                 <th data-sort="pr">الأولوية</th>
                 <th data-sort="st">الحالة</th>
                 <th data-sort="created">تاريخ الإنشاء</th>
+                <th>إجراءات</th>
               </tr>
             </thead>
             <tbody id="tbody"></tbody>
           </table>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-top:1px solid var(--border);flex-wrap:wrap;gap:12px">
-          <span class="sub" style="color:var(--text-3);font-size:13px">عرض ١–٨ من ٤٢٨ طلباً</span>
-          <div style="display:flex;gap:6px">
-            <button class="pg" disabled><span id="pgr"></span></button>
-            <button class="pg on">١</button>
-            <button class="pg">٢</button>
-            <button class="pg">٣</button>
-            <button class="pg">…</button>
-            <button class="pg">٧٢</button>
-            <button class="pg"><span id="pgl"></span></button>
+        <div class="pg-foot" id="pgFoot">
+          <div class="pg-left">
+            <span class="pg-info" id="pgInfo">—</span>
+            <label class="pg-size" id="pgSizeWrap">
+              <span>عدد السجلات</span>
+              <select class="select pg-sel" id="pageSize">
+                <option value="10" selected>١٠</option>
+                <option value="25">٢٥</option>
+                <option value="50">٥٠</option>
+                <option value="100">١٠٠</option>
+              </select>
+            </label>
           </div>
+          <div class="pg-nav" id="pgNav"></div>
         </div>
       </section>
     </div>
@@ -125,21 +130,60 @@
     <button class="icon-btn modal-x" onclick="cancelPM(this)">✕</button>
     <div class="modal-body">
       <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">تعيين مدير المشروع</h3>
-      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:20px" id="pmModalSub">اختر مدير المشروع للطلب — سيبدأ التنفيذ بعد التأكيد.</p>
-      <div class="field"><label>مدير المشروع <span class="req">*</span></label>
-        <select class="select" id="pmModalSelect"></select>
-      </div>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:18px" id="pmModalSub">اختر مدير المشروع للطلب <b id="pmModalRef" style="color:var(--primary)">#—</b> — سيبدأ التنفيذ بعد التأكيد.</p>
+      <div class="search-box" style="max-width:none;margin-bottom:12px"><span id="pmse"></span><input id="pmSearch" placeholder="بحث عن مدير مشروع…"></div>
+      <div class="mon-list" id="pmList"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-primary btn-block" id="confirmPM">تأكيد وبدء التنفيذ</button>
+      <button class="btn btn-primary btn-block" id="confirmPM"><span id="pmAsgIco"></span> تأكيد وبدء التنفيذ</button>
       <button class="btn btn-ghost" onclick="cancelPM(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export columns picker modal -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">تصدير الطلبات (PDF)</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:16px">اختر الأعمدة التي تريد تضمينها في الملف · يُصدَّر حسب الفلاتر الحالية</p>
+      <label class="exp-row exp-all"><input type="checkbox" id="expAll" checked> تحديد الكل</label>
+      <div class="exp-cols" id="expCols"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" id="doExport"><span id="expIco"></span> تصدير PDF</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
     </div>
   </div>
 </div>
 
 
 
+<!-- price approval modal (رصد أعمال تطوير) -->
+<div class="modal-overlay" id="priceModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">اعتماد الأسعار</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:16px">مراجعة الرصد <b id="priceRef" style="color:var(--primary)">#—</b> وعروض الأسعار المرفقة</p>
+      <div class="price-info" id="priceBody"></div>
+      <div class="field" style="margin-top:14px"><label>ملاحظة <span class="hint" style="display:inline">(إلزامية عند الرفض)</span></label>
+        <textarea class="textarea" id="priceNote" style="min-height:72px" placeholder="اكتب ملاحظتك…"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" id="priceApprove"><span id="prAppIco"></span> اعتماد الأسعار</button>
+      <button class="btn btn-ghost" id="priceReject" style="color:var(--st-rejected)">رفض</button>
+    </div>
+  </div>
+</div>
+
 <style>
+  .price-info { display:flex; flex-direction:column; gap:1px; background:var(--border); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .price-info .kvr { display:flex; justify-content:space-between; gap:16px; background:var(--surface); padding:11px 14px; font-size:13.5px; }
+  .price-info .kvr > span { color:var(--text-3); font-weight:600; white-space:nowrap; }
+  .price-info .kvr > b { font-weight:700; text-align:end; }
   .chip { border:1px solid var(--border); background:var(--surface); color:var(--text-2); font-family:inherit; font-size:13px; font-weight:700; padding:7px 14px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:all .16s var(--ease); }
   .chip b { color:var(--text-3); font-weight:800; }
   .chip:hover { border-color:var(--green-300); color:var(--text); }
@@ -179,6 +223,8 @@
     padding:6px 11px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text-2); transition:all .15s var(--ease); }
   .mini:hover { border-color:var(--green-300); background:var(--primary-soft); color:var(--primary); }
   .mini svg { width:14px; height:14px; }
+  .mini.danger { color:var(--st-rejected); }
+  .mini.danger:hover { border-color:var(--st-rejected); background:var(--st-rejected-bg); color:var(--st-rejected); }
 
   /* edit pencil for inline badge cells */
   .edit-ico { width:24px; height:24px; border-radius:7px; border:1px solid var(--border); background:var(--surface); color:var(--text-3);
@@ -210,6 +256,7 @@
   .tb-service { color:var(--teal); background:var(--teal-soft); }
   .tb-sup { color:var(--gold-600); background:var(--gold-50); }
   .tb-obs { color:var(--st-pending); background:var(--st-pending-bg); }
+  .tb-dev { color:var(--st-progress); background:var(--st-progress-bg); }
 
   /* request number cell */
   .reqno { font-weight:800; color:var(--text); font-feature-settings:"tnum"; }
@@ -232,6 +279,36 @@
   /* filter grid */
   .filter-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
   @media (max-width:600px){ .filter-grid { grid-template-columns:1fr 1fr; } }
+
+  /* dynamic pagination footer */
+  .pg-foot { display:flex; align-items:center; justify-content:space-between; padding:16px 22px; border-top:1px solid var(--border); flex-wrap:wrap; gap:12px; }
+  .pg-left { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .pg-info { color:var(--text-3); font-size:13px; font-weight:600; }
+  .pg-size { display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--text-3); }
+  .pg-sel { width:auto; min-width:64px; padding:7px 30px 7px 12px; font-size:13px; font-weight:700; }
+  .pg-nav { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .pg-step { padding:0 12px; gap:6px; }
+  .pg-dots { min-width:36px; height:36px; display:inline-grid; place-items:center; color:var(--text-3); font-weight:800; }
+
+  /* PM picker list (same look as observer picker) */
+  .mon-list { display:flex; flex-direction:column; gap:6px; max-height:300px; overflow-y:auto; padding-inline-end:4px; }
+  .mon { display:flex; align-items:center; gap:11px; padding:10px 12px; border:1.5px solid var(--border); border-radius:12px; cursor:pointer; transition:all .15s var(--ease); }
+  .mon:hover { border-color:var(--green-300); background:var(--bg-soft); }
+  .mon.sel { border-color:var(--primary); background:var(--primary-soft); }
+  .mon .avatar { width:34px;height:34px;font-size:11px; }
+  .mon b { font-size:13.5px; font-weight:700; flex:1; }
+  .mon .rc { width:20px;height:20px;border-radius:50%;border:2px solid var(--border-2);flex:none;display:grid;place-items:center; }
+  .mon.sel .rc { border-color:var(--primary);background:var(--primary); }
+  .mon.sel .rc::after { content:'';width:8px;height:8px;border-radius:50%;background:#fff; }
+
+  /* export columns picker */
+  .exp-cols { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; }
+  .exp-row { display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:700; color:var(--text); cursor:pointer;
+    padding:9px 12px; border:1.5px solid var(--border); border-radius:10px; transition:all .15s var(--ease); }
+  .exp-row:hover { border-color:var(--green-300); background:var(--bg-soft); }
+  .exp-row input { width:17px; height:17px; accent-color:var(--primary); cursor:pointer; flex:none; }
+  .exp-all { margin-bottom:12px; background:var(--primary-soft); border-color:var(--primary); color:var(--primary); }
+  @media (max-width:560px){ .exp-cols { grid-template-columns:1fr; } }
 </style>
 
 <script src="assets/app.js"></script>
@@ -247,16 +324,19 @@
   document.getElementById('pl').innerHTML = icon('plus');
   document.getElementById('se').innerHTML = icon('search');
   document.getElementById('fl').innerHTML = icon('filter');
-  document.getElementById('pgr').innerHTML = icon('arrow');
-  document.getElementById('pgl').innerHTML = icon('arrowL');
+  document.getElementById('pmse').innerHTML = icon('search');
+  document.getElementById('pmAsgIco').innerHTML = icon('building');
+  document.getElementById('expIco').innerHTML = icon('download');
 
   // خرائط الألوان للتعديل المباشر
   const ST = STATUS, PR = PRIORITY;
   const PR_C = { urgent:['--pr-urgent','--pr-urgent-bg'], high:['--pr-high','--pr-high-bg'], med:['--pr-med','--pr-med-bg'], low:['--pr-low','--pr-low-bg'] };
-  const ST_C = { new:['--st-new','--st-new-bg'], received:['--teal','--teal-soft'], progress:['--st-progress','--st-progress-bg'], pending:['--st-pending','--st-pending-bg'], done:['--green-600','--green-50'], closed:['--st-closed','--st-closed-bg'], rejected:['--st-rejected','--st-rejected-bg'] };
+  const ST_C = { new:['--st-new','--st-new-bg'], received:['--teal','--teal-soft'], progress:['--st-progress','--st-progress-bg'], pending:['--st-pending','--st-pending-bg'], done:['--green-600','--green-50'], closed:['--st-closed','--st-closed-bg'], rejected:['--st-rejected','--st-rejected-bg'], price_pending:['--st-pending','--st-pending-bg'], exec_pending:['--st-pending','--st-pending-bg'], price_rejected:['--st-rejected','--st-rejected-bg'] };
 
   const tbody = document.getElementById('tbody');
-  let ROWS = [];
+  let ROWS = [];           // كامل البيانات المحمّلة (بعد فلترة الخادم)
+  let viewList = [];        // القائمة المفلترة المعروضة فعلياً (مصدر الترقيم)
+  let page = 1, pageSize = 10;
   const editing = new Set();
   function cselStyle(c,bg){ return `color:var(${c});background-color:var(${bg});border-color:color-mix(in srgb,var(${c}) 32%,transparent)`; }
 
@@ -276,14 +356,28 @@
       const [c,bg]=ST_C[r.status];
       inner = `<select class="csel" data-ek="${key}" style="${cselStyle(c,bg)}" onclick="event.stopPropagation()" onchange="changeSt(${r.id},this.value)" onblur="cancelEdit('${key}')">`
         + Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===r.status?'selected':''}>${v[1]}</option>`).join('') + `</select>`;
+    } else if(r.flagged){
+      // حالة تحمل سبباً (إرجاع/إعادة فتح): شارة حمراء + أيقونة عين، مع إبقاء التعديل اليدوي للمشرف
+      inner = rejectStatusCell(r,'ar') + `<button class="edit-ico" title="تعديل" onclick="event.stopPropagation();editCell(${r.id},'st')"><span class="ei"></span></button>`;
     } else {
       inner = `<span class="badge ${ST[r.status][0]}"><span class="d"></span>${ST[r.status][1]}</span><button class="edit-ico" title="تعديل" onclick="event.stopPropagation();editCell(${r.id},'st')"><span class="ei"></span></button>`;
     }
     let extra = '';
     if(r.status==='new') extra = `<button class="take-btn" onclick="event.stopPropagation();takeReport(${r.id})"><span class="ti"></span> استلام</button>`;
+    else if(r.type==='dev' && r.status==='price_pending') extra = `<button class="approve-btn" onclick="event.stopPropagation();openPrice(${r.id})">${icon('check2')} اعتماد الأسعار</button>`;
     else if(r.status==='received' && !r.pm_id) extra = `<button class="assign-btn" onclick="event.stopPropagation();openPM(${r.id})"><span class="ai"></span> تعيين مدير مشروع</button>`;
     else if(r.status==='pending' && r.current_approver==='admin') extra = `<a class="approve-btn" href="material-approval.html?id=${r.id}" onclick="event.stopPropagation()" title="اعتماد"><span class="pi"></span> اعتماد</a>`;
     return `<div class="st-cell">${inner}${extra}</div>`;
+  }
+  // خلية الإجراءات: حذف (للبلاغ النشط) · استرجاع/حذف نهائي (للبلاغ المحذوف)
+  function actCell(r){
+    if(r.is_deleted){
+      return `<div class="act-cell">`
+        + `<button class="mini" onclick="event.stopPropagation();restoreReport(${r.id})" title="استرجاع"><span class="ri"></span> استرجاع</button>`
+        + `<button class="mini danger" onclick="event.stopPropagation();hardDeleteReport(${r.id})" title="حذف نهائي"><span class="hi"></span></button>`
+        + `</div>`;
+    }
+    return `<button class="mini danger" onclick="event.stopPropagation();deleteReport(${r.id})" title="حذف البلاغ"><span class="di"></span> حذف</button>`;
   }
   function render(list){
     tbody.innerHTML = list.map(r=>`
@@ -297,28 +391,102 @@
         <td>${prCell(r)}</td>
         <td>${stCell(r)}</td>
         <td><div style="font-weight:600">${fmtDate(r.created_at)}</div></td>
-      </tr>`).join('') || `<tr><td colspan="9" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد طلبات مطابقة</td></tr>`;
+        <td>${actCell(r)}</td>
+      </tr>`).join('') || `<tr><td colspan="10" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد طلبات مطابقة</td></tr>`;
     document.querySelectorAll('.edit-ico .ei').forEach(s=> s.innerHTML = icon('wrench'));
     document.querySelectorAll('.take-btn .ti').forEach(s=> s.innerHTML = icon('clipboard'));
     document.querySelectorAll('.assign-btn .ai').forEach(s=> s.innerHTML = icon('building'));
     document.querySelectorAll('.approve-btn .pi').forEach(s=> s.innerHTML = icon('check2'));
+    document.querySelectorAll('.di').forEach(s=> s.innerHTML = icon('trash'));
+    document.querySelectorAll('.hi').forEach(s=> s.innerHTML = icon('trash'));
+    document.querySelectorAll('.ri').forEach(s=> s.innerHTML = icon('clipboard'));
   }
 
+  // ===== الترقيم الديناميكي (مرتبط ببيانات الجدول الفعلية) =====
+  // يعيد بناء القائمة المعروضة من البيانات المحمّلة بعد تطبيق فلتر رقم الطلب
+  function rebuildView(){
+    viewList = (F.num!=='all') ? ROWS.filter(r=>String(r.id)===F.num) : ROWS.slice();
+  }
+
+  // يحسب أرقام الصفحات المعروضة مع نقاط الحذف (نافذة منزلقة)
+  function pageList(cur, count){
+    if(count <= 7) return Array.from({length:count}, (_,i)=>i+1);
+    let s, e;
+    if(cur <= 3){ s=2; e=3; }
+    else if(cur >= count-2){ s=count-2; e=count-1; }
+    else { s=cur-1; e=cur+1; }
+    const out = [1];
+    if(s > 2) out.push('…');
+    for(let i=s;i<=e;i++) out.push(i);
+    if(e < count-1) out.push('…');
+    out.push(count);
+    return out;
+  }
+
+  function renderPager(total, pageCount, start, end){
+    const info = document.getElementById('pgInfo');
+    const nav  = document.getElementById('pgNav');
+    const sizeWrap = document.getElementById('pgSizeWrap');
+
+    // لا توجد نتائج: إخفاء الترقيم بالكامل + رسالة
+    if(total === 0){
+      info.textContent = 'لا توجد نتائج';
+      nav.style.display = 'none'; nav.innerHTML = '';
+      sizeWrap.style.display = 'none';
+      return;
+    }
+    sizeWrap.style.display = '';
+    info.textContent = `عرض ${toAr(start+1)}–${toAr(end)} من ${toAr(total)} طلباً`;
+
+    // صفحة واحدة فقط: لا أزرار صفحات
+    if(pageCount <= 1){ nav.style.display='none'; nav.innerHTML=''; return; }
+
+    nav.style.display = 'flex';
+    let html = `<button class="pg pg-step" ${page<=1?'disabled':''} onclick="gotoPage(${page-1})">${icon('arrow')} السابق</button>`;
+    for(const it of pageList(page, pageCount)){
+      if(it === '…') html += `<span class="pg-dots">…</span>`;
+      else html += `<button class="pg ${it===page?'on':''}" onclick="gotoPage(${it})">${toAr(it)}</button>`;
+    }
+    html += `<button class="pg pg-step" ${page>=pageCount?'disabled':''} onclick="gotoPage(${page+1})">التالي ${icon('arrowL')}</button>`;
+    nav.innerHTML = html;
+  }
+
+  // يعرض الصفحة الحالية من viewList ويحدّث شريط الترقيم
+  function renderPage(){
+    const total = viewList.length;
+    const pageCount = Math.max(1, Math.ceil(total / pageSize));
+    if(page > pageCount) page = pageCount;
+    if(page < 1) page = 1;
+    const start = (page-1) * pageSize;
+    const end = Math.min(start + pageSize, total);
+    render(viewList.slice(start, end));
+    document.getElementById('resCount').textContent = 'يُعرض ' + toAr(total) + ' من ' + toAr(ROWS.length);
+    renderPager(total, pageCount, start, end);
+  }
+
+  window.gotoPage = (p)=>{
+    const pageCount = Math.max(1, Math.ceil(viewList.length / pageSize));
+    if(p < 1 || p > pageCount) return;
+    page = p; renderPage();
+  };
+
   // ===== الفلاتر =====
-  const F = { num:'all', type:'all', status:'all', priority:'all', q:'' };
-  async function load(){
+  const F = { num:'all', type:'all', status:'all', priority:'all', q:'', deleted:'hide' };
+  async function load(resetPage = true){
     const params = new URLSearchParams();
     if(F.type!=='all') params.set('type', F.type);
     if(F.status!=='all') params.set('status', F.status);
     if(F.priority!=='all') params.set('priority', F.priority);
     if(F.q) params.set('q', F.q);
+    if(F.deleted==='only') params.set('deleted', 'only');
     ROWS = await api('/reports?' + params.toString());
-    let list = ROWS;
-    if(F.num!=='all') list = list.filter(r=>String(r.id)===F.num);
-    render(list);
-    document.getElementById('resCount').textContent = 'يُعرض ' + toAr(list.length) + ' من ' + toAr(ROWS.length);
+    rebuildView();
+    if(resetPage) page = 1;   // أي بحث/فلترة/تغيير حالة أو أولوية يعيد للصفحة الأولى
+    renderPage();
     document.getElementById('fNum').innerHTML = '<option value="all">الكل</option>' + ROWS.map(r=>`<option value="${r.id}" ${F.num==String(r.id)?'selected':''}>${toAr(r.id)}</option>`).join('');
   }
+
+  document.getElementById('pageSize').addEventListener('change', e=>{ pageSize = Number(e.target.value); page = 1; renderPage(); });
 
   async function loadStats(){
     try {
@@ -333,25 +501,92 @@
   document.getElementById('fType').addEventListener('change', e=>{ F.type=e.target.value; load(); });
   document.getElementById('fSt').addEventListener('change', e=>{ F.status=e.target.value; load(); });
   document.getElementById('fPr').addEventListener('change', e=>{ F.priority=e.target.value; load(); });
+  document.getElementById('fDel').addEventListener('change', e=>{ F.deleted=e.target.value; load(); });
   let st;
   document.getElementById('tableSearch').addEventListener('input', e=>{ F.q=e.target.value.trim(); clearTimeout(st); st=setTimeout(load,250); });
 
   // ===== التعديل المباشر للحالة/الأولوية =====
-  window.editCell = (id,field)=>{ editing.add(id+':'+field); render(ROWS); const el=document.querySelector(`[data-ek="${id+':'+field}"]`); if(el) el.focus(); };
-  window.cancelEdit = (key)=>{ if(editing.has(key)){ editing.delete(key); render(ROWS); } };
+  window.editCell = (id,field)=>{ editing.add(id+':'+field); renderPage(); const el=document.querySelector(`[data-ek="${id+':'+field}"]`); if(el) el.focus(); };
+  window.cancelEdit = (key)=>{ if(editing.has(key)){ editing.delete(key); renderPage(); } };
   window.changePr = async (id,v)=>{ editing.delete(id+':pr'); try{ await api(`/reports/${id}/priority`,{method:'POST',body:{priority:v}}); toast('تم تحديث الأولوية'); }catch(e){ toast(e.message);} load(); };
   window.changeSt = async (id,v)=>{ editing.delete(id+':st'); try{ await api(`/reports/${id}/status`,{method:'POST',body:{status:v}}); toast('تم تحديث الحالة'); }catch(e){ toast(e.message);} load(); };
   window.takeReport = async (id)=>{ try{ await api(`/reports/${id}/receive`,{method:'POST'}); toast('تم استلام الطلب'); }catch(e){ toast(e.message);} load(); refreshBadges(); };
 
-  // ===== تعيين مدير المشروع =====
-  const pmModalSel = document.getElementById('pmModalSelect');
-  let pmId = null, PMS = [];
-  async function loadPMs(){ PMS = await api('/users/by-role/pm'); pmModalSel.innerHTML = '<option value="" disabled selected>اختر مدير المشروع</option>' + PMS.map(p=>`<option value="${p.id}">${p.name}</option>`).join(''); }
-  window.openPM = (id)=>{ pmId = id; pmModalSel.value=''; document.getElementById('pmModalSub').textContent = 'الطلب رقم ' + toAr(id) + ' — اختر مدير المشروع ثم أكّد لبدء التنفيذ.'; openModal('pmModal'); };
+  // ===== الحذف الناعم (المشرف) — تأكيد ثم تحديث الجدول تلقائياً بدون إعادة تحميل =====
+  window.deleteReport = async (id)=>{
+    const ok = await confirmDialog({ title:'حذف البلاغ', message:`هل أنت متأكد من حذف البلاغ رقم ${toAr(id)}؟ سيُنقل إلى المحذوفات ويمكن استرجاعه.`, confirmText:'نعم، احذف', danger:true, icon:'trash' });
+    if(!ok) return;
+    try{ await api(`/reports/${id}/delete`,{method:'POST'}); toast('تم حذف البلاغ'); }catch(e){ toast(e.message);} load();
+  };
+  window.restoreReport = async (id)=>{
+    const ok = await confirmDialog({ title:'استرجاع البلاغ', message:`استرجاع البلاغ رقم ${toAr(id)} من المحذوفات؟`, confirmText:'استرجاع', icon:'clipboard' });
+    if(!ok) return;
+    try{ await api(`/reports/${id}/restore`,{method:'POST'}); toast('تم استرجاع البلاغ'); }catch(e){ toast(e.message);} load();
+  };
+  window.hardDeleteReport = async (id)=>{
+    const ok = await confirmDialog({ title:'حذف نهائي', message:`حذف نهائي للبلاغ رقم ${toAr(id)}؟ لا يمكن التراجع عن هذا الإجراء وستُحذف كل بياناته.`, confirmText:'حذف نهائي', danger:true, icon:'trash' });
+    if(!ok) return;
+    try{ await api(`/reports/${id}`,{method:'DELETE'}); toast('تم الحذف النهائي'); }catch(e){ toast(e.message);} load();
+  };
+
+  // ===== رصد أعمال تطوير: اعتماد/رفض الأسعار (Popup داخل اللوحة) =====
+  window.openPrice = async (id)=>{
+    let r;
+    try{ r = await api('/reports/'+id); }catch(e){ toast(e.message); return; }
+    document.getElementById('prAppIco').innerHTML = icon('check2');
+    document.getElementById('priceRef').textContent = '#'+toAr(id);
+    const rows = [
+      ['التصنيف', [r.category, r.subcategory].filter(Boolean).join(' · ') || '—'],
+      ['المبنى', r.building || '—'],
+      ['الدور', r.floor || '—'],
+      ['مدير المشروع', r.pm_name || '—'],
+      ['الوصف', r.description || '—'],
+    ];
+    const quotes = (r.attachments || []).filter(a=> a.kind==='quote');
+    document.getElementById('priceBody').innerHTML =
+      rows.map(c=>`<div class="kvr"><span>${c[0]}</span><b>${c[1]}</b></div>`).join('')
+      + `<div class="kvr"><span>عروض الأسعار</span><b>${quotes.length ? quotes.map(a=>`<a href="/uploads/${a.filename}" target="_blank" style="color:var(--primary);display:block">${a.original_name}</a>`).join('') : 'لا يوجد'}</b></div>`;
+    document.getElementById('priceNote').value = '';
+    openModal('priceModal');
+    document.getElementById('priceApprove').onclick = async ()=>{
+      closeModal('priceModal');
+      const note = document.getElementById('priceNote').value.trim();
+      try{ await api(`/reports/${id}/price-approve`,{method:'POST',body:{note: note || undefined}}); toast('تم اعتماد الأسعار'); }
+      catch(e){ toast(e.message); }
+      load(); refreshBadges();
+    };
+    document.getElementById('priceReject').onclick = async ()=>{
+      const note = document.getElementById('priceNote').value.trim();
+      if(!note){ toast('الملاحظة إلزامية عند الرفض'); document.getElementById('priceNote').focus(); return; }
+      closeModal('priceModal');
+      try{ await api(`/reports/${id}/price-reject`,{method:'POST',body:{note}}); toast('تم رفض الأسعار وإعادته لمدير المشروع'); }
+      catch(e){ toast(e.message); }
+      load(); refreshBadges();
+    };
+  };
+
+  // ===== تعيين مدير المشروع (قائمة قابلة للبحث بالاسم — مثل اختيار المراقب) =====
+  let pmId = null, PMS = [], selPM = null;
+  async function loadPMs(){ PMS = await api('/users/by-role/pm'); }
+  function buildPMList(filter=''){
+    document.getElementById('pmList').innerHTML = PMS.filter(p=>p.name.includes(filter)).map(p=>`
+      <div class="mon ${selPM===p.id?'sel':''}" onclick="pickPM(${p.id})">
+        <span class="avatar g3">${initials(p.name)}</span><b>${p.name}</b><span class="rc"></span>
+      </div>`).join('') || `<p style="color:var(--text-3);font-size:13px;text-align:center;padding:16px 0">لا يوجد مدير مشروع مطابق</p>`;
+  }
+  window.openPM = (id)=>{
+    pmId = id; selPM = null;
+    document.getElementById('pmModalRef').textContent = '#'+toAr(id);
+    document.getElementById('pmSearch').value = '';
+    buildPMList();
+    openModal('pmModal');
+  };
+  window.pickPM = (id)=>{ selPM = id; buildPMList(document.getElementById('pmSearch').value.trim()); };
+  document.getElementById('pmSearch').addEventListener('input', e=> buildPMList(e.target.value.trim()));
   window.cancelPM = (el)=>{ closeModal(el); };
   document.getElementById('confirmPM').addEventListener('click', async function(){
-    if(!pmModalSel.value){ toast('يجب اختيار مدير المشروع'); return; }
-    try{ await api(`/reports/${pmId}/assign-pm`,{method:'POST',body:{pm_id:Number(pmModalSel.value)}}); closeModal(this); toast('تم تعيين مدير المشروع'); load(); }
+    if(!selPM){ toast('يجب اختيار مدير المشروع'); return; }
+    try{ await api(`/reports/${pmId}/assign-pm`,{method:'POST',body:{pm_id:Number(selPM)}}); closeModal(this); toast('تم تعيين مدير المشروع'); load(); }
     catch(e){ toast(e.message); }
   });
 
@@ -361,12 +596,91 @@
     const map={id:'id',n:'type_seq',type:'type',bld:'building',flr:'floor',cat:'category',pr:'priority',st:'status',created:'created_at'};
     const k = map[th.dataset.sort]||th.dataset.sort; asc[k]=!asc[k];
     ROWS = [...ROWS].sort((a,b)=> String(a[k]??'').localeCompare(String(b[k]??''),'ar',{numeric:true}) * (asc[k]?1:-1));
-    render(ROWS);
+    rebuildView(); renderPage();
   }); });
 
   const fbar = document.getElementById('fbar');
   document.getElementById('filterBtn').addEventListener('click', ()=>{ fbar.style.display = (fbar.style.display==='none') ? 'flex' : 'none'; });
-  document.getElementById('exportBtn').addEventListener('click', ()=> { window.print(); });
+  // ===== تصدير PDF مع اختيار الأعمدة =====
+  const EXPORT_COLS = [
+    { key:'id',       label:'رقم أمر العمل',   get:r=> toAr(r.id) },
+    { key:'type_seq', label:'رقم البلاغ',        get:r=> toAr(r.type_seq) },
+    { key:'type',     label:'النوع',            get:r=> (TYPE[r.type] ? TYPE[r.type][1] : (r.type||'—')) },
+    { key:'building', label:'المبنى',           get:r=> r.building || '—' },
+    { key:'floor',    label:'الدور',            get:r=> r.floor || '—' },
+    { key:'category', label:'التصنيف الرئيسي',  get:r=> r.category || '—' },
+    { key:'priority', label:'الأولوية',         get:r=> (PRIORITY[r.priority] ? PRIORITY[r.priority][1] : (r.priority||'—')) },
+    { key:'status',   label:'الحالة',           get:r=> (STATUS[r.status] ? STATUS[r.status][1] : (r.status||'—')) },
+    { key:'created',  label:'تاريخ الإنشاء',    get:r=> fmtDate(r.created_at) },
+  ];
+
+  function buildExportOptions(){
+    document.getElementById('expCols').innerHTML = EXPORT_COLS.map(c=>
+      `<label class="exp-row"><input type="checkbox" class="exp-chk" value="${c.key}" checked> ${c.label}</label>`).join('');
+    document.getElementById('expAll').checked = true;
+  }
+
+  function exportPDF(cols, rows){
+    const now = new Date();
+    const dateStr = toAr(`${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+    const head = cols.map(c=>`<th>${c.label}</th>`).join('');
+    const body = rows.map(r=>`<tr>${cols.map(c=>`<td>${c.get(r)}</td>`).join('')}</tr>`).join('');
+    const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+      <title>تقرير الطلبات</title>
+      <link rel="stylesheet" href="assets/theme.css">
+      <style>
+        @page { size:A4 landscape; margin:12mm; }
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Tajawal',system-ui,sans-serif;color:#1d211f;background:#fff;direction:rtl;padding:18px;}
+        .rep-head{display:flex;align-items:center;justify-content:space-between;border-bottom:2.5px solid #006C35;padding-bottom:12px;margin-bottom:16px;}
+        .rep-brand{display:flex;align-items:center;gap:11px;}
+        .rep-brand .m{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#2E8B57,#006C35);}
+        .rep-brand .m svg{width:25px;height:25px;}
+        .rep-brand b{font-size:16px;font-weight:800;color:#015A2C;display:block;line-height:1.1;}
+        .rep-brand small{font-size:10.5px;color:#6b716d;}
+        .rep-title{text-align:center;}
+        .rep-title h1{font-size:18px;font-weight:800;}
+        .rep-title div{font-size:11px;color:#6b716d;margin-top:2px;}
+        .rep-meta{text-align:left;font-size:11px;color:#4b5563;line-height:1.7;}
+        .rep-meta b{color:#1d211f;}
+        table{width:100%;border-collapse:collapse;font-size:11px;}
+        thead th{background:#006C35;color:#fff;font-weight:700;padding:9px 6px;text-align:center;border:1px solid #015A2C;white-space:nowrap;}
+        tbody td{padding:7px 6px;text-align:center;border:1px solid #d8dce2;}
+        tbody tr:nth-child(even){background:#f4f7f5;}
+        tbody tr:hover{background:#eef4f0;}
+        .empty{padding:26px;text-align:center;color:#9aa09c;font-weight:700;}
+        .rep-foot{margin-top:16px;font-size:10px;color:#6b716d;text-align:center;border-top:1px solid #e5e7eb;padding-top:8px;}
+        .noprint{margin-bottom:14px;text-align:left;}
+        .noprint button{font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:9px 18px;border-radius:10px;border:none;background:linear-gradient(140deg,#1A7C46,#015A2C);color:#fff;}
+        @media print{ .noprint{display:none;} body{padding:0;} }
+      </style></head><body>
+      <div class="noprint"><button onclick="window.print()">🖨 طباعة / حفظ PDF</button></div>
+      <div class="rep-head">
+        <div class="rep-brand"><span class="m">${icon('logo')}</span><span><b>صِيانة</b><br><small>إدارة البلاغات وأوامر العمل</small></span></div>
+        <div class="rep-title"><h1>تقرير الطلبات</h1><div>سجل الطلبات · لوحة المشرف</div></div>
+        <div class="rep-meta">تاريخ التصدير: <b>${dateStr}</b><br>إجمالي الطلبات: <b>${toAr(rows.length)}</b></div>
+      </div>
+      <table><thead><tr>${head}</tr></thead><tbody>${body || `<tr><td class="empty" colspan="${cols.length}">لا توجد بيانات</td></tr>`}</tbody></table>
+      <div class="rep-foot">نظام إدارة البلاغات وأوامر العمل · تم توليد هذا التقرير آلياً بتاريخ ${dateStr}</div>
+      <script>window.onload=function(){ setTimeout(function(){ window.print(); }, 500); };<\/script>
+      </body></html>`;
+    const w = window.open('', '_blank');
+    if(!w){ toast('فضلاً اسمح بالنوافذ المنبثقة لإتمام التصدير'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', ()=>{ buildExportOptions(); openModal('exportModal'); });
+  document.getElementById('expAll').addEventListener('change', e=>{
+    document.querySelectorAll('.exp-chk').forEach(c=> c.checked = e.target.checked);
+  });
+  document.getElementById('doExport').addEventListener('click', function(){
+    const keys = [...document.querySelectorAll('.exp-chk:checked')].map(c=>c.value);
+    if(!keys.length){ toast('اختر عموداً واحداً على الأقل'); return; }
+    if(!viewList.length){ toast('لا توجد بيانات للتصدير'); return; }
+    const cols = EXPORT_COLS.filter(c=> keys.includes(c.key));
+    exportPDF(cols, viewList);
+    closeModal(this);
+  });
 
   boot({ role:'admin', active:'admin', breadcrumb:['لوحة التحكم'] }, async ()=>{
     await Promise.all([loadStats(), loadPMs(), load()]);

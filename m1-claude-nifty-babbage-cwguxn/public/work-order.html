@@ -3,184 +3,228 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>أمر عمل · JOB ORDER</title>
+<title>أمر عمل / طلب شراء · JOB ORDER</title>
 <link rel="stylesheet" href="assets/theme.css">
 <style>
-  body { background: var(--n-100); padding: 24px 16px 60px; }
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { background: var(--n-100, #eef1f4); padding: 24px 16px 60px; color:#1d211f; font-family:'Tajawal',system-ui,sans-serif; }
+
+  /* ===== Toolbar (لا تُطبع) ===== */
   .toolbar { max-width:210mm; margin:0 auto 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .toolbar .t-title { font-weight:800; font-size:16px; color:var(--text) }
-  .toolbar .t-title span { color:var(--text-3); font-weight:600; font-size:13px }
+  .toolbar .t-title { font-weight:800; font-size:16px; color:var(--text,#1a1a1a) }
+  .toolbar .t-title span { color:#888; font-weight:600; font-size:13px }
   .tb-actions { display:flex; gap:10px }
-  .pbtn { display:inline-flex; align-items:center; gap:8px; font-family:inherit; font-weight:700; font-size:14px; cursor:pointer; padding:10px 18px; border-radius:11px; border:1px solid var(--border); background:var(--surface); color:var(--text); transition:all .18s var(--ease) }
-  .pbtn:hover { background:var(--bg-soft) }
-  .pbtn.primary { background:linear-gradient(140deg,var(--green-500),var(--green-700)); color:#fff; border-color:transparent; box-shadow:0 6px 16px rgba(22,113,80,.28) }
+  .pbtn { display:inline-flex; align-items:center; gap:8px; font-family:inherit; font-weight:700; font-size:14px; cursor:pointer; padding:10px 18px; border-radius:11px; border:1px solid #ccc; background:#fff; color:#1a1a1a; text-decoration:none; transition:all .18s ease }
+  .pbtn:hover { background:#f4f4f4 }
+  .pbtn.primary { background:linear-gradient(140deg,#2E8B57,#015A2C); color:#fff; border-color:transparent; box-shadow:0 6px 16px rgba(1,90,44,.28) }
   .pbtn svg { width:17px;height:17px }
 
-  /* ---- The sheet ---- */
-  .sheet {
-    --ink: #1d211f;
-    width: 210mm; margin: 0 auto; background:#fff; color:var(--ink);
-    padding: 9mm 9mm 7mm; box-shadow: 0 12px 40px rgba(0,0,0,.14);
-    font-size: 10px; line-height: 1.45;
-  }
-  .ink { background:#1d211f; } /* grid line color via gap */
+  /* ===== The sheet ===== */
+  .sheet { --ink:#1d211f; width:210mm; margin:0 auto; background:#fff; padding:9mm 9mm 7mm; box-shadow:0 12px 40px rgba(0,0,0,.14); font-size:10px; line-height:1.45; }
 
-  /* head */
+  /* header */
   .wo-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
   .wo-brand { display:flex; align-items:center; gap:9px }
-  .wo-brand .m { width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,var(--green-400),var(--green-600)) }
-  .wo-brand .m svg { width:20px;height:20px }
-  .wo-brand b { font-size:13px;font-weight:800;color:var(--green-700);display:block;line-height:1 }
+  .wo-brand .m { width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#2E8B57,#006C35);color:#fff;font-weight:800;font-size:14px }
+  .wo-brand b { font-size:13px;font-weight:800;color:#015A2C;display:block;line-height:1.1 }
   .wo-brand span { font-size:8.5px;color:#6b716d }
   .wo-title { text-align:center }
-  .wo-title h1 { font-size:19px;font-weight:800;letter-spacing:.5px;color:var(--ink) }
-  .wo-title .en { font-size:12px;font-weight:800;letter-spacing:2px;color:#4a514d;white-space:nowrap }
+  .wo-title h1 { font-size:20px;font-weight:800;letter-spacing:.4px;color:var(--ink) }
+  .wo-title .en { font-size:11px;font-weight:800;letter-spacing:2px;color:#4a514d }
   .wo-meta { text-align:left;font-size:9px;color:#6b716d }
-  .wo-meta b { color:var(--ink);font-size:11px }
+  .wo-meta b { color:var(--ink);font-size:13px;display:block;border-bottom:1.5px solid #333;min-width:70px;margin-top:2px }
 
-  /* form grid skeleton */
-  .form { background:var(--ink); display:flex; flex-direction:column; gap:.8px; border:1.4px solid var(--ink); }
-  .stage { display:grid; grid-template-columns: 26mm 1fr; gap:.8px; background:var(--ink); }
-  .stage-label { background:#e4efe9; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6px 4px; gap:2px; }
-  .stage-label b { font-size:11px; font-weight:800; color:var(--green-800) }
-  .stage-label span { font-size:8.5px; font-weight:700; color:#3c5a4e; line-height:1.3 }
-  .scontent { display:flex; flex-direction:column; gap:.8px; background:var(--ink); }
-  .frow { display:grid; gap:.8px; background:var(--ink); }
-  .fld { background:#fff; display:flex; flex-direction:column; min-height:30px; }
-  .fld .lbl { background:#eef1ef; font-size:8.5px; font-weight:700; padding:3px 4px; text-align:center; border-bottom:.8px solid var(--ink); color:#3a403d }
-  .fld .val { padding:4px 6px; font-size:10.5px; font-weight:700; text-align:center; flex:1; display:flex; align-items:center; justify-content:center; min-height:18px }
-  .fld .val.s { font-size:9.5px; font-weight:600; justify-content:flex-start; text-align:start }
+  .form { border:1.4px solid var(--ink); display:flex; flex-direction:column; }
+  .stage { display:grid; grid-template-columns:24mm 1fr; border-top:1.4px solid var(--ink); }
+  .stage:first-child { border-top:none }
+  .stage-label { background:#e4efe9; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:2px; padding:6px 4px; border-inline-end:1.4px solid var(--ink); }
+  .stage-label b { font-size:11px;font-weight:800;color:#024524 }
+  .stage-label span { font-size:8.5px;font-weight:700;color:#3c5a4e;line-height:1.3 }
+  .scontent { display:flex; flex-direction:column; }
+
+  .frow { display:grid; }
+  .fld { border-top:.8px solid #cfd6d2; border-inline-end:.8px solid #cfd6d2; padding:0; min-height:30px; display:flex; flex-direction:column; }
+  .frow:first-child .fld { border-top:none }
+  .fld:last-child { border-inline-end:none }
+  .fld .lbl { background:#eef1ef; font-size:8.5px; font-weight:700; padding:3px 5px; text-align:center; border-bottom:.8px solid #cfd6d2; color:#3a403d }
+  .fld .val { padding:4px 6px; font-size:10.5px; font-weight:700; text-align:center; flex:1; display:flex; align-items:center; justify-content:center; }
+  .fld .val.s { font-size:9.5px; font-weight:600; justify-content:flex-start; text-align:start; line-height:1.6 }
   .fld .val.tint { background:#fdeeee; color:#b42318 }
-  .bar { background:#cfe0d8; text-align:center; font-weight:800; font-size:10.5px; padding:4px; color:var(--green-800) }
-  .note { background:#fff; font-size:9px; padding:5px 8px; text-align:center; line-height:1.55; color:#3a403d }
 
-  /* signature cells */
-  .sig { background:#fff; display:flex; flex-direction:column; min-height:46px }
-  .sig .area { flex:1; display:flex; align-items:center; justify-content:center; font-size:9px; color:#9aa09c; font-weight:600 }
-  .sig .area b { color:#3a403d; font-weight:700 }
-  .sig .slbl { background:#eef1ef; border-top:.8px solid var(--ink); font-size:8.5px; font-weight:700; padding:3px; text-align:center; color:#3a403d }
+  .bar { background:#cfe0d8; text-align:center; font-weight:800; font-size:11px; padding:5px; color:#024524; border-top:.8px solid var(--ink); }
+  .mtbl { width:100%; border-collapse:collapse; }
+  .mtbl th { background:#eef1ef; font-weight:800; font-size:9px; color:#3a403d; padding:4px; border:.8px solid #cfd6d2; }
+  .mtbl td { border:.8px solid #cfd6d2; padding:4px 8px; font-size:10px; font-weight:600; text-align:center; height:24px; }
+  .mtbl td.desc { text-align:start; font-weight:700; }
+  .mtbl td.empty { height:22px; }
 
-  .mhead .fld .lbl, .mhead .fld { min-height:0 }
-  .mcell { background:#fff; font-size:9.5px; font-weight:700; text-align:center; padding:4px; display:flex; align-items:center; justify-content:center; min-height:20px }
-  .mcell.h { background:#eef1ef; font-size:8.5px; color:#3a403d }
-  .mcell.desc { font-weight:700 }
+  /* signatures */
+  .sigs { display:grid; }
+  .sigbox { border-top:.8px solid #cfd6d2; border-inline-end:.8px solid #cfd6d2; display:flex; flex-direction:column; }
+  .sigbox:last-child { border-inline-end:none }
+  .sigbox .stitle { background:#eef1ef; border-bottom:.8px solid #cfd6d2; font-size:8.5px; font-weight:800; padding:4px 3px; text-align:center; color:#3a403d }
+  .sigbox .sname { font-size:9px; font-weight:700; color:#3a403d; text-align:center; padding:3px }
+  .sigbox .sline { flex:1; min-height:42px; margin:0 6px 5px; border:.8px dashed #b9beba; border-radius:3px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .sigbox .sline img { max-width:100%; max-height:46px; }
+  .sigbox .sline span { font-size:7px; color:#aeb3af; font-weight:600 }
+  .sigbox .sdate { font-size:7.5px; color:#8a8f8b; text-align:center; padding-bottom:3px }
 
-  .foot-note { background:#fff8ee; border:1px solid #ecd9b3; font-size:8.5px; padding:6px 10px; text-align:center; line-height:1.6; color:#6b5418; margin-top:.8px }
+  .foot-note { border:1.4px solid var(--ink); border-top:none; background:#fff8ee; font-size:8.5px; padding:6px 10px; text-align:center; line-height:1.7; color:#6b5418; }
 
   @media print {
-    @page { size: A4; margin: 0; }
-    body { background:#fff; padding:0; }
-    .toolbar { display:none; }
-    .sheet { width:auto; margin:0; box-shadow:none; padding:8mm; }
+    @page { size:A4; margin:0 }
+    body { background:#fff; padding:0 }
+    .toolbar { display:none }
+    .sheet { width:auto; margin:0; box-shadow:none; padding:8mm }
   }
 </style>
 </head>
 <body>
 
 <div class="toolbar">
-  <div class="t-title">أمر عمل / طلب شراء <span>· JOB ORDER · #١</span></div>
+  <div class="t-title">أمر عمل / طلب شراء <span>· JOB ORDER · #<span id="tbRef">—</span></span></div>
   <div class="tb-actions">
-    <a class="pbtn" href="report-details.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg> رجوع</a>
-    <button class="pbtn primary" onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg> طباعة</button>
+    <a class="pbtn" id="backLink" href="report-details.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg> رجوع</a>
+    <button class="pbtn primary" onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg> تحميل / طباعة PDF</button>
   </div>
 </div>
 
 <div class="sheet">
-  <!-- header -->
   <div class="wo-head">
-    <div class="wo-brand">
-      <span class="m" id="logo"></span>
-      <span><b>صِيانة</b><span>إدارة البلاغات وأوامر العمل</span></span>
-    </div>
+    <div class="wo-brand"><span class="m">صيانة</span><div><b>بوابة الصيانة والنظافة</b><span>إدارة البلاغات وأوامر العمل</span></div></div>
     <div class="wo-title"><h1>أمر عمل / طلب شراء</h1><div class="en">JOB ORDER</div></div>
-    <div class="wo-meta">رقم أمر العمل<br><b class="num">WO-١</b></div>
+    <div class="wo-meta">رقم أمر العمل<b class="num" id="hWo">—</b></div>
   </div>
 
   <div class="form">
-
-    <!-- ============ المرحلة 1 ============ -->
+    <!-- المرحلة 1: بيانات البلاغ والموقع -->
     <div class="stage">
-      <div class="stage-label"><b>المرحلة ١</b><span>بيانات المبلّغ والموقع</span></div>
+      <div class="stage-label"><b>المرحلة ١</b><span>بيانات البلاغ والموقع</span></div>
       <div class="scontent">
         <div class="frow" style="grid-template-columns:repeat(5,1fr)">
-          <div class="fld"><div class="lbl">رقم أمر العمل</div><div class="val num">WO-١</div></div>
-          <div class="fld"><div class="lbl">الأولوية</div><div class="val tint">عاجلة</div></div>
-          <div class="fld"><div class="lbl">المقاول</div><div class="val">مؤسسة المرافق للصيانة</div></div>
-          <div class="fld"><div class="lbl">المدينة</div><div class="val">الرياض</div></div>
-          <div class="fld"><div class="lbl">التاريخ والوقت</div><div class="val num">١٤/٠٦/٢٠٢٦ ٠٩:٠٠</div></div>
+          <div class="fld"><div class="lbl">رقم أمر العمل</div><div class="val num" id="fWo">—</div></div>
+          <div class="fld"><div class="lbl">الأولوية</div><div class="val" id="fPriority">—</div></div>
+          <div class="fld"><div class="lbl">المقاول</div><div class="val" id="fContractor">—</div></div>
+          <div class="fld"><div class="lbl">المدينة</div><div class="val" id="fCity">—</div></div>
+          <div class="fld"><div class="lbl">التاريخ</div><div class="val num" id="fDate">—</div></div>
         </div>
         <div class="frow" style="grid-template-columns:repeat(5,1fr)">
-          <div class="fld"><div class="lbl">اسم المبلّغ</div><div class="val">خالد العتيبي</div></div>
-          <div class="fld"><div class="lbl">الإدارة</div><div class="val">إدارة المرافق</div></div>
-          <div class="fld"><div class="lbl">رقم الدور</div><div class="val">الثاني / الثالث</div></div>
-          <div class="fld"><div class="lbl">رقم المبنى</div><div class="val num">B-14</div></div>
-          <div class="fld"><div class="lbl">الموقع / الفرع</div><div class="val">فرع العليا</div></div>
+          <div class="fld"><div class="lbl">اسم المبلّغ</div><div class="val" id="fReporter">—</div></div>
+          <div class="fld"><div class="lbl">الفرع</div><div class="val" id="fBranch">—</div></div>
+          <div class="fld"><div class="lbl">المبنى</div><div class="val" id="fBuilding">—</div></div>
+          <div class="fld"><div class="lbl">الدور</div><div class="val" id="fFloor">—</div></div>
+          <div class="fld"><div class="lbl">التصنيف</div><div class="val" id="fCat">—</div></div>
         </div>
-        <div class="frow" style="grid-template-columns:26mm 1fr">
-          <div class="fld"><div class="lbl">رقم البلاغ</div><div class="val num">#١</div></div>
-          <div class="fld"><div class="lbl">وصف البلاغ أو الملاحظة</div><div class="val s">توقّف المصعد الرئيسي عن العمل بين الدورين الثاني والثالث مع ظهور رسالة خطأ على اللوحة — يؤثّر على حركة المراجعين ويتطلّب تدخلاً فورياً.</div></div>
+        <div class="frow" style="grid-template-columns:24mm 1fr">
+          <div class="fld"><div class="lbl">رقم البلاغ</div><div class="val num" id="fRef">—</div></div>
+          <div class="fld"><div class="lbl">وصف البلاغ / العمل المطلوب</div><div class="val s" id="fDesc">—</div></div>
         </div>
       </div>
     </div>
 
-    <!-- ============ المرحلة 2 ============ -->
+    <!-- المرحلة 2: الفريق -->
     <div class="stage">
-      <div class="stage-label"><b>المرحلة ٢</b><span>مباشرة أمر العمل والتقرير الفني</span></div>
+      <div class="stage-label"><b>المرحلة ٢</b><span>فريق التنفيذ</span></div>
       <div class="scontent">
-        <div class="frow" style="grid-template-columns:1fr 1fr 2.2fr">
-          <div class="fld"><div class="lbl">التصنيف الرئيسي</div><div class="val">مدني</div></div>
-          <div class="fld"><div class="lbl">التصنيف الفرعي</div><div class="val">مصاعد</div></div>
-          <div class="fld"><div class="lbl">وصف العمل المطلوب</div><div class="val s">فحص نظام التحكّم بالمصعد وتحديد القطع التالفة واستبدالها، ثم تشغيل تجريبي والتأكد من سلامة أبواب الأمان.</div></div>
-        </div>
-        <div class="frow" style="grid-template-columns:repeat(3,1fr)">
-          <div class="sig"><div class="area"><b>م. ياسر الدوسري</b></div><div class="slbl">توقيع المهندس من قبل المقاول</div></div>
-          <div class="sig"><div class="area"><b>محمد العنزي</b></div><div class="slbl">توقيع مراقب الموقع من قبل المقاول</div></div>
-          <div class="sig"><div class="area"><b>فهد السبيعي</b></div><div class="slbl">توقيع الفني من قبل المقاول</div></div>
+        <div class="frow" style="grid-template-columns:repeat(4,1fr)">
+          <div class="fld"><div class="lbl">الفني المختص</div><div class="val" id="fTech">—</div></div>
+          <div class="fld"><div class="lbl">المهندس</div><div class="val" id="fEngineer">—</div></div>
+          <div class="fld"><div class="lbl">المراقب</div><div class="val" id="fObserver">—</div></div>
+          <div class="fld"><div class="lbl">مدير المشروع</div><div class="val" id="fPm">—</div></div>
         </div>
       </div>
     </div>
 
-    <!-- ============ المرحلة 3 ============ -->
+    <!-- المرحلة 3: المواد المطلوبة -->
     <div class="stage">
-      <div class="stage-label"><b>المرحلة ٣</b><span>(طلب الشراء) وتعميد التوريد</span></div>
+      <div class="stage-label"><b>المرحلة ٣</b><span>المواد المطلوبة (طلب الشراء)</span></div>
       <div class="scontent">
-        <div class="bar">المواد وقطع الغيار المستخدمة</div>
-        <div class="note">تمت مباشرة البلاغ المشار إليه أعلاه بواسطة الفني المختص، وتبيّن بعد الفحص أن القطع المدوّنة أدناه تالفة وتحتاج إلى تغيير أو استبدال.</div>
-        <!-- materials header -->
-        <div class="frow mhead" style="grid-template-columns:2.4fr 1fr 2.4fr 1fr">
-          <div class="mcell h">وصف المواد</div><div class="mcell h">الكمية</div>
-          <div class="mcell h">وصف المواد</div><div class="mcell h">الكمية</div>
-        </div>
-        <div class="frow" style="grid-template-columns:2.4fr 1fr 2.4fr 1fr">
-          <div class="mcell desc">كنتاكتور رئيسي ٦٣ أمبير</div><div class="mcell num">٢</div>
-          <div class="mcell desc">كابل تحكّم مرن ٤ مم</div><div class="mcell num">١٥</div>
-        </div>
-        <div class="frow" style="grid-template-columns:2.4fr 1fr 2.4fr 1fr">
-          <div class="mcell desc">حساس باب المصعد</div><div class="mcell num">٤</div>
-          <div class="mcell desc">فيوزات حماية ١٠ أمبير</div><div class="mcell num">٦</div>
-        </div>
-        <!-- signatures -->
-        <div class="frow" style="grid-template-columns:repeat(3,1fr)">
-          <div class="sig"><div class="area"><b>م. ياسر الدوسري</b></div><div class="slbl">توقيع المهندس من قبل المقاول</div></div>
-          <div class="sig"><div class="area"><b>سعد القحطاني</b></div><div class="slbl">توقيع مدير المشروع من قبل الوزارة</div></div>
-          <div class="sig"><div class="area"><b>عبدالله ناصر الغامدي</b></div><div class="slbl">توقيع مراقب المبنى من قبل الوزارة</div></div>
-        </div>
-        <div class="note">استناداً للتقرير الفني في المرحلة ٢، وبعد التأكد من أن القطع المشار إليها غير متوفّرة بالمخزون، عليه اعتمدوا توريد القطع اللازمة لإقفال البلاغ.</div>
-        <div class="frow" style="grid-template-columns:1fr 1fr">
-          <div class="sig"><div class="area"><b>م. عبدالله ناصر الغامدي</b></div><div class="slbl">مراقب الموقع من قبل الوزارة</div></div>
-          <div class="fld"><div class="lbl">تاريخ التعميد</div><div class="val num">١٤/٠٦/٢٠٢٦ ١١:٠٢</div></div>
-        </div>
+        <div class="bar" style="border-top:none">المواد المطلوبة</div>
+        <table class="mtbl"><thead><tr><th style="width:55%">وصف المواد</th><th style="width:22%">الكمية</th><th style="width:23%">الوحدة</th></tr></thead><tbody id="reqBody"></tbody></table>
       </div>
     </div>
 
+    <!-- المرحلة 4: المواد المركّبة -->
+    <div class="stage">
+      <div class="stage-label"><b>المرحلة ٤</b><span>المواد المركّبة (محضر تركيب)</span></div>
+      <div class="scontent">
+        <div class="bar" style="border-top:none">المواد المركّبة فعلياً</div>
+        <table class="mtbl"><thead><tr><th style="width:42%">وصف المواد</th><th style="width:16%">الكمية</th><th style="width:18%">الوحدة</th><th style="width:24%">ملاحظات</th></tr></thead><tbody id="instBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- المرحلة 5: التواقيع والاعتماد -->
+    <div class="stage">
+      <div class="stage-label"><b>المرحلة ٥</b><span>اعتماد الانتهاء والتواقيع</span></div>
+      <div class="scontent">
+        <div class="sigs" style="grid-template-columns:repeat(4,1fr)" id="sigsRow"></div>
+      </div>
+    </div>
   </div>
 
-  <div class="foot-note">مدة تنفيذ العمل هي ٣ أيام بحدٍّ أقصى، وفي حال عدم الالتزام بتنفيذ أوامر العمل في التاريخ المحدّد يتم فرض وتحصيل غرامة قدرها ١٠٠٠ ريال عن كل يوم تأخير، أو حسم مهمة اليوم الواحد بالكامل حسب آلية الحسم المعتمدة على العقد.</div>
+  <div class="foot-note">
+    مدة تنفيذ العمل ٣ أيام بحدٍّ أقصى. وفي حال عدم الالتزام بتنفيذ أوامر العمل في التاريخ المحدّد يتم فرض غرامة قدرها ١٠٠٠ ريال عن كل يوم تأخير،
+    أو حسم مهمة اليوم الواحد بالكامل حسب آلية الحسم المعتمدة على العقد.
+  </div>
 </div>
 
 <script src="assets/app.js"></script>
 <script>
-  document.getElementById('logo').innerHTML = icon('logo');
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function dt(iso){ if(!iso) return '—'; const d=new Date(iso.includes('T')?iso:iso.replace(' ','T')+'Z'); if(isNaN(d)) return '—'; return toAr(`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+  function setText(id,v){ const el=document.getElementById(id); if(el) el.textContent=(v==null||v==='')?'—':v; }
+  const SIG_LABELS = { engineer:'توقيع المهندس', observer:'توقيع المراقب', pm:'توقيع مدير المشروع', admin:'اعتماد المشرف' };
+  const SIG_ORDER = ['engineer','observer','pm','admin'];
+
+  async function fill(){
+    const id = qp('id'); if(!id) return;
+    let r; try { r = await api('/reports/'+id); } catch(e){ console.error(e); return; }
+    if(!r) return;
+
+    document.title = `أمر عمل — ${toAr(r.id)} · JOB ORDER`;
+    setText('tbRef', toAr(r.id)); setText('hWo', toAr(r.id)); setText('fWo', toAr(r.id));
+    setText('fRef', toAr(r.type_seq!=null?r.type_seq:r.id));
+    document.getElementById('backLink').href = 'report-details.html?id='+r.id;
+
+    setText('fPriority', r.priority_label || r.priority);
+    setText('fContractor', 'شركة أسوار البنا');
+    setText('fCity', 'مكة المكرمة'); setText('fBranch', r.branch); setText('fBuilding', r.building); setText('fFloor', r.floor);
+    setText('fDate', dt(r.created_at));
+    setText('fReporter', r.reporter_name);
+    setText('fCat', [r.category, r.subcategory].filter(Boolean).join(' · '));
+    setText('fDesc', r.description || r.title);
+    setText('fPm', r.pm_name); setText('fObserver', r.observer_name); setText('fEngineer', r.engineer_name); setText('fTech', r.tech_name);
+
+    // المواد المطلوبة
+    const req = r.materials || []; let html='';
+    req.forEach(m=>{ html += `<tr><td class="desc">${esc(m.name)}</td><td class="num">${toAr(m.quantity)}</td><td>${esc(m.unit||'')}</td></tr>`; });
+    for(let i=req.length; i<6; i++) html += `<tr><td class="empty desc">&nbsp;</td><td class="empty">&nbsp;</td><td class="empty">&nbsp;</td></tr>`;
+    document.getElementById('reqBody').innerHTML = html;
+
+    // المواد المركّبة
+    const inst = r.installed_materials || []; let ihtml='';
+    inst.forEach(m=>{ ihtml += `<tr><td class="desc">${esc(m.name)}</td><td class="num">${toAr(m.quantity)}</td><td>${esc(m.unit||'')}</td><td>${esc(m.note||'')||'—'}</td></tr>`; });
+    for(let i=inst.length; i<6; i++) ihtml += `<tr><td class="empty desc">&nbsp;</td><td class="empty">&nbsp;</td><td class="empty">&nbsp;</td><td class="empty">&nbsp;</td></tr>`;
+    document.getElementById('instBody').innerHTML = ihtml;
+
+    // التواقيع (صور حقيقية + اسم + تاريخ)
+    const sigBy = {}; (r.signatures||[]).forEach(s=> sigBy[s.role]=s);
+    const nameBy = { engineer:r.engineer_name, observer:r.observer_name, pm:r.pm_name, admin:'' };
+    document.getElementById('sigsRow').innerHTML = SIG_ORDER.map(role=>{
+      const s = sigBy[role];
+      const name = (s && s.user_name) || nameBy[role] || '';
+      const inner = s ? `<img src="${s.image}" alt="">` : `<span>التوقيع</span>`;
+      const date = s ? dt(s.signed_at) : '';
+      return `<div class="sigbox">
+        <div class="stitle">${SIG_LABELS[role]}</div>
+        <div class="sname">${esc(name)||'—'}</div>
+        <div class="sline">${inner}</div>
+        <div class="sdate">${date}</div>
+      </div>`;
+    }).join('');
+  }
+  fill();
 </script>
 </body>
 </html>

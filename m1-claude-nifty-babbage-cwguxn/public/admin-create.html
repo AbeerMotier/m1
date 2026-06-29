@@ -113,6 +113,7 @@
     e.preventDefault();
     const category = catMain.value || '';
     const subcategory = catSub.value || '';
+    if(!noteEl.value.trim()){ toast('الملاحظة حقل إجباري'); noteEl.focus(); return; }
     const body = {
       title: subcategory || category,
       description: noteEl.value.trim(),

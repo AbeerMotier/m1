@@ -20,7 +20,7 @@
   <main class="portal-body">
     <div class="portal-hero fx">
       <div>
-        <h1>رفع بلاغ جديد</h1>
+        <h1>إنشاء طلب جديد</h1>
         <p>صِف المشكلة وسنوجّهها للفريق المختص لمعالجتها في أسرع وقت.</p>
       </div>
     </div>
@@ -47,7 +47,7 @@
         <label class="choice-row sel">
           <span class="c-ico" id="ch1"></span>
           <span class="c-txt">
-            <b>رفع بلاغ</b>
+            <b>البلاغات</b>
             <span>يستخدم للإبلاغ عن الأعطال أو المشاكل المتعلقة بالصيانة أو النظافة أو المرافق.</span>
           </span>
           <span class="c-radio"></span>
@@ -55,7 +55,7 @@
         <a class="choice-row" href="service-order.html">
           <span class="c-ico" id="ch2"></span>
           <span class="c-txt">
-            <b>أمر عمل خدمة</b>
+            <b>طلب خدمة</b>
             <span>يغطي طلبات الخدمة غير المتعلقة بالصيانة، مثل نقل الأثاث أو تغيير ترتيب المساحات أو تقديم خدمات الدعم للفعاليات.</span>
           </span>
           <span class="c-radio"></span>
@@ -69,7 +69,19 @@
       <form id="reportForm" class="form-grid" novalidate>
         <div class="field"><label>اسم المبلّغ <span class="req">*</span></label><input class="input" id="reporterName" placeholder="اكتب اسمك" required></div>
         <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label>
-          <div class="input-wrap has-lead"><span class="lead" id="mIco"></span><input class="input" id="reporterEmail" type="email" placeholder="example@org.sa" dir="ltr" style="text-align:right" required></div>
+          <div class="input-wrap has-lead"><span class="lead" id="mIco"></span><input class="input" id="reporterEmail" type="email" placeholder="example@gmail.com" dir="ltr" style="text-align:right" required></div>
+          <span class="hint" style="display:block;margin-top:6px;font-size:12px;color:var(--text-3)">يُقبل بريد Gmail أو Hotmail فقط</span>
+        </div>
+
+        <div class="field"><label>رقم الجوال <span class="hint" style="display:inline">(اختياري)</span></label>
+          <input class="input" id="reporterPhone" type="tel" inputmode="numeric" placeholder="05XXXXXXXX" dir="ltr" style="text-align:right">
+        </div>
+        <div class="field"><label>رقم التحويلة <span class="hint" style="display:inline">(اختياري)</span></label>
+          <div style="display:flex;direction:ltr">
+            <span id="extPrefix" style="display:inline-flex;align-items:center;padding:0 13px;background:var(--bg-soft);border:1px solid var(--border-2);border-inline-end:none;border-radius:var(--r-md) 0 0 var(--r-md);font-weight:800;color:var(--text-2);font-size:14px;letter-spacing:.5px;white-space:nowrap">012564</span>
+            <input class="input" id="reporterExt" inputmode="numeric" placeholder="باقي الأرقام" dir="ltr" style="text-align:left;border-radius:0 var(--r-md) var(--r-md) 0;flex:1">
+          </div>
+          <span id="extErr" style="display:none;font-size:12.5px;color:var(--st-rejected);font-weight:700;margin-top:6px">يُسمح بإدخال الأرقام فقط بعد البادئة 012564</span>
         </div>
 
         <div class="field"><label>الوكالة <span class="req">*</span></label>
@@ -156,6 +168,9 @@
   document.getElementById('clip').innerHTML = icon('paperclip');
   document.getElementById('send').innerHTML = icon('send');
 
+  // رقم التحويلة: السماح بالأرقام فقط بعد البادئة الثابتة 012564
+  document.getElementById('reporterExt').addEventListener('input', (e)=>{ e.target.value = e.target.value.replace(/\D/g,''); });
+
   wireRequestForm(REPORT_CATEGORIES);
 
   // ===== QR location =====
@@ -192,7 +207,19 @@
     const fd = new FormData();
     fd.append('type', 'report');
     fd.append('reporter_name', document.getElementById('reporterName').value.trim());
-    fd.append('reporter_email', document.getElementById('reporterEmail').value.trim());
+    // البريد الإلكتروني: يُقبل فقط Gmail أو Hotmail
+    const email = document.getElementById('reporterEmail').value.trim();
+    if(!/^[^\s@]+@(gmail|hotmail)\.com$/i.test(email)){ toast('يرجى إدخال بريد إلكتروني بصيغة Gmail أو Hotmail فقط'); return; }
+    fd.append('reporter_email', email);
+    const phone = document.getElementById('reporterPhone').value.trim();
+    // رقم التحويلة: البادئة 012564 ثابتة، والمستخدم يُدخل الأرقام التي بعدها فقط
+    const extErr = document.getElementById('extErr');
+    const extSuffix = document.getElementById('reporterExt').value.replace(/\D/g,'');
+    if(document.getElementById('reporterExt').value.trim() && !extSuffix){ extErr.style.display='block'; toast('يُسمح بإدخال الأرقام فقط بعد البادئة 012564'); return; }
+    extErr.style.display='none';
+    const ext = extSuffix ? ('012564' + extSuffix) : '';
+    fd.append('reporter_phone', phone);
+    fd.append('reporter_ext', ext);
     fd.append('agency', document.getElementById('agency').value || '');
     const deptOtherInp = document.querySelector('#departmentOther input');
     const dept = (document.getElementById('departmentOther').style.display !== 'none' && deptOtherInp)
@@ -209,7 +236,7 @@
     Array.from(fileInput.files).forEach(f=> fd.append('files', f));
     try {
       const res = await api('/public/reports', { method:'POST', body: fd });
-      window.location.href = 'request-success.html?id=' + res.id + '&type=بلاغ';
+      window.location.href = 'request-success.html?id=' + res.id + '&n=' + res.type_seq + '&type=بلاغ';
     } catch(err){ toast(err.message); }
   });
 </script>

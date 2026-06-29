@@ -87,7 +87,7 @@
   syncEye();
   tgl.addEventListener('click', ()=>{ pwd.type = pwd.type==='password'?'text':'password'; syncEye(); });
 
-  const HOME = { admin:'admin-dashboard.html', pm:'pm-dashboard.html', observer:'observer-dashboard.html', tech:'technician-dashboard.html', procure:'procurement.html' };
+  const HOME = { admin:'admin-dashboard.html', pm:'pm-dashboard.html', observer:'observer-dashboard.html', engineer:'engineer-dashboard.html', tech:'technician-dashboard.html', procure:'procurement.html' };
 
   // إن كان مسجّلاً مسبقاً، انتقل للوحته
   Auth.me().then(u=>{ if(u) location.href = HOME[u.role] || 'admin-dashboard.html'; });

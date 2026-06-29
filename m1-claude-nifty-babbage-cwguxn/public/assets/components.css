@@ -151,6 +151,46 @@
 .b-pending { color: var(--st-pending); background: var(--st-pending-bg); }
 .b-closed { color: var(--st-closed); background: var(--st-closed-bg); }
 .b-rejected { color: var(--st-rejected); background: var(--st-rejected-bg); }
+
+/* حالة الإرجاع/الرفض داخل الجداول: شارة حمراء + أيقونة عين + Tooltip سريع */
+.reject-status { position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; outline: none; }
+.reject-status .reject-eye { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border-radius: 7px; color: var(--st-rejected); background: var(--st-rejected-bg); border: 1px solid var(--st-rejected); transition: all .15s var(--ease); }
+.reject-status .reject-eye svg { width: 14px; height: 14px; }
+.reject-status:hover .reject-eye, .reject-status:focus-visible .reject-eye { background: var(--st-rejected); color: #fff; }
+.reject-status .rj-tip { position: absolute; top: calc(100% + 8px); inset-inline-start: 0; z-index: 40;
+  max-width: 260px; width: max-content; padding: 8px 11px; border-radius: 9px; pointer-events: none;
+  background: var(--st-rejected); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.6;
+  box-shadow: 0 6px 20px rgba(0,0,0,.18); white-space: normal; overflow-wrap: anywhere;
+  opacity: 0; transform: translateY(-4px); transition: opacity .12s var(--ease), transform .12s var(--ease); }
+.reject-status .rj-tip::after { content: ""; position: absolute; bottom: 100%; inset-inline-start: 14px;
+  border: 5px solid transparent; border-bottom-color: var(--st-rejected); }
+.reject-status:hover .rj-tip, .reject-status:focus-visible .rj-tip { opacity: 1; transform: translateY(0); }
+
+/* محرّر أصناف المواد المشترك (اسم + كمية +/- + وحدة + حذف) */
+.mx-editor { display: flex; flex-direction: column; gap: 9px; }
+.mx-head, .mx-row { display: grid; grid-template-columns: 1fr 116px 96px 40px; gap: 9px; align-items: center; }
+.mx-head { font-size: 11.5px; font-weight: 700; color: var(--text-3); padding: 0 2px 2px; }
+.mx-row .mx-name { height: 42px; }
+.mx-row .mx-unit { height: 42px; padding: 0 8px; font-size: 13px; font-weight: 700; }
+.mx-step { display: inline-flex; align-items: center; border: 1.5px solid var(--border-2); border-radius: 10px; overflow: hidden; height: 42px; }
+.mx-step button { border: none; background: var(--surface); width: 30px; height: 100%; font-size: 17px; font-weight: 700; color: var(--text-2); cursor: pointer; transition: background .15s; }
+.mx-step button:hover { background: var(--bg-soft); color: var(--primary); }
+.mx-step input { border: none; width: 40px; text-align: center; font-size: 14px; font-weight: 800; background: transparent; color: var(--text); outline: none; -moz-appearance: textfield; }
+.mx-step input::-webkit-outer-spin-button, .mx-step input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.mx-del { width: 40px; height: 42px; border: 1.5px solid var(--border-2); background: var(--surface); border-radius: 10px; color: var(--text-3); cursor: pointer; display: grid; place-items: center; transition: all .16s var(--ease); }
+.mx-del:hover { background: var(--st-rejected-bg); border-color: var(--st-rejected); color: var(--st-rejected); }
+.mx-del svg { width: 17px; height: 17px; }
+.mx-add { width: 100%; border: 1.5px dashed var(--border-2); background: transparent; color: var(--primary); font-family: inherit; font-weight: 700; font-size: 13px; padding: 10px; border-radius: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: all .18s var(--ease); }
+.mx-add:hover { background: var(--primary-soft); border-color: var(--primary); }
+.mx-add svg { width: 16px; height: 16px; }
+@media (max-width:560px){ .mx-head, .mx-row { grid-template-columns: 1fr 96px 80px 36px; } }
+
+/* لوحة التوقيع */
+.sigpad-wrap { border: 1.5px solid var(--border-2); border-radius: 12px; background: #fff; position: relative; overflow: hidden; }
+.sigpad-wrap canvas { display: block; width: 100%; height: 150px; touch-action: none; cursor: crosshair; background:
+  repeating-linear-gradient(0deg, transparent, transparent 28px, #eef1ef 28px, #eef1ef 29px); }
+.sigpad-tools { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
 .p-urgent { color: var(--pr-urgent); background: var(--pr-urgent-bg); }
 .p-high { color: var(--pr-high); background: var(--pr-high-bg); }
 .p-med { color: var(--pr-med); background: var(--pr-med-bg); }

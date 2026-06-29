@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>طلب شراء · PURCHASE ORDER</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { background: var(--n-100, #eef1f4); padding: 24px 16px 60px; color:#1a1a1a; font-family:'Tajawal',system-ui,sans-serif; }
+
+  /* ===== شريط الأدوات (لا يُطبع) ===== */
+  .toolbar { max-width:210mm; margin:0 auto 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .toolbar .t-title { font-weight:800; font-size:16px; color:#1a1a1a }
+  .toolbar .t-title span { color:#888; font-weight:600; font-size:13px }
+  .tb-actions { display:flex; gap:10px }
+  .pbtn { display:inline-flex; align-items:center; gap:8px; font-family:inherit; font-weight:700; font-size:14px; cursor:pointer; padding:10px 18px; border-radius:11px; border:1px solid #ccc; background:#fff; color:#1a1a1a; text-decoration:none; transition:all .18s ease }
+  .pbtn:hover { background:#f4f4f4 }
+  .pbtn.primary { background:linear-gradient(140deg,#2E8B57,#015A2C); color:#fff; border-color:transparent; box-shadow:0 6px 16px rgba(1,90,44,.28) }
+  .pbtn svg { width:17px;height:17px }
+
+  /* ===== الورقة ===== */
+  .sheet { width:210mm; margin:0 auto; background:#fff; border:1.5px solid #aaa; box-shadow:0 12px 40px rgba(0,0,0,.14); overflow:hidden; }
+
+  /* الترويسة */
+  .header { display:flex; align-items:center; justify-content:space-between; padding:12px 18px 10px; border-bottom:1px solid #bbb; }
+  .logo-box { background:#3d7a4f; color:#fff; font-size:18px; font-weight:800; padding:6px 18px; border-radius:6px; text-align:center; }
+  .logo-sub { font-size:9.5px; color:#555; text-align:center; margin-top:3px; }
+  .header-title { text-align:center; flex:1; padding:0 20px; }
+  .header-title h1 { font-size:30px; font-weight:800; color:#1a1a1a; }
+  .header-title .subtitle { font-size:12px; color:#555; letter-spacing:3px; margin-top:2px; }
+  .header-right { min-width:120px; }
+
+  /* صف المعلومات */
+  .top-info { display:flex; border-bottom:1px solid #bbb; }
+  .top-cell { flex:1; padding:8px 14px; border-inline-start:1px solid #bbb; text-align:right; }
+  .top-cell:last-child { border-inline-start:none; }
+  .top-cell .lbl { font-size:10.5px; color:#666; margin-bottom:4px; }
+  .top-cell .val { border-bottom:1px dotted #aaa; min-height:22px; font-size:14px; font-weight:700; padding-bottom:2px; }
+
+  /* عنوان القسم */
+  .sec-title { background:#e6f0e9; padding:8px 14px; font-weight:800; font-size:15px; color:#2d5a3a; text-align:center; border-bottom:1px solid #bbb; }
+
+  /* جدول المواد */
+  table.mat-table { width:100%; border-collapse:collapse; }
+  table.mat-table th { background:#e6f0e9; font-weight:800; font-size:12.5px; color:#2d5a3a; padding:8px 12px; border:1px solid #bbb; text-align:center; }
+  table.mat-table td { border:1px solid #bbb; padding:5px 12px; height:30px; font-size:12.5px; font-weight:600; }
+  table.mat-table td.qty, table.mat-table td.unit { text-align:center; font-weight:700; }
+  table.mat-table td.desc { text-align:right; }
+  table.mat-table td.empty { color:transparent; }
+
+  /* خانات الأسماء */
+  .name-row { display:flex; border-top:1px solid #bbb; }
+  .name-cell { flex:1; padding:10px 12px; border-inline-start:1px solid #bbb; text-align:center; }
+  .name-cell:last-child { border-inline-start:none; }
+  .name-cell .name-lbl { font-size:11px; font-weight:800; color:#2d5a3a; margin-bottom:7px; }
+  .name-cell .name-box { border:1px solid #aaa; min-height:46px; width:100%; background:#fafafa; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#1a1a1a; padding:4px; }
+
+  @media print {
+    @page { size:A4; margin:0 }
+    body { background:#fff; padding:0 }
+    .toolbar { display:none }
+    .sheet { width:auto; margin:0; box-shadow:none; border:none }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="t-title">طلب شراء <span>· PURCHASE ORDER · #<span id="tbRef">—</span></span></div>
+  <div class="tb-actions">
+    <a class="pbtn" id="backLink" href="procurement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg> رجوع</a>
+    <button class="pbtn primary" onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg> تحميل / طباعة PDF</button>
+  </div>
+</div>
+
+<div class="sheet">
+  <!-- الترويسة -->
+  <div class="header">
+    <div>
+      <div class="logo-box">صِيانة</div>
+      <div class="logo-sub">إدارة البلاغات وأوامر العمل</div>
+    </div>
+    <div class="header-title">
+      <h1>طلب شراء</h1>
+      <div class="subtitle">PURCHASE ORDER</div>
+    </div>
+    <div class="header-right"></div>
+  </div>
+
+  <!-- صف المعلومات -->
+  <div class="top-info">
+    <div class="top-cell" style="flex:1.2">
+      <div class="lbl">تاريخ الاعتماد</div>
+      <div class="val num" id="fDate">—</div>
+    </div>
+    <div class="top-cell">
+      <div class="lbl">رقم الطلب</div>
+      <div class="val num" id="fRef">—</div>
+    </div>
+  </div>
+
+  <!-- عنوان المواد -->
+  <div class="sec-title">المواد المطلوبة</div>
+
+  <!-- جدول المواد -->
+  <table class="mat-table">
+    <thead>
+      <tr>
+        <th style="width:15%">الكمية</th>
+        <th style="width:15%">الوحدة</th>
+        <th style="width:70%">وصف المواد</th>
+      </tr>
+    </thead>
+    <tbody id="matBody"></tbody>
+  </table>
+
+  <!-- خانات الأسماء -->
+  <div class="name-row">
+    <div class="name-cell">
+      <div class="name-lbl">المهندس المختص</div>
+      <div class="name-box" id="nEngineer"></div>
+    </div>
+    <div class="name-cell">
+      <div class="name-lbl">مدير المشروع أو من قبل المقاول</div>
+      <div class="name-box" id="nPm"></div>
+    </div>
+    <div class="name-cell">
+      <div class="name-lbl">المشرف من قبل الوزارة</div>
+      <div class="name-box" id="nAdmin"></div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function dt(iso){ if(!iso) return '—'; const d=new Date(iso.includes('T')?iso:iso.replace(' ','T')+'Z'); if(isNaN(d)) return '—'; return toAr(`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+  function setText(id,v){ const el=document.getElementById(id); if(el) el.textContent=(v==null||v==='')?'—':v; }
+
+  async function fill(){
+    const id = qp('id'); if(!id) return;
+    let r; try { r = await api('/reports/'+id); } catch(e){ console.error(e); return; }
+    if(!r) return;
+
+    document.title = `طلب شراء — ${toAr(r.id)} · PURCHASE ORDER`;
+    setText('tbRef', toAr(r.id));
+    setText('fRef', toAr(r.id));
+    document.getElementById('backLink').href = 'procurement.html';
+
+    // اعتماد المشرف النهائي لطلب المواد → تاريخ الاعتماد واسم المشرف
+    const adminAppr = (r.approvals||[]).filter(a=>a.kind==='materials' && a.decision==='approved' && a.role==='admin').slice(-1)[0];
+    setText('fDate', adminAppr ? dt(adminAppr.created_at) : '—');
+
+    // المواد المطلوبة (مع صفوف فارغة لإكمال شكل النموذج)
+    const req = r.materials || []; let html='';
+    req.forEach(m=>{ html += `<tr><td class="qty num">${toAr(m.quantity)}</td><td class="unit">${esc(m.unit||'')}</td><td class="desc">${esc(m.name)}</td></tr>`; });
+    for(let i=req.length; i<12; i++) html += `<tr><td class="qty empty">.</td><td class="unit empty">.</td><td class="desc empty">.</td></tr>`;
+    document.getElementById('matBody').innerHTML = html;
+
+    // الأسماء
+    setText('nEngineer', r.engineer_name);
+    setText('nPm', r.pm_name || r.contractor);
+    setText('nAdmin', adminAppr ? adminAppr.user_name : '');
+  }
+  fill();
+</script>
+</body>
+</html>

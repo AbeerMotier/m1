@@ -15,24 +15,9 @@
     <header class="topbar" id="topbar"></header>
     <div class="content">
       <div class="page-head fx">
-        <div><h1>لوحة التحكم</h1><p>مهامّك المكلّف بها · فهد السبيعي — فني كهرباء</p></div>
+        <div><h1>لوحة التحكم</h1><p>مهامّك المكلّف بها</p></div>
+        <button class="btn btn-ghost btn-sm" id="langBtn"><span id="lng"></span> <span id="langText">English</span></button>
       </div>
-
-      <!-- stats -->
-      <section class="stat-grid row4" style="margin-bottom:22px">
-        <div class="stat fx" style="--accent-bar:var(--st-progress);--ico-bg:var(--st-progress-bg);--ico-fg:var(--st-progress)">
-          <div class="ico" id="s1"></div><div class="label">مهام قيد التنفيذ</div><div class="value num">٣</div><span class="trend up">قيد العمل</span>
-        </div>
-        <div class="stat fx" style="--accent-bar:var(--st-pending);--ico-bg:var(--st-pending-bg);--ico-fg:var(--st-pending)">
-          <div class="ico" id="s2"></div><div class="label">طلبات مواد معلّقة</div><div class="value num">١</div><span class="trend up">بانتظار الاعتماد</span>
-        </div>
-        <div class="stat fx" style="--accent-bar:var(--pr-urgent);--ico-bg:var(--pr-urgent-bg);--ico-fg:var(--pr-urgent)">
-          <div class="ico" id="s3"></div><div class="label">أولوية عاجلة</div><div class="value num">١</div><span class="trend up">تحتاج إنجازاً</span>
-        </div>
-        <div class="stat fx" style="--accent-bar:var(--st-closed);--ico-bg:var(--st-closed-bg);--ico-fg:var(--st-closed)">
-          <div class="ico" id="s4"></div><div class="label">مكتملة هذا الشهر</div><div class="value num">٢٧</div><span class="trend up">▲ ١٢٪</span>
-        </div>
-      </section>
 
       <!-- table -->
       <section class="card fx">
@@ -40,11 +25,11 @@
           <div><h3>مهامّي</h3><span class="sub">٣ مهام نشطة</span></div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
             <div class="search-box" style="max-width:240px"><span id="se"></span><input id="tableSearch" placeholder="بحث في المهام…"></div>
-            <button class="btn btn-ghost btn-sm" id="filterBtn"><span id="fl"></span> فلترة</button>
+            <button class="btn btn-ghost btn-sm" id="filterBtn"><span id="fl"></span> <span id="filterText">فلترة</span></button>
           </div>
         </div>
 
-        <div style="display:flex;gap:8px;padding:14px 22px 0;flex-wrap:wrap" id="chips">
+        <div style="display:none;gap:8px;padding:14px 22px 0;flex-wrap:wrap" id="chips">
           <button class="chip on" data-st="all">الكل <b class="num">٣٠</b></button>
           <button class="chip" data-st="progress">قيد التنفيذ <b class="num">٣</b></button>
           <button class="chip" data-st="closed">مكتملة <b class="num">٢٧</b></button>
@@ -83,6 +68,28 @@
   </div>
 </div>
 
+<!-- نافذة إنهاء التنفيذ: المواد المركّبة (الفني) -->
+<div class="modal-overlay" id="completeModal">
+  <div class="modal" style="position:relative;max-width:680px">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:4px">إنهاء التنفيذ — المواد المركّبة</h3>
+      <p style="color:var(--text-2);font-size:13.5px;margin-bottom:14px">أدخل المواد التي رُكّبت فعلياً، أو حدّد «لا يوجد مواد مركبة»، ثم أرسلها لاعتماد الانتهاء.</p>
+      <label class="inst-none-row"><input type="checkbox" id="instNone"> <b>لا يوجد مواد مركبة</b></label>
+      <div id="instMatWrap" style="margin-top:14px">
+        <div class="mx-head"><div>اسم المادة</div><div>الكمية</div><div>الوحدة</div><div></div></div>
+        <div class="mx-editor" id="instEditor"></div>
+        <button type="button" class="mx-add" id="instAdd" style="margin-top:10px"><span>إضافة مادة</span></button>
+      </div>
+      <div class="field" style="margin-top:14px"><label>ملاحظات (اختياري)</label><textarea class="textarea" id="instNote" style="min-height:72px" placeholder="ملاحظات التنفيذ…"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" id="completeConfirm">إرسال لاعتماد الانتهاء</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <style>
   .stat-grid.row4 { grid-template-columns:repeat(4,1fr) }
   @media (max-width:900px){ .stat-grid.row4 { grid-template-columns:repeat(2,1fr) } }
@@ -90,6 +97,8 @@
   .chip { border:1px solid var(--border); background:var(--surface); color:var(--text-2); font-family:inherit; font-size:13px; font-weight:700; padding:7px 14px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:all .16s var(--ease) }
   .chip b { color:var(--text-3); font-weight:800 } .chip:hover { border-color:var(--green-300); color:var(--text) }
   .chip.on { background:var(--primary); border-color:var(--primary); color:#fff } .chip.on b { color:#fff; opacity:.85 }
+  .b-bought { color:var(--teal); background:var(--teal-soft) }
+  .b-buy { color:var(--gold-600); background:var(--gold-50) }
   .mini { padding:6px 12px; font-size:12.5px; border-radius:9px }
   .row-acts { display:flex; gap:7px; flex-wrap:wrap }
   .act-pill { display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
@@ -102,19 +111,47 @@
   .act-view { border-color:var(--border); background:var(--surface); color:var(--text-2) }
   .act-view:hover { border-color:var(--green-300); background:var(--primary-soft); color:var(--primary) }
   .btn span svg { width:15px;height:15px }
+  .inst-none-row { display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:12px 14px }
+  .inst-none-row input { width:17px;height:17px;accent-color:var(--primary);cursor:pointer }
 </style>
 
 <script src="assets/app.js"></script>
 <script>
-  document.getElementById('s1').innerHTML=icon('wrench');
-  document.getElementById('s2').innerHTML=icon('box');
-  document.getElementById('s3').innerHTML=icon('bell');
-  document.getElementById('s4').innerHTML=icon('check2');
   document.getElementById('se').innerHTML=icon('search');
   document.getElementById('fl').innerHTML=icon('filter');
 
   let ROWS = [];
   let curFilter = 'all';
+
+  // ===== i18n: عربي / English =====
+  let LANG = 'ar';
+  const T = {
+    ar:{ h1:'لوحة التحكم', sub:'مهامّك المكلّف بها', card:'مهامّي', search:'بحث في المهام…', filter:'فلترة', toggle:'English',
+         cAll:'الكل', cProg:'قيد التنفيذ', cDone:'مكتملة',
+         hId:'رقم البلاغ', hTask:'المهمة', hLoc:'الموقع', hPr:'الأولوية', hSt:'الحالة', hAct:'الإجراءات',
+         reqMat:'طلب مواد', finish:'إنهاء التنفيذ', waitReceive:'بانتظار استلام المهندس للقطع',
+         stMatAppr:'بانتظار اعتماد المواد', stDoneAppr:'بانتظار اعتماد الانتهاء',
+         stReceived:'تم استلام القطع', stWaitReceive:'تم الشراء — بانتظار استلام المهندس', stPurchasing:'بانتظار شراء المواد',
+         none:'—', empty:'لا توجد مهام مطابقة', toastDone:'تم إنهاء التنفيذ' },
+    en:{ h1:'Dashboard', sub:'Your assigned tasks', card:'My Tasks', search:'Search tasks…', filter:'Filter', toggle:'عربي',
+         cAll:'All', cProg:'In Progress', cDone:'Completed',
+         hId:'Report No.', hTask:'Task', hLoc:'Location', hPr:'Priority', hSt:'Status', hAct:'Actions',
+         reqMat:'Request Materials', finish:'Finish Work', waitReceive:'Awaiting engineer to receive parts',
+         stMatAppr:'Awaiting materials approval', stDoneAppr:'Awaiting completion approval',
+         stReceived:'Parts received', stWaitReceive:'Purchased — awaiting engineer receipt', stPurchasing:'Awaiting purchase',
+         none:'—', empty:'No matching tasks', toastDone:'Work finished' },
+  };
+  const ST_EN = { new:'New', received:'Received', progress:'In Progress', pending:'Pending', done:'Completed', closed:'Closed', rejected:'Rejected' };
+  const PR_EN = { urgent:'Urgent', high:'High', med:'Medium', low:'Low' };
+  const tr = ()=> T[LANG];
+  const numLoc = (n)=> LANG==='en' ? String(n==null?'':n) : toAr(n);
+  // محتوى حقل «المهمة» و«الموقع» مترجَماً حسب اللغة الحالية
+  const taskTxt = (r)=> LANG==='en' ? enTerm(r.subcategory || r.title) : r.title;
+  const locTxt = (r)=>{ const parts=[r.city,r.building,r.floor].filter(Boolean); if(!parts.length) return '—'; return (LANG==='en'? parts.map(enTerm) : parts).join(' · '); };
+  const stTxt = (s)=> LANG==='en' ? (ST_EN[s]||s) : (STATUS[s]?STATUS[s][1]:s);
+  const stB = (cls,txt)=> `<span class="badge ${cls}"><span class="d"></span>${txt}</span>`;
+  const prBadge = (p)=> stB((PRIORITY[p]||['p-med'])[0], LANG==='en'?(PR_EN[p]||p):(PRIORITY[p]?PRIORITY[p][1]:p));
 
   function matchChip(r, key){
     if(key==='all') return true;
@@ -123,26 +160,64 @@
     return true;
   }
 
+  // حالة البلاغ كما تظهر للفني (تُفصّل نوع الاعتماد وحالة المواد) — بلغة الواجهة الحالية
+  function stCell(r){
+    const t=tr();
+    if(r.flagged) return rejectStatusCell(r, LANG);
+    if(r.status==='pending'){
+      if(r.approval_kind==='materials' || r.materials_status==='requested') return stB('b-pending', t.stMatAppr);
+      return stB('b-pending', t.stDoneAppr);
+    }
+    if(r.materials_status==='purchased') return r.parts_received ? stB('b-bought', t.stReceived) : stB('b-buy', t.stWaitReceive);
+    if(r.materials_status==='purchasing') return stB('b-buy', t.stPurchasing);
+    return stB((STATUS[r.status]||['b-new'])[0], stTxt(r.status));
+  }
+
   function acts(r){
-    if(r.status==='closed' || r.status==='done') return `<a class="act-pill act-view" href="report-details.html?id=${r.id}" onclick="event.stopPropagation()"><span class="vi"></span> عرض</a>`;
-    const mat = `<a class="act-pill act-mat" href="material-request.html?id=${r.id}" onclick="event.stopPropagation()"><span class="mi"></span> طلب مواد</a>`;
-    if(r.materials_status==='requested') return `<div class="row-acts">${mat}${badge(STATUS, r.status)}</div>`;
-    const fin = `<button class="act-pill act-fin" onclick="event.stopPropagation();completeReport(${r.id})"><span class="fi"></span> إنهاء التنفيذ</button>`;
-    return `<div class="row-acts">${mat}${fin}</div>`;
+    const t=tr();
+    if(r.status==='progress'){
+      if(r.materials_status==='purchased' && !r.parts_received){
+        return `<span style="color:var(--text-3)">${t.waitReceive}</span>`;
+      }
+      const mat = `<a class="act-pill act-mat" href="material-request.html?id=${r.id}" onclick="event.stopPropagation()"><span class="mi"></span> ${t.reqMat}</a>`;
+      const fin = `<button class="act-pill act-fin" onclick="event.stopPropagation();openCompleteModal(${r.id})"><span class="fi"></span> ${t.finish}</button>`;
+      return `<div class="row-acts">${mat}${fin}</div>`;
+    }
+    return `<span style="color:var(--text-3)">${t.none}</span>`;
   }
   function render(list){
+    const t=tr();
     document.getElementById('tbody').innerHTML = list.map(r=>`
       <tr onclick="window.location.href='report-details.html?id=${r.id}'">
-        <td class="id-cell">#${toAr(r.id)}</td>
-        <td class="cell-strong">${r.title}</td>
-        <td style="color:var(--text-2);font-size:13px">${[r.city,r.building,r.floor].filter(Boolean).join(' · ')||'—'}</td>
-        <td>${badge(PRIORITY, r.priority)}</td>
-        <td>${badge(STATUS, r.status)}</td>
+        <td class="id-cell">#${numLoc(r.id)}</td>
+        <td class="cell-strong">${taskTxt(r)}</td>
+        <td style="color:var(--text-2);font-size:13px">${locTxt(r)}</td>
+        <td>${prBadge(r.priority)}</td>
+        <td>${stCell(r)}</td>
         <td>${acts(r)}</td>
-      </tr>`).join('') || `<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد مهام مطابقة</td></tr>`;
+      </tr>`).join('') || `<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--text-3)">${t.empty}</td></tr>`;
     document.querySelectorAll('.act-mat .mi').forEach(s=> s.innerHTML=icon('box'));
     document.querySelectorAll('.act-fin .fi').forEach(s=> s.innerHTML=icon('check2'));
-    document.querySelectorAll('.act-view .vi').forEach(s=> s.innerHTML=icon('arrowL'));
+  }
+
+  // تطبيق اللغة على كامل عناصر الصفحة الثابتة + إعادة رسم الجدول
+  function applyLang(){
+    const t=tr();
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG==='en' ? 'ltr' : 'rtl';
+    document.querySelector('.page-head h1').textContent = t.h1;
+    document.querySelector('.page-head p').textContent = t.sub;
+    document.querySelector('.card-head h3').textContent = t.card;
+    document.getElementById('tableSearch').placeholder = t.search;
+    document.getElementById('filterText').textContent = t.filter;
+    document.getElementById('langText').textContent = t.toggle;
+    const chips = document.querySelectorAll('#chips .chip');
+    const cl = [t.cAll, t.cProg, t.cDone];
+    chips.forEach((c,i)=>{ if(cl[i]!=null) c.innerHTML = cl[i] + ' <b class="num"></b>'; });
+    const ths = document.querySelectorAll('thead th');
+    const hl = [t.hId, t.hTask, t.hLoc, t.hPr, t.hSt, t.hAct];
+    ths.forEach((th,i)=>{ if(hl[i]!=null) th.textContent = hl[i]; });
+    applyView();
   }
   function applyView(){
     const q = document.getElementById('tableSearch').value.trim();
@@ -150,24 +225,48 @@
     if(q) list = list.filter(r=>(String(r.id)+r.title+[r.city,r.building,r.floor].filter(Boolean).join(' ')).includes(q));
     render(list);
   }
+  function rank(r){
+    if(r.status==='done' || r.status==='closed') return 2;  // المكتملة في الأسفل
+    if(r.status==='pending') return 1;                       // بانتظار الاعتماد في الوسط
+    return 0;                                                // قيد التنفيذ (يحتاج إجراءً) في الأعلى
+  }
   async function load(){
     ROWS = await api('/reports');
+    // ترتيب منطقي مرتب: ما يحتاج إجراءً أولاً، ثم ما هو بانتظار الاعتماد، ثم المكتملة — وبتسلسل رقم البلاغ تصاعدياً
+    ROWS.sort((a,b)=> (rank(a) - rank(b)) || (a.id - b.id));
     applyView();
   }
-  async function loadStats(){
-    try {
-      const s = await api('/stats/dashboard');
-      const vals = document.querySelectorAll('.stat .value');
-      const map = [s.by_status.progress, s.materials.requested, s.by_priority.urgent, s.by_status.closed];
-      vals.forEach((el,i)=> el.textContent = toAr(map[i] ?? 0));
-    } catch(e){}
-  }
+  // ===== نافذة إنهاء التنفيذ: المواد المركّبة (تظهر داخل لوحة الفني) =====
+  let COMPLETE_ID = null;
+  const instEditor = document.getElementById('instEditor');
+  document.getElementById('instAdd').innerHTML = icon('plus') + '<span>إضافة مادة</span>';
+  document.getElementById('instAdd').addEventListener('click', ()=> matEditorAddRow(instEditor));
 
-  window.completeReport = async (id)=>{
-    try{ await api(`/reports/${id}/complete`,{method:'POST'}); toast('تم إنهاء التنفيذ'); }
+  window.openCompleteModal = async (id)=>{
+    COMPLETE_ID = id;
+    let installed = null;
+    try{ const r = await api(`/reports/${id}`); installed = (r.installed_materials && r.installed_materials.length) ? r.installed_materials : null; }
+    catch(e){}
+    matEditorInit(instEditor, installed);
+    document.getElementById('instNote').value = '';
+    const none = document.getElementById('instNone'), wrap = document.getElementById('instMatWrap');
+    none.checked = false; wrap.style.display = '';
+    none.onchange = ()=>{ wrap.style.display = none.checked ? 'none' : ''; };
+    openModal('completeModal');
+  };
+
+  document.getElementById('completeConfirm').addEventListener('click', async ()=>{
+    const none = document.getElementById('instNone').checked;
+    const items = none ? [] : matEditorCollect(instEditor);
+    if(!none && !items.length){ toast('أدخل المواد المركّبة أو حدّد «لا يوجد مواد مركبة»'); return; }
+    if(none && !confirm('تأكيد إنهاء التنفيذ دون مواد مركّبة؟')) return;
+    const note = document.getElementById('instNote').value.trim();
+    try{ await api(`/reports/${COMPLETE_ID}/complete`,{method:'POST',body:{items, note}}); closeModal('completeModal'); toast(tr().toastDone); }
     catch(e){ toast(e.message); }
     await load(); refreshBadges();
-  };
+  });
+
+  document.getElementById('langBtn').addEventListener('click', ()=>{ LANG = (LANG==='en' ? 'ar' : 'en'); applyLang(); });
 
   document.querySelectorAll('#chips .chip').forEach(c=> c.addEventListener('click', ()=>{
     document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
@@ -181,11 +280,14 @@
     ROWS=[...ROWS].sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'ar',{numeric:true})*(asc[k]?1:-1));
     applyView();
   });});
-  document.getElementById('filterBtn').addEventListener('click', ()=> openModal('filterModal'));
+  document.getElementById('filterBtn').addEventListener('click', ()=>{
+    const chips = document.getElementById('chips');
+    chips.style.display = (chips.style.display === 'none') ? 'flex' : 'none';
+  });
 
   boot({ role:'tech', active:'tech', breadcrumb:['لوحة التحكم'] }, async ()=>{
-    await loadStats();
     await load();
+    applyLang();
   });
 </script>
 </body>

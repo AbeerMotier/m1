@@ -30,6 +30,7 @@ app.use('/api/notifications', require('./src/routes/notifications'));
 app.use('/api/stats', require('./src/routes/stats'));
 app.use('/api/qr', require('./src/routes/qr'));
 app.use('/api/public', require('./src/routes/public'));
+app.use('/api/preventive', require('./src/routes/preventive'));
 
 /* ملفات الرفع */
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -76,10 +77,39 @@ function runAutoClose() {
   }
 }
 
+/* ============================================================
+   تذكير الصيانة الوقائية: إشعار المشرفين بالزيارات المتأخرة
+   (خلية «مجدولة» مرّت فترتها ولم تُنفَّذ) — مرة واحدة لكل خلية
+   ============================================================ */
+function runPreventiveReminders() {
+  try {
+    const now = new Date();
+    const curPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const due = db.prepare(
+      `SELECT c.id, c.period, a.asset_name, a.location
+       FROM pm_cells c JOIN pm_assets a ON a.id = c.asset_id
+       WHERE c.status = 'scheduled' AND c.notified = 0 AND c.period < ?`
+    ).all(curPeriod);
+    for (const row of due) {
+      notifyRole('admin', {
+        title: 'صيانة وقائية متأخرة',
+        body: `${row.asset_name}${row.location ? ' — ' + row.location : ''} · الفترة ${row.period}`,
+        link: 'preventive.html', icon: 'bell', tone: 'pending', email: false,
+      });
+      db.prepare('UPDATE pm_cells SET notified = 1 WHERE id = ?').run(row.id);
+    }
+    if (due.length) console.log(`[preventive] أُشعِر بـ ${due.length} زيارة متأخرة.`);
+  } catch (e) {
+    console.error('[preventive] خطأ:', e.message);
+  }
+}
+
 app.listen(PORT, () => {
   console.log(`\n  بوابة الصيانة والنظافة تعمل على:  http://localhost:${PORT}\n`);
   runAutoClose();
+  runPreventiveReminders();
   setInterval(runAutoClose, 15 * 60 * 1000); // كل ١٥ دقيقة
+  setInterval(runPreventiveReminders, 60 * 60 * 1000); // كل ساعة
 });
 
 module.exports = app;

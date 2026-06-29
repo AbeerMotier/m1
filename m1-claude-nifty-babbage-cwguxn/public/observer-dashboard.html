@@ -48,7 +48,7 @@
           </div>
         </div>
 
-        <div style="display:flex;gap:8px;padding:14px 22px 0;flex-wrap:wrap" id="chips">
+        <div style="display:none;gap:8px;padding:14px 22px 0;flex-wrap:wrap" id="chips">
           <button class="chip on" data-st="all">الكل <b class="num">٧</b></button>
           <button class="chip" data-st="need">بانتظار تعيين فني <b class="num">٣</b></button>
           <button class="chip" data-st="progress">قيد التنفيذ <b class="num">٢</b></button>
@@ -59,7 +59,8 @@
         <div class="table-wrap" style="margin-top:14px">
           <table class="tbl">
             <thead><tr>
-              <th data-sort="id">رقم البلاغ</th><th data-sort="title">البلاغ</th><th data-sort="loc">الموقع</th>
+              <th data-sort="id">رقم أمر العمل</th><th data-sort="n">رقم البلاغ</th><th data-sort="type">نوع الرصد</th>
+              <th data-sort="title">البلاغ</th><th data-sort="loc">الموقع</th>
               <th data-sort="pr">الأولوية</th><th data-sort="st">الحالة</th><th data-sort="tech">الفني المكلّف</th><th>الإجراء</th>
             </tr></thead>
             <tbody id="tbody"></tbody>
@@ -124,6 +125,13 @@
   .tech-cell { display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px }
   .tech-cell .avatar { width:26px; height:26px; font-size:9px }
   .b-done { color:var(--green-600); background:var(--green-50) }
+  /* type badge (نوع الرصد) */
+  .tb { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; padding:3px 10px; border-radius:8px; white-space:nowrap }
+  .tb::before { content:""; width:6px; height:6px; border-radius:2px; background:currentColor }
+  .tb-report { color:var(--green-600); background:var(--green-50) }
+  .tb-service { color:var(--teal); background:var(--teal-soft) }
+  .tb-sup { color:var(--gold-600); background:var(--gold-50) }
+  .tb-obs { color:var(--st-pending); background:var(--st-pending-bg) }
 
   /* action pills (match admin/pm) */
   .act-pill { display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
@@ -171,22 +179,38 @@
     return true;
   }
 
+  // حالة البلاغ كما تظهر للمراقب (تُفصّل نوع الاعتماد عند الانتظار)
+  function stCell(r){
+    if(r.flagged) return rejectStatusCell(r, 'ar');
+    if(r.status==='pending'){
+      if(r.approval_kind==='materials' || r.materials_status==='requested')
+        return `<span class="badge b-pending"><span class="d"></span>بانتظار اعتماد المواد</span>`;
+      return `<span class="badge b-pending"><span class="d"></span>بانتظار اعتماد الانتهاء</span>`;
+    }
+    return badge(STATUS, r.status);
+  }
+
   function actionBtn(r){
     if(!r.tech_id) return `<button class="act-pill act-assign" onclick="event.stopPropagation();openTech(${r.id})"><span class="ai"></span> تعيين فني</button>`;
-    if(r.status==='pending' && r.current_approver==='observer') return `<a class="act-pill act-appr" href="material-approval.html?id=${r.id}" onclick="event.stopPropagation()"><span class="ba"></span> اعتماد</a>`;
+    if(r.status==='pending' && r.current_approver==='observer'){
+      const label = r.approval_kind==='materials' ? 'اعتماد المواد' : 'اعتماد الانتهاء';
+      return `<a class="act-pill act-appr" href="material-approval.html?id=${r.id}" onclick="event.stopPropagation()"><span class="ba"></span> ${label}</a>`;
+    }
     return '';
   }
   function render(list){
     document.getElementById('tbody').innerHTML = list.map(r=>`
       <tr onclick="window.location.href='report-details.html?id=${r.id}'">
         <td class="id-cell">#${toAr(r.id)}</td>
+        <td class="num" style="color:var(--text-2);font-weight:700">${toAr(r.type_seq)}</td>
+        <td>${typeBadge(r.type)}</td>
         <td class="cell-strong">${r.title}</td>
         <td style="color:var(--text-2);font-size:13px">${[r.city,r.building,r.floor].filter(Boolean).join(' · ')||'—'}</td>
         <td>${badge(PRIORITY, r.priority)}</td>
-        <td>${badge(STATUS, r.status)}</td>
+        <td>${stCell(r)}</td>
         <td>${r.tech_name?`<div class="tech-cell"><span class="avatar g3">${initials(r.tech_name)}</span>${r.tech_name}</div>`:'<span style="color:var(--text-3)">—</span>'}</td>
         <td>${actionBtn(r)}</td>
-      </tr>`).join('') || `<tr><td colspan="7" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد بلاغات مطابقة</td></tr>`;
+      </tr>`).join('') || `<tr><td colspan="9" style="text-align:center;padding:34px;color:var(--text-3)">لا توجد بلاغات مطابقة</td></tr>`;
     document.querySelectorAll('.act-assign .ai').forEach(s=> s.innerHTML=icon('wrench'));
     document.querySelectorAll('.act-appr .ba').forEach(s=> s.innerHTML=icon('check2'));
   }
@@ -216,12 +240,15 @@
   document.getElementById('tableSearch').addEventListener('input', applyView);
   let asc={};
   document.querySelectorAll('th[data-sort]').forEach(th=>{ th.style.cursor='pointer'; th.addEventListener('click', ()=>{
-    const map={id:'id',title:'title',loc:'building',pr:'priority',st:'status',tech:'tech_name'};
+    const map={id:'id',n:'type_seq',type:'type',title:'title',loc:'building',pr:'priority',st:'status',tech:'tech_name'};
     const k=map[th.dataset.sort]||th.dataset.sort; asc[k]=!asc[k];
     ROWS=[...ROWS].sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'ar',{numeric:true})*(asc[k]?1:-1));
     applyView();
   });});
-  document.getElementById('filterBtn').addEventListener('click', ()=> openModal('filterModal'));
+  document.getElementById('filterBtn').addEventListener('click', ()=>{
+    const chips = document.getElementById('chips');
+    chips.style.display = (chips.style.display === 'none') ? 'flex' : 'none';
+  });
 
   // technician picker
   let TECHS=[], selTech=null, curRef=null;

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الصيانة الوقائية · المشرف</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="الصيانة الوقائية">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="content">
+      <div class="page-head fx">
+        <div><h1>الصيانة الوقائية</h1><p>جدول زيارات الصيانة الوقائية القابل للتعديل · مكة المكرمة</p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-ghost" id="auditBtn"><span id="auIco"></span> سجل التعديلات</button>
+          <button class="btn btn-ghost" id="importBtn"><span id="imIco"></span> استيراد ملف</button>
+          <button class="btn btn-primary" id="addBtn"><span id="adIco"></span> إضافة صف</button>
+          <input type="file" id="importFile" accept=".csv,text/csv" style="display:none">
+        </div>
+      </div>
+
+      <!-- legend + summary -->
+      <section class="card card-pad fx" style="margin-bottom:16px">
+        <div class="legend">
+          <span class="lg"><i class="ds s-scheduled"></i> مجدولة</span>
+          <span class="lg"><i class="ds s-done"></i> تمت</span>
+          <span class="lg"><i class="ds s-not_done"></i> لم تتم</span>
+          <span class="lg"><i class="ds s-deferred"></i> مؤجلة</span>
+          <span class="lg"><i class="ds s-na"></i> لا ينطبق</span>
+          <span class="lg ov"><i class="ds s-scheduled" style="box-shadow:0 0 0 2px var(--st-rejected)"></i> متأخرة</span>
+          <span class="sumtxt" id="summary" style="margin-inline-start:auto"></span>
+        </div>
+      </section>
+
+      <section class="card fx">
+        <div class="card-head"><div><h3>جدول الزيارات</h3><span class="sub" id="rowCount">—</span></div>
+          <span class="sub" style="font-size:12px">اضغط أي خلية لتعديلها · الحفظ تلقائي</span>
+        </div>
+        <div class="pm-wrap"><table class="pm-tbl" id="pmTbl"></table></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- add row modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:14px">إضافة صف جديد</h3>
+      <div class="afgrid">
+        <div class="field"><label>النظام / التصنيف</label><input class="input" id="f_category"></div>
+        <div class="field"><label>اسم الأصل <span class="req">*</span></label><input class="input" id="f_asset_name"></div>
+        <div class="field"><label>الموقع</label><input class="input" id="f_location"></div>
+        <div class="field"><label>نوع الصيانة</label><input class="input" id="f_maint_type"></div>
+        <div class="field"><label>التكرار</label>
+          <select class="select" id="f_frequency"><option value="">—</option><option>أسبوعي</option><option>شهري</option><option>ربع سنوي</option><option>نصف سنوي</option><option>سنوي</option></select>
+        </div>
+        <div class="field"><label>المسؤول</label><input class="input" id="f_responsible"></div>
+        <div class="field"><label>المقاول الباطن</label><input class="input" id="f_contractor"></div>
+        <div class="field" style="grid-column:1/-1"><label>ملاحظات</label><input class="input" id="f_note"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" id="addConfirm">إضافة</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- audit modal -->
+<div class="modal-overlay" id="auditModal">
+  <div class="modal" style="position:relative;max-width:640px">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 id="auditTitle" style="font-size:19px;font-weight:800;margin-bottom:12px">سجل التعديلات</h3>
+      <div id="auditList" class="audit-list"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost btn-block" onclick="closeModal(this)">إغلاق</button></div>
+  </div>
+</div>
+
+<!-- import help modal -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal" style="position:relative">
+    <button class="icon-btn modal-x" onclick="closeModal(this)">✕</button>
+    <div class="modal-body">
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:8px">استيراد ملف</h3>
+      <p style="color:var(--text-2);font-size:13.5px;line-height:1.8">اختر ملف <b>CSV</b> (يمكن تصدير ملف Excel كـ CSV). يجب أن يحتوي صف العناوين على الأعمدة:</p>
+      <div class="csvhint">النظام، اسم الأصل، الموقع، نوع الصيانة، التكرار، المسؤول، المقاول، ملاحظات</div>
+      <p style="color:var(--text-3);font-size:12.5px;margin-top:8px">العمود الإلزامي هو «اسم الأصل». ملفات PDF تُحوَّل يدوياً إلى CSV قبل الاستيراد.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-block" id="importPick"><span id="imPickIco"></span> اختيار ملف CSV</button>
+      <button class="btn btn-ghost" onclick="closeModal(this)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .legend { display:flex; align-items:center; gap:18px; flex-wrap:wrap; font-size:13px; font-weight:700; color:var(--text-2) }
+  .legend .lg { display:flex; align-items:center; gap:7px }
+  .legend .ds { width:16px; height:16px; border-radius:5px; display:inline-block }
+  .s-scheduled { background:var(--st-progress-bg); border:1.5px solid var(--st-progress) }
+  .s-done { background:var(--green-500); }
+  .s-not_done { background:var(--st-rejected); }
+  .s-deferred { background:var(--gold-400); }
+  .s-na { background:var(--bg-soft); border:1.5px solid var(--border-2) }
+  .sumtxt { font-size:12.5px; color:var(--text-3); font-weight:600 }
+
+  .pm-wrap { overflow:auto; max-height:72vh; }
+  .pm-tbl { border-collapse:separate; border-spacing:0; font-size:12.5px; white-space:nowrap }
+  .pm-tbl th, .pm-tbl td { border-inline-end:1px solid var(--border); border-bottom:1px solid var(--border); padding:7px 9px; text-align:center }
+  .pm-tbl thead th { position:sticky; top:0; z-index:3; background:var(--primary); color:#fff; font-weight:700; font-size:11.5px }
+  .pm-tbl thead th.meta-h { background:var(--green-700) }
+  .pm-tbl td.meta { text-align:start; font-weight:600; color:var(--text); background:var(--surface); min-width:90px; max-width:190px; white-space:normal; outline:none }
+  .pm-tbl td.meta[contenteditable="true"]:focus { box-shadow:inset 0 0 0 2px var(--ring); background:var(--primary-soft) }
+  .pm-tbl td.idxc { background:var(--surface-2); color:var(--text-3); font-weight:800 }
+  .pm-tbl tbody tr:hover td.meta { background:var(--bg-soft) }
+  .pm-tbl th.per { writing-mode:vertical-rl; transform:rotate(180deg); min-width:30px; max-width:30px; padding:8px 4px; font-feature-settings:"tnum" }
+  .pc { cursor:pointer; min-width:30px; width:30px; height:34px; padding:0; }
+  .pc .mk { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:6px; font-weight:800; font-size:13px; line-height:1 }
+  .pc.scheduled .mk { background:var(--st-progress-bg); color:var(--st-progress) }
+  .pc.done .mk { background:var(--green-500); color:#fff }
+  .pc.not_done .mk { background:var(--st-rejected); color:#fff }
+  .pc.deferred .mk { background:var(--gold-400); color:#fff }
+  .pc.na .mk { background:var(--bg-soft); color:var(--text-3) }
+  .pc.overdue { box-shadow:inset 0 0 0 2px var(--st-rejected) }
+  .pc.linked::after { content:"●"; position:relative; font-size:7px; color:var(--primary); margin-inline-start:2px; vertical-align:top }
+  .pc:hover { background:var(--primary-soft) }
+  .delc { cursor:pointer; color:var(--text-3) }
+  .delc:hover { color:var(--st-rejected) }
+  .delc svg { width:16px; height:16px }
+
+  /* status popover */
+  .pm-pop { position:fixed; z-index:60; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--sh-lg); padding:6px; min-width:170px; display:none }
+  .pm-pop.open { display:block }
+  .pm-pop button { display:flex; align-items:center; gap:9px; width:100%; border:none; background:transparent; font-family:inherit; font-size:13px; font-weight:700; color:var(--text); padding:9px 11px; border-radius:9px; cursor:pointer; text-align:start }
+  .pm-pop button:hover { background:var(--bg-soft) }
+  .pm-pop .sep { height:1px; background:var(--border); margin:4px 2px }
+  .pm-pop .sw { width:14px; height:14px; border-radius:4px; flex:none }
+
+  .afgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+  @media (max-width:560px){ .afgrid { grid-template-columns:1fr } }
+  .csvhint { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px 13px; font-size:12.5px; font-weight:700; color:var(--primary); margin-top:8px; line-height:1.9 }
+  .audit-list { display:flex; flex-direction:column; gap:8px; max-height:60vh; overflow:auto }
+  .audit-row { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); font-size:13px }
+  .audit-row .ic { color:var(--primary); flex:none }
+  .audit-row .ic svg { width:16px; height:16px }
+  .audit-row b { font-weight:800 }
+  .audit-row .meta2 { color:var(--text-3); font-size:11.5px; margin-top:3px }
+  .chg { font-weight:700 } .chg .old { color:var(--st-rejected); text-decoration:line-through } .chg .new { color:var(--green-600) }
+</style>
+
+<!-- status popover (single, reused) -->
+<div class="pm-pop" id="pmPop"></div>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('auIco').innerHTML=icon('clock');
+  document.getElementById('imIco').innerHTML=icon('download');
+  document.getElementById('adIco').innerHTML=icon('plus');
+  document.getElementById('imPickIco').innerHTML=icon('download');
+
+  const ST = {
+    scheduled:{ lbl:'مجدولة', mk:'•', sw:'var(--st-progress)' },
+    done:{ lbl:'تمت', mk:'✓', sw:'var(--green-500)' },
+    not_done:{ lbl:'لم تتم', mk:'✕', sw:'var(--st-rejected)' },
+    deferred:{ lbl:'مؤجلة', mk:'⏸', sw:'var(--gold-400)' },
+    na:{ lbl:'لا ينطبق', mk:'X', sw:'var(--text-3)' },
+  };
+  const META = [
+    { f:'category', h:'النظام' }, { f:'asset_name', h:'اسم الأصل' }, { f:'location', h:'الموقع' },
+    { f:'maint_type', h:'نوع الصيانة' }, { f:'frequency', h:'التكرار' }, { f:'responsible', h:'المسؤول' },
+    { f:'contractor', h:'المقاول' }, { f:'note', h:'ملاحظات' },
+  ];
+
+  let PERIODS = [], ASSETS = [];
+  const curPeriod = (()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; })();
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  async function load(){
+    const d = await api('/preventive');
+    PERIODS = d.periods; ASSETS = d.assets;
+    renderTable();
+    renderSummary();
+  }
+
+  function renderSummary(){
+    let total=ASSETS.length, done=0, overdue=0, sched=0;
+    ASSETS.forEach(a=> Object.entries(a.cells).forEach(([p,c])=>{
+      if(c.status==='done' && p===curPeriod) done++;
+      if(c.status==='scheduled'){ sched++; if(p<curPeriod) overdue++; }
+    }));
+    document.getElementById('summary').innerHTML =
+      `الأصول: <b>${toAr(total)}</b> · تمت هذا الشهر: <b>${toAr(done)}</b> · مجدولة: <b>${toAr(sched)}</b> · متأخرة: <b style="color:var(--st-rejected)">${toAr(overdue)}</b>`;
+    document.getElementById('rowCount').textContent = toAr(total)+' صف';
+  }
+
+  function renderTable(){
+    const head = `<thead><tr>
+      <th class="meta-h">#</th>
+      ${META.map(m=>`<th class="meta-h">${m.h}</th>`).join('')}
+      ${PERIODS.map(p=>`<th class="per">${toAr(p.label)}</th>`).join('')}
+      <th class="meta-h"></th>
+    </tr></thead>`;
+    const body = ASSETS.map((a,i)=>{
+      const metaCells = META.map(m=>
+        `<td class="meta editable" contenteditable="true" spellcheck="false" data-id="${a.id}" data-field="${m.f}">${esc(a[m.f])}</td>`).join('');
+      const perCells = PERIODS.map(p=>{
+        const c = a.cells[p.period];
+        const st = c ? c.status : '';
+        const over = (st==='scheduled' && p.period<curPeriod) ? ' overdue' : '';
+        const linked = (c && c.report_id) ? ' linked' : '';
+        const mk = st ? `<span class="mk">${ST[st]?ST[st].mk:''}</span>` : '';
+        const tip = c && c.note ? ` title="${esc(c.note)}"` : '';
+        return `<td class="pc ${st}${over}${linked}" data-id="${a.id}" data-period="${p.period}"${tip}>${mk}</td>`;
+      }).join('');
+      return `<tr>
+        <td class="idxc">${toAr(i+1)}</td>
+        ${metaCells}${perCells}
+        <td class="delc" data-del="${a.id}" title="حذف الصف">${icon('trash')}</td>
+      </tr>`;
+    }).join('');
+    const tbl = document.getElementById('pmTbl');
+    tbl.innerHTML = head + `<tbody>${body}</tbody>` || '';
+    if(!ASSETS.length) tbl.innerHTML = head + `<tbody><tr><td colspan="${META.length+PERIODS.length+2}" style="padding:30px;color:var(--text-3)">لا توجد صفوف · أضف صفاً أو استورد ملفاً</td></tr></tbody>`;
+    wireTable();
+  }
+
+  function wireTable(){
+    // inline edit للحقول
+    document.querySelectorAll('td.editable').forEach(td=>{
+      td.addEventListener('focus', ()=>{ td.dataset.orig = td.textContent; });
+      td.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); td.blur(); } });
+      td.addEventListener('blur', async ()=>{
+        const val = td.textContent.trim();
+        if(val === (td.dataset.orig||'').trim()) return;
+        try{ await api(`/preventive/asset/${td.dataset.id}`, { method:'PATCH', body:{ [td.dataset.field]: val } }); toast('تم الحفظ'); }
+        catch(e){ toast(e.message); td.textContent = td.dataset.orig||''; }
+      });
+    });
+    // خلايا الحالة
+    document.querySelectorAll('td.pc').forEach(td=>{
+      td.addEventListener('click', e=>{ e.stopPropagation(); openCellMenu(td); });
+    });
+    // حذف
+    document.querySelectorAll('[data-del]').forEach(td=>{
+      td.addEventListener('click', async ()=>{
+        if(!confirm('حذف هذا الصف وكل خلاياه؟')) return;
+        try{ await api(`/preventive/asset/${td.dataset.del}`, { method:'DELETE' }); toast('تم الحذف'); load(); }
+        catch(e){ toast(e.message); }
+      });
+    });
+  }
+
+  // ===== popover اختيار الحالة =====
+  const pop = document.getElementById('pmPop');
+  let popCell = null;
+  function openCellMenu(td){
+    popCell = td;
+    const assetId = td.dataset.id, period = td.dataset.period;
+    const cur = td.classList.contains('done')?'done':td.classList.contains('scheduled')?'scheduled':td.classList.contains('not_done')?'not_done':td.classList.contains('deferred')?'deferred':td.classList.contains('na')?'na':'';
+    const opt = (key)=> `<button data-st="${key}"><span class="sw" style="background:${ST[key].sw}"></span> ${ST[key].lbl} ${cur===key?'✓':''}</button>`;
+    pop.innerHTML =
+      Object.keys(ST).map(opt).join('')
+      + `<div class="sep"></div>`
+      + `<button data-st="clear">${icon('trash')} مسح الخلية</button>`
+      + `<button data-act="report">${icon('plus')} إنشاء بلاغ</button>`;
+    // position
+    const r = td.getBoundingClientRect();
+    pop.style.top = Math.min(r.bottom+4, window.innerHeight-260) + 'px';
+    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth-190)) + 'px';
+    pop.classList.add('open');
+    pop.querySelectorAll('button').forEach(b=> b.addEventListener('click', async ()=>{
+      pop.classList.remove('open');
+      if(b.dataset.act==='report'){
+        try{ const res = await api(`/preventive/asset/${assetId}/report`, { method:'POST', body:{ period } }); toast('تم إنشاء البلاغ رقم '+toAr(res.report_id)); load(); }
+        catch(e){ toast(e.message); }
+        return;
+      }
+      try{ await api('/preventive/cell', { method:'PUT', body:{ asset_id:Number(assetId), period, status:b.dataset.st } }); load(); }
+      catch(e){ toast(e.message); }
+    }));
+  }
+  document.addEventListener('click', ()=> pop.classList.remove('open'));
+  pop.addEventListener('click', e=> e.stopPropagation());
+
+  // ===== إضافة صف =====
+  document.getElementById('addBtn').addEventListener('click', ()=>{
+    ['category','asset_name','location','maint_type','responsible','contractor','note'].forEach(f=> document.getElementById('f_'+f).value='');
+    document.getElementById('f_frequency').value='';
+    openModal('addModal'); setTimeout(()=>document.getElementById('f_asset_name').focus(),60);
+  });
+  document.getElementById('addConfirm').addEventListener('click', async ()=>{
+    const body = {};
+    ['category','asset_name','location','maint_type','frequency','responsible','contractor','note'].forEach(f=> body[f]=document.getElementById('f_'+f).value.trim());
+    if(!body.asset_name){ toast('اسم الأصل مطلوب'); return; }
+    try{ await api('/preventive/asset', { method:'POST', body }); closeModal('addModal'); toast('تمت الإضافة'); load(); }
+    catch(e){ toast(e.message); }
+  });
+
+  // ===== سجل التعديلات =====
+  document.getElementById('auditBtn').addEventListener('click', async ()=>{
+    document.getElementById('auditTitle').textContent='سجل التعديلات';
+    let rows=[]; try{ rows = await api('/preventive/audit'); }catch(e){ toast(e.message); return; }
+    const FN = { category:'النظام', asset_name:'اسم الأصل', location:'الموقع', maint_type:'نوع الصيانة', frequency:'التكرار', responsible:'المسؤول', contractor:'المقاول', note:'ملاحظات', status:'الحالة', report:'بلاغ', asset:'صف', import:'استيراد' };
+    document.getElementById('auditList').innerHTML = rows.length ? rows.map(r=>`
+      <div class="audit-row">
+        <span class="ic">${icon('clock')}</span>
+        <div>
+          <div><b>${FN[r.field]||r.field}</b> ${r.period?('· '+toAr(r.period)):''}
+            <span class="chg"><span class="old">${esc(r.before_val||'—')}</span> ← <span class="new">${esc(r.after_val||'—')}</span></span></div>
+          <div class="meta2">${esc(r.actor_name||'')} · ${fmtDate(r.created_at)}</div>
+        </div>
+      </div>`).join('') : '<p style="color:var(--text-3);text-align:center;padding:18px">لا توجد تعديلات.</p>';
+    openModal('auditModal');
+  });
+
+  // ===== الاستيراد (CSV) =====
+  document.getElementById('importBtn').addEventListener('click', ()=> openModal('importModal'));
+  document.getElementById('importPick').addEventListener('click', ()=> document.getElementById('importFile').click());
+  const HMAP = {
+    'النظام':'category','التصنيف':'category','نوع التصنيف':'category','category':'category',
+    'اسم الأصل':'asset_name','الأصل':'asset_name','المعدة':'asset_name','asset_name':'asset_name',
+    'الموقع':'location','location':'location',
+    'نوع الصيانة':'maint_type','maint_type':'maint_type',
+    'التكرار':'frequency','frequency':'frequency',
+    'المسؤول':'responsible','responsible':'responsible',
+    'المقاول':'contractor','المقاول الباطن':'contractor','contractor':'contractor',
+    'ملاحظات':'note','ملاحظة':'note','note':'note',
+  };
+  function parseCSV(text){
+    const rows=[]; let row=[], cur='', q=false;
+    for(let i=0;i<text.length;i++){ const ch=text[i];
+      if(q){ if(ch==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=ch; }
+      else { if(ch==='"') q=true; else if(ch===','){ row.push(cur); cur=''; } else if(ch==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; } else if(ch!=='\r') cur+=ch; }
+    }
+    if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+    return rows.filter(r=> r.some(c=> String(c).trim()!==''));
+  }
+  document.getElementById('importFile').addEventListener('change', async (e)=>{
+    const file = e.target.files[0]; if(!file) return;
+    const text = await file.text();
+    const grid = parseCSV(text);
+    if(grid.length<2){ toast('الملف فارغ أو لا يحتوي بيانات'); return; }
+    const headers = grid[0].map(h=> HMAP[String(h).trim()] || null);
+    const rows = grid.slice(1).map(line=>{ const o={}; headers.forEach((f,idx)=>{ if(f) o[f]=String(line[idx]||'').trim(); }); return o; }).filter(o=> o.asset_name);
+    if(!rows.length){ toast('تعذّر تمييز الأعمدة · تأكد من صف العناوين'); e.target.value=''; return; }
+    try{ const res = await api('/preventive/import', { method:'POST', body:{ rows } }); closeModal('importModal'); toast('تم استيراد '+toAr(res.count)+' صف'); load(); }
+    catch(err){ toast(err.message); }
+    e.target.value='';
+  });
+
+  boot({ role:'admin', active:'preventive', breadcrumb:['الصيانة الوقائية'] }, async ()=>{ await load(); });
+</script>
+</body>
+</html>

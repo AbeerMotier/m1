@@ -15,49 +15,52 @@
     <header class="topbar" id="topbar"></header>
     <div class="content" style="max-width:980px;margin-inline:auto;width:100%">
       <div class="page-head fx">
-        <div><h1>طلب المواد</h1><p>للبلاغ <b id="headRef" style="color:var(--primary)">#١</b> · <span id="headTitle">—</span></p></div>
-        <span id="headStatus"></span>
+        <div><h1 id="tH1">Materials Request</h1><p><span id="tSubPre">For report</span> <b id="headRef" style="color:var(--primary)">#1</b> · <span id="headTitle">—</span></p></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span id="headStatus"></span>
+          <button class="btn btn-ghost btn-sm" id="langBtn"><span id="langText">عربي</span></button>
+        </div>
       </div>
 
       <div class="mat-stack fx">
-        <!-- تفاصيل الطلب -->
+        <!-- Request details -->
         <section class="card">
-          <div class="card-head"><div><h3>تفاصيل الطلب</h3><span class="sub">بيانات البلاغ المرتبط بطلب المواد</span></div></div>
+          <div class="card-head"><div><h3 id="tDetails">Request Details</h3><span class="sub" id="tDetailsSub">Linked report information</span></div></div>
           <div class="ig">
-            <div class="cell"><span class="k">رقم البلاغ</span><span class="v num" id="cId">—</span></div>
-            <div class="cell"><span class="k">نوع الطلب</span><span class="v" id="cType">—</span></div>
-            <div class="cell"><span class="k">الموقع</span><span class="v" id="cLoc">—</span></div>
-            <div class="cell"><span class="k">التصنيف</span><span class="v" id="cCat">—</span></div>
-            <div class="cell"><span class="k">مقدّم الطلب</span><span class="v" id="cReq">—</span></div>
-            <div class="cell"><span class="k">الحالة</span><span class="v" id="cStatus">—</span></div>
+            <div class="cell"><span class="k" id="kId">Report No.</span><span class="v num" id="cId">—</span></div>
+            <div class="cell"><span class="k" id="kType">Request Type</span><span class="v" id="cType">—</span></div>
+            <div class="cell"><span class="k" id="kLoc">Location</span><span class="v" id="cLoc">—</span></div>
+            <div class="cell"><span class="k" id="kCat">Category</span><span class="v" id="cCat">—</span></div>
+            <div class="cell"><span class="k" id="kReq">Requester</span><span class="v" id="cReq">—</span></div>
+            <div class="cell"><span class="k" id="kStatus">Status</span><span class="v" id="cStatus">—</span></div>
           </div>
         </section>
 
         <!-- materials table -->
         <section class="card">
-          <div class="card-head"><div><h3>المواد المطلوبة</h3><span class="sub">اسم المادة والكمية اللازمة لإتمام أمر العمل</span></div>
+          <div class="card-head"><div><h3 id="tMat">Required Materials</h3><span class="sub" id="tMatSub">Material name and quantity needed</span></div>
           </div>
           <div style="padding:18px 22px">
-            <div class="mat-head"><div>اسم المادة</div><div>الكمية</div><div></div></div>
+            <div class="mat-head"><div id="tColName">Material Name</div><div id="tColQty">Qty</div><div id="tColUnit">Unit</div><div></div></div>
 
             <div id="matRows"></div>
 
-            <button class="add-row" id="addRowBtn"><span id="addIco2"></span> إضافة مادة</button>
+            <button class="add-row" id="addRowBtn"><span id="addIco2"></span> <span id="tAddMat">Add Material</span></button>
           </div>
         </section>
 
         <!-- summary (below materials) -->
         <section class="card card-pad sum">
-          <h3 style="font-size:16px;font-weight:800;margin-bottom:16px">ملخص الطلب</h3>
-          <div class="sum-row"><span>عدد الأصناف</span><b class="num" id="sumCount">٠ أصناف</b></div>
-          <div class="sum-row"><span>إجمالي الكمية</span><b class="num" id="sumQty">٠ قطعة</b></div>
-          <div class="sum-row"><span>رقم البلاغ</span><b id="sumId">—</b></div>
-          <div class="sum-row"><span>مقدّم الطلب</span><b id="sumReq">—</b></div>
+          <h3 id="tSummary" style="font-size:16px;font-weight:800;margin-bottom:16px">Request Summary</h3>
+          <div class="sum-row"><span id="tSCount">Items count</span><b class="num" id="sumCount">0</b></div>
+          <div class="sum-row"><span id="tSQty">Total quantity</span><b class="num" id="sumQty">0</b></div>
+          <div class="sum-row"><span id="tSId">Report No.</span><b id="sumId">—</b></div>
+          <div class="sum-row"><span id="tSReq">Requester</span><b id="sumReq">—</b></div>
           <hr class="divider" style="margin:16px 0">
           <div class="sum-list" id="sumList"></div>
-          <div class="field" style="margin-top:16px"><label>ملاحظة</label><textarea class="textarea" id="reqNote" style="min-height:72px" placeholder="ملاحظة اختيارية…"></textarea></div>
-          <button class="btn btn-primary btn-block btn-lg" id="submitBtn" style="margin-top:16px"><span id="sIco"></span> إرسال طلب المواد</button>
-          <p style="font-size:12px;color:var(--text-3);text-align:center;margin-top:10px">سيُحوّل الطلب لسلسلة الاعتماد</p>
+          <div class="field" style="margin-top:16px"><label id="tNote">Note</label><textarea class="textarea" id="reqNote" style="min-height:72px" placeholder="Optional note…"></textarea></div>
+          <button class="btn btn-primary btn-block btn-lg" id="submitBtn" style="margin-top:16px"><span id="sIco"></span> <span id="tSubmit">Send Materials Request</span></button>
+          <p id="tFooter" style="font-size:12px;color:var(--text-3);text-align:center;margin-top:10px">The request will be routed to the approval chain</p>
         </section>
       </div>
     </div>
@@ -66,6 +69,9 @@
 
 <style>
   .mat-stack { display:flex; flex-direction:column; gap:18px }
+  .mat-row, .mat-head { grid-template-columns: 1fr 132px 104px 44px !important }
+  .mat-unit { height:44px; padding:0 10px; font-size:13.5px; font-weight:700 }
+  @media (max-width:680px){ .mat-row, .mat-head { grid-template-columns: 1fr 110px 90px 40px !important } }
   .ig { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border) }
   .ig .cell { background:var(--surface); padding:13px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:50px }
   .ig .cell .k { font-size:12.5px; color:var(--text-3); font-weight:600; white-space:nowrap }
@@ -93,21 +99,42 @@
   document.getElementById('addIco2').innerHTML=icon('plus');
   document.getElementById('sIco').innerHTML=icon('send');
 
-  const matRows = document.getElementById('matRows');
-  let REPORT_ID = null;
+  // ===== i18n: English (default) / عربي =====
+  let LANG = 'en';
+  const T = {
+    en:{ screen:'Materials Request', h1:'Materials Request', subPre:'For report', details:'Request Details', detailsSub:'Linked report information',
+         kId:'Report No.', kType:'Request Type', kLoc:'Location', kCat:'Category', kReq:'Requester', kStatus:'Status',
+         mat:'Required Materials', matSub:'Material name and quantity needed', colName:'Material Name', colQty:'Qty', addMat:'Add Material', namePh:'Material name',
+         summary:'Request Summary', sCount:'Items count', sQty:'Total quantity', sId:'Report No.', sReq:'Requester',
+         items:'items', pieces:'pcs', note:'Note', notePh:'Optional note…', submit:'Send Materials Request', footer:'The request will be routed to the approval chain',
+         toggle:'عربي', need1:'Add at least one material', sent:'Materials request submitted for approval' },
+    ar:{ screen:'طلب المواد', h1:'طلب المواد', subPre:'للبلاغ', details:'تفاصيل الطلب', detailsSub:'بيانات البلاغ المرتبط بطلب المواد',
+         kId:'رقم البلاغ', kType:'نوع الطلب', kLoc:'الموقع', kCat:'التصنيف', kReq:'مقدّم الطلب', kStatus:'الحالة',
+         mat:'المواد المطلوبة', matSub:'اسم المادة والكمية اللازمة لإتمام أمر العمل', colName:'اسم المادة', colQty:'الكمية', addMat:'إضافة مادة', namePh:'اسم المادة',
+         summary:'ملخص الطلب', sCount:'عدد الأصناف', sQty:'إجمالي الكمية', sId:'رقم البلاغ', sReq:'مقدّم الطلب',
+         items:'أصناف', pieces:'قطعة', note:'ملاحظة', notePh:'ملاحظة اختيارية…', submit:'إرسال طلب المواد', footer:'سيُحوّل الطلب لسلسلة الاعتماد',
+         toggle:'English', need1:'أضف مادة واحدة على الأقل', sent:'تم إرسال طلب المواد للاعتماد' },
+  };
+  const TYPE_EN = { report:'Report', service:'Service Request', sup:'Supervisor Observation', obs:'Observer Observation' };
+  const ST_EN = { new:'New', received:'Received', progress:'In Progress', pending:'Pending', done:'Completed', closed:'Closed', rejected:'Rejected' };
+  const tr = ()=> T[LANG];
+  const numLoc = (n)=> LANG==='en' ? String(n==null?'':n) : toAr(n);
+  function stBadge(s){ const cls=(STATUS[s]||['b-new'])[0]; const txt=LANG==='en'?(ST_EN[s]||s):(STATUS[s]?STATUS[s][1]:s); return `<span class="badge ${cls}"><span class="d"></span>${txt}</span>`; }
+  function typeLabel(r){ return LANG==='en' ? (TYPE_EN[r.type]||r.type) : (r.type_label||r.type); }
 
-  function rowTpl(name, qty){
+  const matRows = document.getElementById('matRows');
+  let REPORT_ID = null, R = null, USER = null;
+
+  function rowTpl(name, qty, unit){
     return `<div class="mat-row">
-      <input class="input mat-name" value="${(name||'').replace(/"/g,'&quot;')}" placeholder="اسم المادة">
+      <input class="input mat-name" value="${(name||'').replace(/"/g,'&quot;')}" placeholder="${tr().namePh}">
       <div class="stepper-num"><button type="button" class="dec">−</button><input value="${qty||1}" class="num mat-qty" inputmode="numeric"><button type="button" class="inc">+</button></div>
+      <select class="select mat-unit">${unitOptions(unit)}</select>
       <button type="button" class="del"></button>
     </div>`;
   }
 
-  function wireRows(){
-    matRows.querySelectorAll('.del').forEach(b=>{ b.innerHTML=icon('trash'); });
-    recalc();
-  }
+  function wireRows(){ matRows.querySelectorAll('.del').forEach(b=>{ b.innerHTML=icon('trash'); }); recalc(); }
 
   function recalc(){
     const rows=[...matRows.querySelectorAll('.mat-row')];
@@ -115,14 +142,43 @@
     rows.forEach(row=>{
       const name=row.querySelector('.mat-name').value.trim();
       const qty=Math.max(0, parseInt(row.querySelector('.mat-qty').value,10)||0);
-      if(name){
-        count++; qtyTotal+=qty;
-        listHtml+=`<div class="sl"><span class="num">×${toAr(qty)}</span> ${name}</div>`;
-      }
+      if(name){ count++; qtyTotal+=qty; listHtml+=`<div class="sl"><span class="num">×${numLoc(qty)}</span> ${name}</div>`; }
     });
-    document.getElementById('sumCount').textContent=toAr(count)+' أصناف';
-    document.getElementById('sumQty').textContent=toAr(qtyTotal)+' قطعة';
+    document.getElementById('sumCount').textContent=numLoc(count)+' '+tr().items;
+    document.getElementById('sumQty').textContent=numLoc(qtyTotal)+' '+tr().pieces;
     document.getElementById('sumList').innerHTML=listHtml;
+  }
+
+  // إعادة رسم حقول البلاغ الديناميكية باللغة الحالية
+  function renderReport(){
+    if(!R) return;
+    document.getElementById('headRef').textContent='#'+numLoc(R.id);
+    document.getElementById('headTitle').textContent=R.title||'—';
+    document.getElementById('headStatus').innerHTML=stBadge(R.status);
+    document.getElementById('cId').textContent='#'+numLoc(R.id);
+    document.getElementById('cType').textContent=typeLabel(R);
+    document.getElementById('cLoc').textContent=[R.city,R.building,R.floor].filter(Boolean).join(' · ')||'—';
+    document.getElementById('cCat').textContent=[R.category,R.subcategory].filter(Boolean).join(' · ')||'—';
+    document.getElementById('cReq').textContent=USER?USER.name:'—';
+    document.getElementById('cStatus').innerHTML=stBadge(R.status);
+    document.getElementById('sumId').textContent='#'+numLoc(R.id);
+    document.getElementById('sumReq').textContent=USER?USER.name:'—';
+  }
+
+  function applyLang(){
+    const t=tr();
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG==='en' ? 'ltr' : 'rtl';
+    document.title = t.screen + ' · نظام إدارة البلاغات';
+    const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+    set('tH1',t.h1); set('tSubPre',t.subPre); set('tDetails',t.details); set('tDetailsSub',t.detailsSub);
+    set('kId',t.kId); set('kType',t.kType); set('kLoc',t.kLoc); set('kCat',t.kCat); set('kReq',t.kReq); set('kStatus',t.kStatus);
+    set('tMat',t.mat); set('tMatSub',t.matSub); set('tColName',t.colName); set('tColQty',t.colQty); set('tColUnit',LANG==='en'?'Unit':'الوحدة'); set('tAddMat',t.addMat);
+    set('tSummary',t.summary); set('tSCount',t.sCount); set('tSQty',t.sQty); set('tSId',t.sId); set('tSReq',t.sReq);
+    set('tNote',t.note); set('tSubmit',t.submit); set('tFooter',t.footer); set('langText',t.toggle);
+    const note=document.getElementById('reqNote'); if(note) note.placeholder=t.notePh;
+    matRows.querySelectorAll('.mat-name').forEach(i=> i.placeholder=t.namePh);
+    renderReport(); recalc();
   }
 
   matRows.addEventListener('input', e=>{ if(e.target.classList.contains('mat-name')||e.target.classList.contains('mat-qty')) recalc(); });
@@ -142,42 +198,32 @@
   document.getElementById('addRowBtn').addEventListener('click', ()=>{
     matRows.insertAdjacentHTML('beforeend', rowTpl('',1)); wireRows();
   });
+  document.getElementById('langBtn').addEventListener('click', ()=>{ LANG = LANG==='en' ? 'ar' : 'en'; applyLang(); });
 
   boot({ role:'tech', active:null, breadcrumb:['طلب المواد'] }, async (user)=>{
+    USER=user;
     const id=qp('id'); REPORT_ID=id;
-    const r=await api('/reports/'+id);
+    R=await api('/reports/'+id);
 
-    document.getElementById('headRef').textContent='#'+toAr(r.id);
-    document.getElementById('headTitle').textContent=r.title||'—';
-    document.getElementById('headStatus').innerHTML=badge(STATUS,r.status);
-
-    document.getElementById('cId').textContent='#'+toAr(r.id);
-    document.getElementById('cType').textContent=r.type_label||'—';
-    document.getElementById('cLoc').textContent=`${r.city||''} · ${r.building||''} · ${r.floor||''}`;
-    document.getElementById('cCat').textContent=`${r.category||''} · ${r.subcategory||''}`;
-    document.getElementById('cReq').textContent=user.name;
-    document.getElementById('cStatus').innerHTML=badge(STATUS,r.status);
-
-    document.getElementById('sumId').textContent='#'+toAr(r.id);
-    document.getElementById('sumReq').textContent=user.name;
-
-    const mats=(r.materials&&r.materials.length)? r.materials : null;
-    matRows.innerHTML = mats ? mats.map(m=>rowTpl(m.name, m.quantity)).join('') : rowTpl('',1);
+    const mats=(R.materials&&R.materials.length)? R.materials : null;
+    matRows.innerHTML = mats ? mats.map(m=>rowTpl(m.name, m.quantity, m.unit)).join('') : rowTpl('',1,'قطعة');
     wireRows();
 
     document.getElementById('submitBtn').addEventListener('click', async function(){
       const items=[...matRows.querySelectorAll('.mat-row')].map(row=>({
         name: row.querySelector('.mat-name').value.trim(),
         quantity: Math.max(1, parseInt(row.querySelector('.mat-qty').value,10)||1),
-        unit:'قطعة', note:''
+        unit: row.querySelector('.mat-unit').value || 'قطعة', note:''
       })).filter(x=>x.name);
-      if(!items.length){ toast('أضف مادة واحدة على الأقل'); return; }
+      if(!items.length){ toast(tr().need1); return; }
       try{
         await api('/reports/'+REPORT_ID+'/materials',{method:'POST',body:{items}});
-        toast('تم إرسال طلب المواد للاعتماد');
+        toast(tr().sent);
         setTimeout(()=>{ window.location.href='report-details.html?id='+REPORT_ID; }, 600);
       }catch(e){ toast(e.message); }
     });
+
+    applyLang();
   });
 </script>
 </body>
