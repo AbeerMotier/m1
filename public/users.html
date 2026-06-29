@@ -30,7 +30,7 @@
         <div class="table-wrap" style="margin-top:8px">
           <table class="tbl">
             <thead><tr>
-              <th>المستخدم</th><th>اسم الدخول</th><th>البريد</th><th>الدور</th><th>التخصص</th><th>الحالة</th><th>الإجراءات</th>
+              <th>المستخدم</th><th>اسم الدخول</th><th>المدينة</th><th>الجوال</th><th>الدور</th><th>التخصص</th><th>الحالة</th><th>الإجراءات</th>
             </tr></thead>
             <tbody id="tbody"></tbody>
           </table>
@@ -49,13 +49,14 @@
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
         <div class="field"><label>الاسم الكامل <span class="req">*</span></label><input class="input" id="f_name"></div>
         <div class="field"><label>اسم الدخول <span class="req">*</span></label><input class="input" id="f_username" dir="ltr" style="text-align:right"></div>
-        <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label><input class="input" id="f_email" type="email" dir="ltr" style="text-align:right"></div>
         <div class="field"><label>الدور <span class="req">*</span></label>
           <select class="select" id="f_role"><option value="admin">المشرف</option><option value="pm">مدير المشروع</option><option value="observer">المراقب</option><option value="tech">الفني</option><option value="procure">مندوب المشتريات</option></select>
         </div>
-        <div class="field"><label>المسمى الوظيفي</label><input class="input" id="f_title"></div>
+        <div class="field"><label>المسمى الوظيفي</label><input class="input" id="f_title" placeholder="مشرف / مدير مشروع / مراقب / مهندس / فني"></div>
+        <div class="field"><label>المدينة <span class="req">*</span></label><input class="input" id="f_city" placeholder="مكة المكرمة / الرياض …"></div>
+        <div class="field"><label>الجوال <span class="req">*</span></label><input class="input" id="f_phone" dir="ltr" style="text-align:right" placeholder="05XXXXXXXX"></div>
+        <div class="field"><label>البريد الإلكتروني <span class="hint" style="display:inline">(اختياري)</span></label><input class="input" id="f_email" type="email" dir="ltr" style="text-align:right"></div>
         <div class="field"><label>التخصص (للفني)</label><input class="input" id="f_specialty" placeholder="كهرباء / سباكة …"></div>
-        <div class="field"><label>الجوال</label><input class="input" id="f_phone" dir="ltr" style="text-align:right"></div>
         <div class="field"><label id="pwdLabel">الرمز <span class="req">*</span></label><input class="input" id="f_password" type="text" placeholder="••••••"></div>
         <div class="field" id="activeWrap" style="display:none">
           <label>الحالة</label>
@@ -98,20 +99,24 @@
   function render(){
     document.getElementById('resCount').textContent = toAr(USERS.length) + ' مستخدم';
     document.getElementById('tbody').innerHTML = USERS.map(u=>`
-      <tr>
+      <tr style="${u.active?'':'opacity:.6'}">
         <td><div class="u-cell"><span class="avatar g2">${initials(u.name)}</span>${u.name}</div></td>
         <td style="color:var(--text-2)" dir="ltr">${u.username}</td>
-        <td style="color:var(--text-2)" dir="ltr">${u.email}</td>
+        <td>${u.city||'—'}</td>
+        <td style="color:var(--text-2)" dir="ltr">${u.phone||'—'}</td>
         <td><span class="role-pill">${u.role_label||ROLE_LABEL[u.role]}</span></td>
         <td>${u.specialty||'—'}</td>
         <td>${u.active?'<span class="badge b-closed"><span class="d"></span>نشط</span>':'<span class="badge b-rejected"><span class="d"></span>موقوف</span>'}</td>
         <td><div style="display:flex;gap:6px">
           <button class="act-pill" onclick="editUser(${u.id})"><span class="ei"></span> تعديل</button>
-          <button class="act-pill danger" onclick="delUser(${u.id})"><span class="di"></span> حذف</button>
+          ${u.active
+            ? `<button class="act-pill danger" onclick="setActive(${u.id},0)"><span class="di"></span> تعطيل</button>`
+            : `<button class="act-pill" onclick="setActive(${u.id},1)"><span class="ri"></span> تفعيل</button>`}
         </div></td>
-      </tr>`).join('') || `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-3)">لا يوجد مستخدمون</td></tr>`;
+      </tr>`).join('') || `<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-3)">لا يوجد مستخدمون</td></tr>`;
     document.querySelectorAll('.ei').forEach(s=> s.innerHTML=icon('wrench'));
     document.querySelectorAll('.di').forEach(s=> s.innerHTML=icon('trash'));
+    document.querySelectorAll('.ri').forEach(s=> s.innerHTML=icon('check2'));
   }
 
   function openForm(u){
@@ -125,6 +130,7 @@
     document.getElementById('f_title').value = u ? (u.title||'') : '';
     document.getElementById('f_specialty').value = u ? (u.specialty||'') : '';
     document.getElementById('f_phone').value = u ? (u.phone||'') : '';
+    document.getElementById('f_city').value = u ? (u.city||'') : '';
     document.getElementById('f_password').value = '';
     document.getElementById('pwdLabel').innerHTML = u ? 'الرمز <span class="hint" style="display:inline">(اتركه فارغاً لعدم التغيير)</span>' : 'الرمز <span class="req">*</span>';
     document.getElementById('activeWrap').style.display = u ? '' : 'none';
@@ -132,10 +138,14 @@
     openModal('userModal');
   }
   window.editUser = (id)=> openForm(USERS.find(u=>u.id===id));
-  window.delUser = async (id)=>{
-    if(!confirm('تأكيد حذف هذا المستخدم؟')) return;
-    try { await api('/users/'+id, { method:'DELETE' }); toast('تم حذف المستخدم'); load(); }
-    catch(e){ toast(e.message); }
+  // حذف ناعم: تعطيل/تفعيل المستخدم دون حذفه من قاعدة البيانات
+  window.setActive = async (id, active)=>{
+    if(active===0 && !confirm('تعطيل هذا المستخدم؟ سيختفي من النظام لكنه يبقى محفوظاً ويمكن تفعيله لاحقاً.')) return;
+    try {
+      if(active===0){ await api('/users/'+id, { method:'DELETE' }); toast('تم تعطيل المستخدم'); }
+      else { await api('/users/'+id, { method:'PUT', body:{ active:1 } }); toast('تم تفعيل المستخدم'); }
+      load();
+    } catch(e){ toast(e.message); }
   };
 
   document.getElementById('saveBtn').addEventListener('click', async ()=>{
@@ -147,7 +157,10 @@
       title: document.getElementById('f_title').value.trim(),
       specialty: document.getElementById('f_specialty').value.trim(),
       phone: document.getElementById('f_phone').value.trim(),
+      city: document.getElementById('f_city').value.trim(),
     };
+    if(!body.name){ toast('الاسم مطلوب'); return; }
+    if(!body.city || !body.phone){ toast('المدينة ورقم الجوال مطلوبان'); return; }
     const pwd = document.getElementById('f_password').value;
     try {
       if(editId){

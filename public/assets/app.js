@@ -140,6 +140,7 @@ const ROLES = {
       { sec:'الإدارة', items:[
         { key:'users', label:'إدارة المستخدمين', icon:'users', href:'users.html' },
         { key:'settings', label:'المدن والتصنيفات', icon:'building', href:'settings.html' },
+        { key:'control', label:'التوجيه التلقائي والسجل', icon:'layers', href:'admin-control.html' },
       ]},
       { sec:'التحليلات والأدوات', items:[
         { key:'reports', label:'التقارير', icon:'chart', href:'reports.html' },

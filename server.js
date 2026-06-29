@@ -27,6 +27,7 @@ app.use(loadUser);
 /* ---------- مسارات الـ API ---------- */
 app.use('/api/auth', require('./src/routes/auth'));
 app.use('/api/users', require('./src/routes/users'));
+app.use('/api/admin', require('./src/routes/admin'));
 app.use('/api/catalog', require('./src/routes/catalog'));
 app.use('/api/reports', require('./src/routes/reports'));
 app.use('/api/notifications', require('./src/routes/notifications'));

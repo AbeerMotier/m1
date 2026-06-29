@@ -16,6 +16,7 @@ const DEMO_PASS = '123456';
 /* ---------- تفريغ الجداول ---------- */
 function wipe() {
   const tables = [
+    'audit_log', 'routing_rules',
     'attachments', 'reopen_requests', 'evaluations', 'notifications', 'history',
     'approvals', 'material_items', 'reports', 'departments', 'agencies',
     'subcategories', 'categories', 'buildings', 'branches', 'cities', 'contractors', 'users',
@@ -120,13 +121,14 @@ function seed() {
     /* المستخدمون */
     console.log('• إنشاء المستخدمين…');
     const insUser = db.prepare(
-      `INSERT INTO users (username, password_hash, name, email, role, title, specialty)
-       VALUES (?,?,?,?,?,?,?)`
+      `INSERT INTO users (username, password_hash, name, email, role, title, specialty, phone, city)
+       VALUES (?,?,?,?,?,?,?,?,?)`
     );
     const userId = {};
     const byRole = { admin: [], pm: [], observer: [], tech: [], procure: [] };
-    USERS.forEach((u) => {
-      const info = insUser.run(u.username, hashPassword(DEMO_PASS), u.name, DEMO_EMAIL, u.role, u.title || null, u.specialty || null);
+    USERS.forEach((u, i) => {
+      const info = insUser.run(u.username, hashPassword(DEMO_PASS), u.name, DEMO_EMAIL, u.role,
+        u.title || null, u.specialty || null, '05' + String(50000000 + i * 111111).slice(0, 8), u.city || 'مكة المكرمة');
       userId[u.username] = info.lastInsertRowid;
       byRole[u.role].push(info.lastInsertRowid);
     });
@@ -161,6 +163,31 @@ function seed() {
     };
     seedCats(REPORT_CATEGORIES, 'report');
     seedCats(SERVICE_CATEGORIES, 'service');
+
+    /* الأولويات الافتراضية للتصنيفات (المرحلة الثانية) */
+    console.log('• ضبط الأولويات الافتراضية…');
+    const PR_BY_CAT = {
+      'مصاعد': 'high', 'كهرباء': 'high', 'تسريبات': 'high', 'سباكة': 'high',
+      'نظام الإطفاء والحريق': 'urgent', 'المولدات الاحتياطية': 'high', 'توريد مياه': 'high',
+      'نباتات': 'low', 'تنظيف وتعقيم': 'low',
+    };
+    const updPr = db.prepare("UPDATE categories SET default_priority=? WHERE name=? AND kind='report'");
+    Object.entries(PR_BY_CAT).forEach(([n, p]) => updPr.run(p, n));
+
+    /* قواعد التوجيه التلقائي: ربط تصنيفات فرعية بمهندسين حسب التخصص */
+    console.log('• إنشاء قواعد التوجيه التلقائي…');
+    const insRoute = db.prepare(
+      "INSERT INTO routing_rules (subcategory_id, condition, action, assignee_id) VALUES (?, 'any', 'assign', ?)"
+    );
+    const SPECIALTY_TECH = {
+      'كهرباء': userId['f.alsubaie'], 'تكييف': userId['m.alqarni'],
+      'سباكة': userId['s.alzahrani'], 'تسريبات': userId['s.alzahrani'],
+      'ترميم': userId['t.alanazi'], 'دهان': userId['t.alanazi'],
+    };
+    const reportSubs = db.prepare(
+      "SELECT s.id, c.name AS cat FROM subcategories s JOIN categories c ON c.id=s.category_id WHERE c.kind='report'"
+    ).all();
+    reportSubs.forEach((s) => { const t = SPECIALTY_TECH[s.cat]; if (t) insRoute.run(s.id, t); });
 
     /* الوكالات */
     console.log('• إنشاء الوكالات والإدارات…');

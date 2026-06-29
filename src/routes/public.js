@@ -9,6 +9,7 @@ const db = require('../db');
 const wf = require('../lib/workflow');
 const { addHistory, notifyRole, notifyUser } = require('../lib/notify');
 const { upload } = require('../lib/upload');
+const routing = require('../lib/routing');
 
 const router = express.Router();
 
@@ -66,6 +67,15 @@ router.post('/reports', upload.array('files', 8), (req, res) => {
   }
 
   const title = (b.subcategory || b.category) + (building ? ` — ${building}` : '');
+
+  // الأولوية: من المُبلّغ إن وُجدت، وإلا الأولوية الافتراضية للتصنيف الرئيسي (إعداد من الأدمن)
+  let priority = b.priority || null;
+  if (!priority && b.category) {
+    const cat = db.prepare("SELECT default_priority FROM categories WHERE name = ? AND kind = 'report' LIMIT 1").get(b.category);
+    priority = (cat && cat.default_priority) || 'med';
+  }
+  if (!priority) priority = 'med';
+
   const type_seq = wf.nextTypeSeq(type);
   const info = db.prepare(
     `INSERT INTO reports
@@ -75,7 +85,7 @@ router.post('/reports', upload.array('files', 8), (req, res) => {
   ).run(
     type_seq, type, title, b.description || null,
     b.reporter_name.trim(), b.reporter_email.trim(), b.agency || null, b.department || null,
-    city, branch, building, floor, b.category, b.subcategory || null, b.priority || 'med'
+    city, branch, building, floor, b.category, b.subcategory || null, priority
   );
   const id = info.lastInsertRowid;
 
@@ -87,6 +97,9 @@ router.post('/reports', upload.array('files', 8), (req, res) => {
 
   addHistory(id, { event: 'created', title: 'فُتح البلاغ', note: `رفع ${type === 'service' ? 'أمر عمل خدمة' : 'بلاغ'} عبر البوابة بواسطة ${b.reporter_name.trim()}.`, tone: 'blue', icon: 'ticket' });
   notifyRole('admin', { title: 'بلاغ جديد بانتظار الاستلام', body: `${title} — ${city || ''}`, link: `report-details.html?id=${id}`, icon: 'ticket', tone: 'new', reportId: id });
+
+  // التوجيه التلقائي: إن وُجدت قاعدة لربط التصنيف الفرعي بمهندس، يُسند البلاغ مباشرةً
+  if (type === 'report') routing.autoAssign(id);
 
   res.json({ ok: true, id, type_seq });
 });

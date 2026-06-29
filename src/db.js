@@ -212,6 +212,54 @@ CREATE INDEX IF NOT EXISTS idx_reports_type ON reports(type);
 CREATE INDEX IF NOT EXISTS idx_history_report ON history(report_id);
 CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id);
 CREATE INDEX IF NOT EXISTS idx_material_report ON material_items(report_id);
+
+/* ============================================================
+   جداول لوحة الإدارة المرنة (التوجيه التلقائي + سجل العمليات)
+   مصمَّمة لتكون قابلة للتوسّع: كل الإعدادات في قاعدة البيانات
+   ============================================================ */
+
+-- قواعد التوجيه التلقائي: كل تصنيف فرعي → مهندس/فني مختص
+-- condition: any (دائماً) · materials (إذا احتاج مواد) · no_materials (بدون مواد)
+-- action:    assign (إسناد مباشر) · review (يبقى للمراجعة بدون توجيه)
+CREATE TABLE IF NOT EXISTS routing_rules (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  subcategory_id INTEGER NOT NULL REFERENCES subcategories(id) ON DELETE CASCADE,
+  condition      TEXT NOT NULL DEFAULT 'any' CHECK (condition IN ('any','materials','no_materials')),
+  action         TEXT NOT NULL DEFAULT 'assign' CHECK (action IN ('assign','review')),
+  assignee_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  active         INTEGER NOT NULL DEFAULT 1,
+  created_at     TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at     TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (subcategory_id, condition)
+);
+
+-- سجل العمليات الإداري: إضافة/تعديل/حذف/توجيه لكل إعدادات النظام
+CREATE TABLE IF NOT EXISTS audit_log (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_id   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  actor_name TEXT,
+  action     TEXT NOT NULL,          -- create / update / delete / route / toggle
+  entity     TEXT NOT NULL,          -- user / category / subcategory / routing_rule / city ...
+  entity_id  INTEGER,
+  summary    TEXT,                   -- وصف عربي مقروء للعملية
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_routing_sub ON routing_rules(subcategory_id);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
 `);
+
+/* ---------- ترقيات تدريجية للأعمدة (آمنة على قواعد البيانات القائمة) ---------- */
+function ensureColumn(table, column, ddl) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+  }
+}
+
+// أولوية افتراضية لكل تصنيف رئيسي — تُطبَّق تلقائياً على البلاغات الجديدة
+ensureColumn('categories', 'default_priority', "default_priority TEXT NOT NULL DEFAULT 'med'");
+// مدينة المستخدم كنص (المرحلة الأولى تطلب المدينة إجبارياً دون ربط معقّد)
+ensureColumn('users', 'city', 'city TEXT');
 
 module.exports = db;

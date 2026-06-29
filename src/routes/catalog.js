@@ -8,9 +8,12 @@ const express = require('express');
 const crypto = require('crypto');
 const db = require('../db');
 const { requireAuth, requireRole } = require('../lib/middleware');
+const { logAction } = require('../lib/audit');
 
 const router = express.Router();
 const adminOnly = requireRole('admin');
+
+const PRIORITIES = ['urgent', 'high', 'med', 'low'];
 
 /* ===================== المدن ===================== */
 router.get('/cities', requireAuth, (_req, res) => {
@@ -21,13 +24,16 @@ router.post('/cities', adminOnly, (req, res) => {
   if (!name) return res.status(400).json({ error: 'اسم المدينة مطلوب' });
   try {
     const info = db.prepare('INSERT INTO cities (name) VALUES (?)').run(name);
+    logAction(req.user, 'create', 'city', info.lastInsertRowid, `إضافة مدينة: ${name}`);
     res.json({ ok: true, id: info.lastInsertRowid });
   } catch (e) {
     res.status(400).json({ error: 'المدينة موجودة مسبقاً' });
   }
 });
 router.delete('/cities/:id', adminOnly, (req, res) => {
+  const city = db.prepare('SELECT name FROM cities WHERE id = ?').get(req.params.id);
   db.prepare('DELETE FROM cities WHERE id = ?').run(req.params.id);
+  logAction(req.user, 'delete', 'city', Number(req.params.id), `حذف مدينة: ${city ? city.name : req.params.id}`);
   res.json({ ok: true });
 });
 
@@ -84,27 +90,50 @@ router.get('/categories', requireAuth, (req, res) => {
   res.json(cats.map((c) => Object.assign({}, c, { subcategories: byCat[c.id] || [] })));
 });
 router.post('/categories', adminOnly, (req, res) => {
-  const { name, kind } = req.body || {};
+  const { name, kind, default_priority } = req.body || {};
   if (!(name || '').trim()) return res.status(400).json({ error: 'اسم التصنيف مطلوب' });
+  const pr = PRIORITIES.includes(default_priority) ? default_priority : 'med';
   try {
-    const info = db.prepare('INSERT INTO categories (name, kind) VALUES (?,?)').run(name.trim(), kind === 'service' ? 'service' : 'report');
+    const info = db.prepare('INSERT INTO categories (name, kind, default_priority) VALUES (?,?,?)')
+      .run(name.trim(), kind === 'service' ? 'service' : 'report', pr);
+    logAction(req.user, 'create', 'category', info.lastInsertRowid, `إضافة تصنيف رئيسي: ${name.trim()}`);
     res.json({ ok: true, id: info.lastInsertRowid });
   } catch (e) {
     res.status(400).json({ error: 'التصنيف موجود مسبقاً' });
   }
 });
+/* تعديل التصنيف: الاسم و/أو الأولوية الافتراضية */
+router.put('/categories/:id', adminOnly, (req, res) => {
+  const cat = db.prepare('SELECT * FROM categories WHERE id = ?').get(req.params.id);
+  if (!cat) return res.status(404).json({ error: 'التصنيف غير موجود' });
+  const { name, default_priority } = req.body || {};
+  const newName = (name || '').trim() || cat.name;
+  const newPr = PRIORITIES.includes(default_priority) ? default_priority : cat.default_priority;
+  try {
+    db.prepare('UPDATE categories SET name=?, default_priority=? WHERE id=?').run(newName, newPr, cat.id);
+    logAction(req.user, 'update', 'category', cat.id, `تعديل التصنيف «${cat.name}» — الأولوية: ${newPr}`);
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(400).json({ error: 'اسم التصنيف مستخدم مسبقاً' });
+  }
+});
 router.delete('/categories/:id', adminOnly, (req, res) => {
+  const cat = db.prepare('SELECT name FROM categories WHERE id = ?').get(req.params.id);
   db.prepare('DELETE FROM categories WHERE id = ?').run(req.params.id);
+  logAction(req.user, 'delete', 'category', Number(req.params.id), `حذف التصنيف: ${cat ? cat.name : req.params.id}`);
   res.json({ ok: true });
 });
 router.post('/subcategories', adminOnly, (req, res) => {
   const { category_id, name } = req.body || {};
   if (!category_id || !(name || '').trim()) return res.status(400).json({ error: 'التصنيف والاسم مطلوبان' });
   const info = db.prepare('INSERT INTO subcategories (category_id, name) VALUES (?,?)').run(category_id, name.trim());
+  logAction(req.user, 'create', 'subcategory', info.lastInsertRowid, `إضافة تصنيف فرعي: ${name.trim()}`);
   res.json({ ok: true, id: info.lastInsertRowid });
 });
 router.delete('/subcategories/:id', adminOnly, (req, res) => {
+  const sub = db.prepare('SELECT name FROM subcategories WHERE id = ?').get(req.params.id);
   db.prepare('DELETE FROM subcategories WHERE id = ?').run(req.params.id);
+  logAction(req.user, 'delete', 'subcategory', Number(req.params.id), `حذف تصنيف فرعي: ${sub ? sub.name : req.params.id}`);
   res.json({ ok: true });
 });
 

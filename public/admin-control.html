@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التوجيه التلقائي والسجل · نظام إدارة البلاغات</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+</head>
+<body>
+<div class="app" data-screen-label="مركز التحكّم">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content">
+      <div class="page-head fx">
+        <div><h1>التوجيه التلقائي والإشراف</h1><p>اربط كل تصنيف فرعي بمهندس مختص ليُسند البلاغ تلقائياً عند إنشائه — وتابع سجل العمليات. كل الإعدادات في قاعدة البيانات.</p></div>
+      </div>
+
+      <div class="tag-toggle fx" id="tabs" style="margin-bottom:18px">
+        <button class="on" data-tab="overview">نظرة عامة</button>
+        <button data-tab="routing">التوجيه التلقائي</button>
+        <button data-tab="logs">سجل العمليات</button>
+      </div>
+
+      <!-- ===== Overview ===== -->
+      <div class="tabpane" data-pane="overview">
+        <div class="stat-grid fx" id="statGrid"></div>
+        <section class="card fx" style="margin-top:18px">
+          <div class="card-head"><div><h3>كيف يعمل التوجيه التلقائي؟</h3></div></div>
+          <div style="padding:6px 4px;color:var(--text-2);font-size:14px;line-height:2">
+            <p>١. من تبويب <b>التوجيه التلقائي</b> اربط كل تصنيف فرعي بمهندس/فني مختص.</p>
+            <p>٢. عند رفع أي بلاغ جديد عبر البوابة يحمل هذا التصنيف الفرعي، يُسند البلاغ <b>تلقائياً</b> للمهندس المربوط ويتحوّل إلى «قيد التنفيذ».</p>
+            <p>٣. التصنيفات غير المربوطة تبقى للاستلام والإسناد اليدوي كالمعتاد — لا شيء يتعطّل.</p>
+            <p>٤. يمكنك اختيار «للمراجعة اليدوية» لتصنيف معيّن لإبقائه دون توجيه تلقائي صراحةً.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== Routing ===== -->
+      <div class="tabpane" data-pane="routing" style="display:none">
+        <div class="card fx" style="margin-bottom:14px;padding:14px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div class="search-box" style="max-width:280px"><span id="se"></span><input id="routeSearch" placeholder="بحث في التصنيفات الفرعية…"></div>
+          <span class="sub" id="routeSummary" style="margin-inline-start:auto"></span>
+        </div>
+        <div id="routingBox"></div>
+      </div>
+
+      <!-- ===== Logs ===== -->
+      <div class="tabpane" data-pane="logs" style="display:none">
+        <section class="card fx">
+          <div class="card-head" style="flex-wrap:wrap">
+            <div><h3>سجل العمليات</h3><span class="sub" id="logCount"></span></div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <select class="select" id="logEntity" style="width:auto">
+                <option value="all">كل الكيانات</option>
+                <option value="user">المستخدمون</option>
+                <option value="category">التصنيفات</option>
+                <option value="subcategory">التصنيفات الفرعية</option>
+                <option value="routing_rule">قواعد التوجيه</option>
+                <option value="city">المدن</option>
+              </select>
+              <select class="select" id="logAction" style="width:auto">
+                <option value="all">كل العمليات</option>
+                <option value="create">إضافة</option>
+                <option value="update">تعديل</option>
+                <option value="delete">حذف/تعطيل</option>
+                <option value="route">توجيه</option>
+                <option value="toggle">تفعيل/إيقاف</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-top:8px">
+            <table class="tbl">
+              <thead><tr><th>الوقت</th><th>المنفِّذ</th><th>العملية</th><th>الكيان</th><th>التفاصيل</th></tr></thead>
+              <tbody id="logBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px }
+  .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px 20px }
+  .stat-card .n { font-size:30px; font-weight:800; color:var(--text-1); line-height:1.1 }
+  .stat-card .l { font-size:13px; color:var(--text-3); font-weight:700; margin-top:6px }
+  .stat-card.warn .n { color:var(--st-rejected) }
+  .stat-card.ok .n { color:var(--primary) }
+
+  .rcat { background:var(--surface); border:1px solid var(--border); border-radius:16px; margin-bottom:14px; overflow:hidden }
+  .rcat-head { display:flex; align-items:center; gap:10px; padding:14px 18px; cursor:pointer; border-bottom:1px solid transparent; transition:background .15s var(--ease) }
+  .rcat-head:hover { background:var(--bg-soft) }
+  .rcat.open .rcat-head { border-bottom-color:var(--border) }
+  .rcat-head b { font-size:15px; font-weight:800 }
+  .rcat-head .meta { margin-inline-start:auto; display:flex; align-items:center; gap:8px }
+  .rcat-chev { transition:transform .2s var(--ease); color:var(--text-3) } .rcat.open .rcat-chev { transform:rotate(-90deg) }
+  .rcat-body { display:none } .rcat.open .rcat-body { display:block }
+  .rrow { display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid var(--border) }
+  .rrow:last-child { border-bottom:none }
+  .rrow .rname { flex:1; font-size:13.5px; font-weight:600 }
+  .rrow select { font-family:inherit; font-size:13px; font-weight:700; border:1px solid var(--border); background:var(--surface); color:var(--text-1); border-radius:9px; padding:7px 10px; min-width:220px; cursor:pointer }
+  .rrow select:hover { border-color:var(--primary) }
+  .pill-mini { font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:7px }
+  .pill-assigned { background:var(--st-done-bg,#e7f6ec); color:var(--primary) }
+  .pill-review { background:var(--primary-soft); color:var(--text-2) }
+  .pill-none { background:var(--bg-soft); color:var(--text-3) }
+  .pr-badge { font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:7px;background:var(--bg-soft);color:var(--text-2) }
+  .log-act { font-size:12px;font-weight:800;padding:3px 9px;border-radius:7px;background:var(--primary-soft);color:var(--primary) }
+  .log-act.del { background:var(--st-rejected-bg);color:var(--st-rejected) }
+</style>
+
+<script src="assets/app.js"></script>
+<script>
+  document.querySelectorAll('#tabs button').forEach(b=> b.addEventListener('click', ()=>{
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    document.querySelectorAll('.tabpane').forEach(p=> p.style.display = p.dataset.pane===b.dataset.tab ? '' : 'none');
+    if(b.dataset.tab==='logs') loadLogs();
+  }));
+
+  const PR_LABEL = { urgent:'عاجلة', high:'عالية', med:'متوسطة', low:'منخفضة' };
+
+  /* ============ Overview ============ */
+  async function loadSummary(){
+    const s = await api('/admin/summary');
+    const r = s.users_by_role || {};
+    const cards = [
+      { n: (r.admin||0)+(r.pm||0)+(r.observer||0)+(r.tech||0)+(r.procure||0), l:'مستخدم نشط' },
+      { n: s.engineers||0, l:'مهندس/فني', cls:'ok' },
+      { n: s.categories||0, l:'تصنيف رئيسي' },
+      { n: s.subcategories||0, l:'تصنيف فرعي' },
+      { n: s.routed_subcategories||0, l:'تصنيف مربوط بالتوجيه', cls:'ok' },
+      { n: s.unrouted_subcategories||0, l:'بدون توجيه', cls: (s.unrouted_subcategories>0?'warn':'') },
+      { n: s.inactive_users||0, l:'مستخدم موقوف' },
+    ];
+    document.getElementById('statGrid').innerHTML = cards.map(c=>`
+      <div class="stat-card ${c.cls||''}"><div class="n">${toAr(c.n)}</div><div class="l">${c.l}</div></div>`).join('');
+  }
+
+  /* ============ Routing ============ */
+  let RDATA = { categories:[], engineers:[] };
+  async function loadRouting(){
+    RDATA = await api('/admin/routing');
+    renderRouting();
+  }
+  function engOptions(rule){
+    const cur = rule && rule.action==='assign' ? String(rule.assignee_id) : '';
+    const review = rule && rule.action==='review';
+    let html = `<option value="" ${(!rule)?'selected':''}>— بدون توجيه (يدوي) —</option>`;
+    html += `<option value="review" ${review?'selected':''}>↪ للمراجعة اليدوية</option>`;
+    html += RDATA.engineers.map(e=>`<option value="${e.id}" ${cur===String(e.id)?'selected':''}>${e.name}${e.specialty?` · ${e.specialty}`:''}</option>`).join('');
+    return html;
+  }
+  function statusPill(rule){
+    if(!rule) return '<span class="pill-mini pill-none">بدون توجيه</span>';
+    if(rule.action==='review') return '<span class="pill-mini pill-review">للمراجعة</span>';
+    const eng = RDATA.engineers.find(e=> e.id===rule.assignee_id);
+    return `<span class="pill-mini pill-assigned">${eng?eng.name:'مهندس'}</span>`;
+  }
+  function renderRouting(){
+    const q = (document.getElementById('routeSearch').value||'').trim();
+    const box = document.getElementById('routingBox');
+    let totalSubs=0, routed=0;
+    const html = RDATA.categories.map(cat=>{
+      const subs = cat.subcategories.filter(s=> !q || s.name.includes(q));
+      totalSubs += cat.subcategories.length;
+      cat.subcategories.forEach(s=>{ if(s.rule) routed++; });
+      if(!subs.length) return '';
+      const open = q ? 'open' : '';
+      return `<div class="rcat ${open}" data-cat="${cat.id}">
+        <div class="rcat-head">
+          <b>${cat.name}</b>
+          <span class="pr-badge">أولوية: ${PR_LABEL[cat.default_priority]||'—'}</span>
+          <div class="meta">
+            <span class="sub">${toAr(subs.filter(s=>s.rule).length)}/${toAr(subs.length)} مربوط</span>
+            <span class="rcat-chev">${icon('arrow')}</span>
+          </div>
+        </div>
+        <div class="rcat-body">
+          ${subs.map(s=>`
+            <div class="rrow" data-sub="${s.id}">
+              <span class="rname">${s.name}</span>
+              ${statusPill(s.rule)}
+              <select data-route="${s.id}">${engOptions(s.rule)}</select>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+    box.innerHTML = html || '<div class="card" style="padding:30px;text-align:center;color:var(--text-3)">لا توجد نتائج</div>';
+    document.getElementById('routeSummary').textContent = `${toAr(routed)} من ${toAr(totalSubs)} تصنيف فرعي مربوط بالتوجيه التلقائي`;
+
+    box.querySelectorAll('.rcat-head').forEach(h=> h.addEventListener('click', ()=> h.parentElement.classList.toggle('open')));
+    box.querySelectorAll('select[data-route]').forEach(sel=> sel.addEventListener('change', async ()=>{
+      const subId = sel.dataset.route, v = sel.value;
+      try {
+        if(v===''){ await api('/admin/routing/'+subId, { method:'DELETE' }); }
+        else if(v==='review'){ await api('/admin/routing/'+subId, { method:'PUT', body:{ action:'review' } }); }
+        else { await api('/admin/routing/'+subId, { method:'PUT', body:{ action:'assign', assignee_id:Number(v) } }); }
+        toast('تم حفظ التوجيه');
+        await loadRouting();
+        loadSummary();
+      } catch(e){ toast(e.message); loadRouting(); }
+    }));
+  }
+
+  /* ============ Logs ============ */
+  const ENTITY_LABEL = { user:'مستخدم', category:'تصنيف', subcategory:'تصنيف فرعي', routing_rule:'قاعدة توجيه', city:'مدينة', branch:'فرع', building:'مبنى' };
+  const ACTION_LABEL = { create:'إضافة', update:'تعديل', delete:'حذف', route:'توجيه', toggle:'تفعيل/إيقاف' };
+  async function loadLogs(){
+    const entity = document.getElementById('logEntity').value;
+    const action = document.getElementById('logAction').value;
+    const rows = await api(`/admin/logs?entity=${entity}&action=${action}&limit=150`);
+    document.getElementById('logCount').textContent = toAr(rows.length) + ' عملية';
+    document.getElementById('logBody').innerHTML = rows.map(r=>`
+      <tr>
+        <td style="white-space:nowrap;color:var(--text-3);font-size:12.5px">${fmtDate(r.created_at)}</td>
+        <td style="font-weight:700">${r.actor_name||'—'}</td>
+        <td><span class="log-act ${r.action==='delete'?'del':''}">${ACTION_LABEL[r.action]||r.action}</span></td>
+        <td style="color:var(--text-2)">${ENTITY_LABEL[r.entity]||r.entity}</td>
+        <td style="color:var(--text-2)">${r.summary||'—'}</td>
+      </tr>`).join('') || `<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-3)">لا توجد عمليات مسجّلة</td></tr>`;
+  }
+  document.getElementById('logEntity').addEventListener('change', loadLogs);
+  document.getElementById('logAction').addEventListener('change', loadLogs);
+
+  let rst;
+  document.getElementById('routeSearch').addEventListener('input', ()=>{ clearTimeout(rst); rst=setTimeout(renderRouting,200); });
+  document.getElementById('se').innerHTML = icon('search');
+
+  boot({ role:'admin', active:'control', breadcrumb:['التوجيه التلقائي والسجل'] }, async ()=>{
+    await Promise.all([loadSummary(), loadRouting()]);
+  });
+</script>
+</body>
+</html>

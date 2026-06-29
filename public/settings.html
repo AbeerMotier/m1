@@ -103,6 +103,8 @@
   .li .li-del { width:26px;height:26px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--text-3);cursor:pointer;display:grid;place-items:center;opacity:0 }
   .li:hover .li-del { opacity:1 } .li .li-del:hover { background:var(--st-rejected-bg);color:var(--st-rejected) } .li .li-del svg{ width:14px;height:14px }
   .li-empty { padding:22px;text-align:center;color:var(--text-3);font-size:13px }
+  .pr-mini { font-family:inherit;font-size:12px;font-weight:700;border:1px solid var(--border);background:var(--surface);color:var(--text-2);border-radius:8px;padding:4px 6px;cursor:pointer }
+  .pr-mini:hover { border-color:var(--primary);color:var(--primary) }
 </style>
 
 <script src="assets/app.js"></script>
@@ -172,12 +174,25 @@
     document.querySelectorAll('#catKind button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
     catKind=b.dataset.kind; selCat=null; loadCats();
   }));
+  const PR_OPTS = [['urgent','عاجلة'],['high','عالية'],['med','متوسطة'],['low','منخفضة']];
   async function loadCats(){
     cats = await api('/catalog/categories?kind='+catKind);
     const box = document.getElementById('catList');
-    box.innerHTML = cats.map(c=> liHTML(c, selCat, true)).join('') || '<div class="li-empty">لا توجد تصنيفات</div>';
+    box.innerHTML = cats.map(c=>`
+      <div class="li ${c.id===selCat?'sel':''}" data-id="${c.id}">
+        <span class="li-name">${c.name}</span>
+        <select class="pr-mini" data-pr="${c.id}" title="الأولوية الافتراضية" onclick="event.stopPropagation()">
+          ${PR_OPTS.map(p=>`<option value="${p[0]}" ${(c.default_priority||'med')===p[0]?'selected':''}>${p[1]}</option>`).join('')}
+        </select>
+        <button class="li-del" data-del="${c.id}">${icon('trash')}</button>
+      </div>`).join('') || '<div class="li-empty">لا توجد تصنيفات</div>';
+    box.querySelectorAll('.pr-mini').forEach(sel=> sel.addEventListener('change', async (e)=>{
+      e.stopPropagation();
+      try { await api('/catalog/categories/'+sel.dataset.pr, { method:'PUT', body:{ default_priority: sel.value } }); toast('تم تحديث الأولوية الافتراضية'); }
+      catch(err){ toast(err.message); }
+    }));
     box.querySelectorAll('.li').forEach(el=>{
-      el.addEventListener('click', (e)=>{ if(e.target.closest('.li-del')) return; selCat=+el.dataset.id; box.querySelectorAll('.li').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); renderSubs(); });
+      el.addEventListener('click', (e)=>{ if(e.target.closest('.li-del')||e.target.closest('.pr-mini')) return; selCat=+el.dataset.id; box.querySelectorAll('.li').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); renderSubs(); });
     });
     box.querySelectorAll('.li-del').forEach(b=> b.addEventListener('click', async (e)=>{ e.stopPropagation(); if(!confirm('حذف التصنيف وكل فروعه؟'))return; await api('/catalog/categories/'+b.dataset.del,{method:'DELETE'}).then(()=>{toast('تم الحذف');selCat=null;loadCats();}).catch(er=>toast(er.message)); }));
     if(selCat===null && cats.length) selCat=cats[0].id;
